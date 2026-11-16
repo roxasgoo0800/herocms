@@ -1,32 +1,31 @@
 {
   "type": "hero",
-  "label": "Hero Section",
+  "label": "Hero Arsitektur",
   "category": "hero",
-  "description": "Banner pembuka halaman utama dengan judul, deskripsi, gambar, dan CTA.",
-  "capabilities": [
-    "content",
-    "design",
-    "layout",
-    "interactions",
-    "responsive",
-    "advanced",
-    "inline-edit",
-    "children",
-    "duplicate",
-    "delete",
-    "reorder",
-    "hide",
-    "lock"
-  ],
+  "description": "Tajuk pembuka korporat dengan pernyataan nilai, CTA konsultasi, dan foto pusat operasi.",
+  "capabilities": ["content", "design", "layout", "responsive", "advanced", "inline-edit", "hide", "lock"],
   "defaultContent": {
-    "badge": "",
-    "title": "Judul Utama",
-    "description": "Deskripsi utama halaman.",
-    "primaryCtaLabel": "Mulai",
-    "primaryCtaUrl": "#main",
-    "secondaryCtaLabel": "",
-    "secondaryCtaUrl": "",
-    "imageUrl": ""
+    "badge": "PRAKTIK REKAYASA & KONSULTASI SISTEM KORPORAT",
+    "title": "Arsitektur Cloud Andal untuk Sistem Bisnis Kritis",
+    "description": "Kami merancang, menata ulang, dan mengamankan infrastruktur perangkat lunak terdistribusi dengan batas tanggung jawab jelas.",
+    "primaryCtaLabel": "Ajukan Konsultasi",
+    "primaryCtaUrl": "/consultation/",
+    "secondaryCtaLabel": "Telusuri Katalog Layanan",
+    "secondaryCtaUrl": "/services/",
+    "imageUrl": "./images/hero-datacenter.jpg",
+    "captionLabel": "INFRASTRUCTURE & SYSTEMS ADVISORY",
+    "captionMeta": "JAKARTA SELATAN • BANDUNG"
   },
-  "fields": []
+  "fields": [
+    { "key": "badge", "label": "Label Kicker Atas", "type": "text" },
+    { "key": "title", "label": "Headline Utama H1", "type": "text" },
+    { "key": "description", "label": "Deskripsi Posisi Bisnis", "type": "textarea" },
+    { "key": "primaryCtaLabel", "label": "Teks Tombol Utama", "type": "text" },
+    { "key": "primaryCtaUrl", "label": "Rute Tombol Utama", "type": "text" },
+    { "key": "secondaryCtaLabel", "label": "Teks Tombol Sekunder", "type": "text" },
+    { "key": "secondaryCtaUrl", "label": "Rute Tombol Sekunder", "type": "text" },
+    { "key": "imageUrl", "label": "Foto Utama Hero", "type": "image" },
+    { "key": "captionLabel", "label": "Keterangan Kiri Foto", "type": "text" },
+    { "key": "captionMeta", "label": "Keterangan Kanan Foto", "type": "text" }
+  ]
 }

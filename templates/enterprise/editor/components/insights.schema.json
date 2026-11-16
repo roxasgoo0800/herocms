@@ -1,0 +1,17 @@
+{
+  "type": "insights",
+  "label": "Wawasan & Catatan Teknis",
+  "category": "content",
+  "description": "Ringkasan artikel analisis arsitektur, keamanan rilis, dan operasional infrastruktur B2B.",
+  "capabilities": ["content", "design", "layout", "responsive", "advanced", "hide", "lock"],
+  "defaultContent": {
+    "badge": "WAWASAN TEKNIS",
+    "title": "Catatan Arsitektur & Tata Kelola Sistem",
+    "items": []
+  },
+  "fields": [
+    { "key": "badge", "label": "Label Kicker Wawasan", "type": "text" },
+    { "key": "title", "label": "Judul Seksi Wawasan", "type": "text" },
+    { "key": "items", "label": "Daftar Artikel Wawasan", "type": "list" }
+  ]
+}

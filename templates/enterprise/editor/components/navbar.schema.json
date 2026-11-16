@@ -1,26 +1,25 @@
 {
   "type": "navbar",
-  "label": "Navbar & Navigasi",
+  "label": "Navbar Korporat",
   "category": "navigation",
-  "description": "Header navigasi situs dengan logo, menu tautan, dan CTA.",
-  "capabilities": [
-    "content",
-    "design",
-    "layout",
-    "interactions",
-    "responsive",
-    "advanced",
-    "inline-edit",
-    "hide",
-    "lock"
-  ],
+  "description": "Header navigasi utama dengan inisial perusahaan, tautan halaman, pengalih tema, dan CTA konsultasi.",
+  "capabilities": ["content", "design", "layout", "responsive", "advanced", "inline-edit", "hide", "lock"],
   "defaultContent": {
-    "brandName": "Brand Studio",
-    "brandMark": "BS",
-    "ctaLabel": "Kontak",
-    "ctaUrl": "/contact/",
+    "brandName": "Nusantara Cloud Systems",
+    "brandMark": "NC",
+    "logoUrl": "",
+    "ctaLabel": "Ajukan Konsultasi",
+    "ctaUrl": "/consultation/",
     "sticky": true,
     "links": []
   },
-  "fields": []
+  "fields": [
+    { "key": "brandName", "label": "Nama Perusahaan", "type": "text" },
+    { "key": "brandMark", "label": "Inisial Monogram", "type": "text" },
+    { "key": "logoUrl", "label": "URL Logo (Opsional)", "type": "image" },
+    { "key": "ctaLabel", "label": "Label Tombol CTA", "type": "text" },
+    { "key": "ctaUrl", "label": "Tautan Tombol CTA", "type": "text" },
+    { "key": "sticky", "label": "Tempel Header Saat Gulir", "type": "boolean" },
+    { "key": "links", "label": "Daftar Menu Tautan", "type": "list" }
+  ]
 }

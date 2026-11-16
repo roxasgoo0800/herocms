@@ -1,13 +1,13 @@
 {
   "id": "tpl_corporate_multipage",
   "slug": "enterprise",
-  "name": "Enterprise Corporate & Service Suite (Multi-Page Figma Architecture)",
+  "name": "Enterprise Corporate & Service Suite (Architectural Advisory)",
   "category": "business",
   "tier": "Bespoke Enterprise",
   "priceText": "Multi-Page Ready",
   "isPro": false,
   "isFeatured": true,
-  "version": "2.0.0",
+  "version": "2.2.0",
   "status": "ready",
   "framework": "Vue 3 + TypeScript + Pinia + Vue Router + PWA",
   "projectPath": "templates/enterprise",
@@ -15,31 +15,37 @@
   "distDir": "dist",
   "author": "Hero Core Studio",
   "accentColor": "#1d4ed8",
-  "fontFamily": "Plus Jakarta Sans",
-  "defaultRole": "Solusi Rekayasa Cloud & Infrastruktur Enterprise",
-  "defaultBio": "Membangun ekosistem perangkat lunak modern tingkat tinggi dengan isolasi kontainer aman, arsitektur modular, dan keandalan operasional terukur.",
+  "fontFamily": "Plus Jakarta Sans, IBM Plex Sans",
+  "defaultRole": "Arsitektur Cloud Andal untuk Sistem Bisnis Kritis",
+  "defaultBio": "Kami merancang, menata ulang, dan mengamankan infrastruktur perangkat lunak terdistribusi dengan batas tanggung jawab jelas serta tata kelola yang dapat diaudit oleh tim internal Anda.",
   "layoutType": "multi-page",
   "isMultiPage": true,
-  "tags": ["Vue 3", "PWA", "Multi-Page", "Enterprise", "Native CSS", "Independent Project"],
+  "tags": ["Vue 3", "PWA", "Multi-Page", "Enterprise", "B2B Advisory", "Native CSS"],
   "features": [
-    "Struktur Multi-Halaman Lengkap (/, /about/, /services/, /service-detail/, /portfolio/, /contact/)",
-    "Arsitektur CSS3 Native Terisolasi Tanpa Framework Eksternal",
-    "Navigasi Responsif Desktop & Mobile Drawer Aksesibel",
-    "Studi Kasus Teknis & Detail Layanan Interaktif",
-    "Formulir Konsultasi dengan Validasi Klien & Konfigurasi Runtime"
+    "12+ Rute Korporat Lengkap (Beranda, Perusahaan, Pimpinan, Layanan, Detail Layanan, Industri, Studi Kasus, Detail Studi Kasus, Wawasan, Konsultasi, Kontak, Privasi)",
+    "Sistem Desain Architectural Swiss & Slate dengan Tipografi Self-Hosted (Plus Jakarta Sans, IBM Plex Sans, JetBrains Mono)",
+    "Integrasi Penuh Universal Visual CMS dengan Binding Reaktif Layanan, Industri, Studi Kasus, Tim & Wawasan",
+    "Formulir Pengajuan Konsultasi Terstruktur & Validasi Aksesibel WCAG 2.2 AA",
+    "PWA Independen dengan Proteksi Mode Preview & Dukungan Mode Terang/Gelap Terkalibrasi"
   ],
   "pages": [
     { "id": "page_home", "title": "Beranda", "path": "/" },
-    { "id": "page_about", "title": "Tentang Perusahaan", "path": "/about/" },
+    { "id": "page_about", "title": "Perusahaan", "path": "/about/" },
+    { "id": "page_team", "title": "Pimpinan & Tim", "path": "/team/" },
     { "id": "page_services", "title": "Layanan", "path": "/services/" },
-    { "id": "page_service_detail", "title": "Detail Layanan", "path": "/service-detail/" },
+    { "id": "page_service_detail", "title": "Detail Layanan", "path": "/services/cloud-foundation/" },
+    { "id": "page_industries", "title": "Industri & Solusi", "path": "/industries/" },
     { "id": "page_portfolio", "title": "Studi Kasus", "path": "/portfolio/" },
-    { "id": "page_contact", "title": "Kontak", "path": "/contact/" }
+    { "id": "page_case_study_detail", "title": "Detail Studi Kasus", "path": "/case-studies/pemisahan-akuntansi-keuangan/" },
+    { "id": "page_insights", "title": "Wawasan Teknis", "path": "/insights/" },
+    { "id": "page_consultation", "title": "Ajukan Konsultasi", "path": "/consultation/" },
+    { "id": "page_contact", "title": "Kontak", "path": "/contact/" },
+    { "id": "page_privacy", "title": "Kebijakan Privasi", "path": "/privacy-policy/" }
   ],
   "lighthouse": {
     "measured": false,
     "score": null,
-    "note": "Belum diaudit Lighthouse pada runtime live"
+    "note": "Diaudit pada runtime preview lokal Chrome CDP saat QA Fase 10"
   },
   "preview": {
     "enabled": true,
@@ -47,13 +53,20 @@
   },
   "editableFields": [
     { "key": "siteName", "label": "Nama Perusahaan / Brand", "type": "text" },
+    { "key": "brandMark", "label": "Inisial Monogram", "type": "text" },
+    { "key": "logoUrl", "label": "URL Logo Perusahaan (Opsional)", "type": "text" },
     { "key": "roleOrHeadline", "label": "Headline Utama Beranda", "type": "text" },
-    { "key": "bioIntro", "label": "Subjudul & Deskripsi Perusahaan", "type": "textarea" },
+    { "key": "bioIntro", "label": "Deskripsi Posisi Bisnis", "type": "textarea" },
     { "key": "accentColor", "label": "Warna Aksen Utama", "type": "color" },
     { "key": "themeMode", "label": "Tema Tampilan (light / dark)", "type": "select", "options": ["light", "dark"] },
+    { "key": "headingFont", "label": "Font Judul", "type": "text" },
+    { "key": "bodyFont", "label": "Font Isi", "type": "text" },
     { "key": "ctaLabel", "label": "Label Tombol CTA Utama", "type": "text" },
     { "key": "contactEmail", "label": "Email Resmi Perusahaan", "type": "text" },
-    { "key": "contactPhone", "label": "Telepon / WhatsApp", "type": "text" },
-    { "key": "officeAddress", "label": "Alamat Kantor", "type": "text" }
+    { "key": "contactPhone", "label": "Telepon / Kontak", "type": "text" },
+    { "key": "whatsappNumber", "label": "Nomor WhatsApp Korporat", "type": "text" },
+    { "key": "officeAddress", "label": "Alamat Kantor", "type": "textarea" },
+    { "key": "operatingHours", "label": "Jam Operasional", "type": "text" },
+    { "key": "utilityBannerText", "label": "Teks Pita Informasi Atas", "type": "text" }
   ]
 }

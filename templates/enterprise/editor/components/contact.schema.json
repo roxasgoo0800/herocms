@@ -1,30 +1,25 @@
 {
   "type": "contact",
-  "label": "Kontak & Konsultasi",
+  "label": "Kontak & Kantor",
   "category": "forms",
-  "description": "Area kontak resmi, telepon, alamat, dan tombol aksi.",
-  "capabilities": [
-    "content",
-    "design",
-    "layout",
-    "interactions",
-    "responsive",
-    "advanced",
-    "inline-edit",
-    "duplicate",
-    "delete",
-    "reorder",
-    "hide",
-    "lock"
-  ],
+  "description": "Area informasi kontak resmi perusahaan, alamat kantor, jam operasional, dan ajakan konsultasi.",
+  "capabilities": ["content", "design", "layout", "responsive", "advanced", "inline-edit", "hide", "lock"],
   "defaultContent": {
-    "title": "Hubungi Kami",
-    "description": "",
-    "ctaLabel": "Kirim Pesan",
-    "ctaUrl": "/contact/",
-    "email": "",
-    "phone": "",
-    "address": ""
+    "title": "Hubungi Tim Konsultasi & Rekayasa",
+    "description": "Tim kami melayani peninjauan arsitektur, penyusunan proposal ruang lingkup teknis, serta koordinasi NDA.",
+    "ctaLabel": "Ajukan Konsultasi",
+    "ctaUrl": "/consultation/",
+    "email": "arsitektur@nusantaracloud.id",
+    "phone": "+62 21 5098 4410",
+    "address": "Menara Karya Lantai 14, Jl. H.R. Rasuna Said, Jakarta Selatan 12950"
   },
-  "fields": []
+  "fields": [
+    { "key": "title", "label": "Judul Seksi Kontak", "type": "text" },
+    { "key": "description", "label": "Deskripsi Kontak", "type": "textarea" },
+    { "key": "email", "label": "Email Perusahaan", "type": "text" },
+    { "key": "phone", "label": "Telepon / Kontak", "type": "text" },
+    { "key": "address", "label": "Alamat Kantor", "type": "textarea" },
+    { "key": "ctaLabel", "label": "Label Tombol Aksi", "type": "text" },
+    { "key": "ctaUrl", "label": "Tautan Tombol Aksi", "type": "text" }
+  ]
 }

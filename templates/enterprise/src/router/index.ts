@@ -1,12 +1,5 @@
+import { nextTick } from 'vue';
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
-import HomePage from '../pages/HomePage.vue';
-import AboutPage from '../pages/AboutPage.vue';
-import ServicesPage from '../pages/ServicesPage.vue';
-import ServiceDetailPage from '../pages/ServiceDetailPage.vue';
-import PortfolioPage from '../pages/PortfolioPage.vue';
-import ContactPage from '../pages/ContactPage.vue';
-import OfflinePage from '../pages/OfflinePage.vue';
-import NotFoundPage from '../pages/NotFoundPage.vue';
 
 function resolveHistoryBase(): string {
   if (typeof window === 'undefined') return '/';
@@ -18,79 +11,159 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/',
     name: 'home',
-    component: HomePage,
+    component: () => import('../pages/HomePage.vue'),
     meta: {
-      title: 'Nusantara Cloud Systems | Rekayasa Infrastruktur & Perangkat Lunak Enterprise',
-      description: 'Mitra rekayasa infrastruktur cloud, basis data multi-tenant, dan keamanan aplikasi enterprise.'
+      title: 'Rekayasa Infrastruktur & Sistem Enterprise',
+      description: 'Mitra rekayasa infrastruktur cloud, tata kelola basis data multi-tenant, keamanan aplikasi, dan modernisasi sistem perusahaan.'
     }
   },
   {
     path: '/about/',
     alias: '/about',
     name: 'about',
-    component: AboutPage,
+    component: () => import('../pages/AboutPage.vue'),
     meta: {
-      title: 'Tentang Perusahaan | Nusantara Cloud Systems',
-      description: 'Prinsip rekayasa, standar audit keamanan, dan tata kelola infrastruktur Nusantara Cloud Systems.'
+      title: 'Profil Perusahaan & Tata Kelola',
+      description: 'Latar belakang praktik rekayasa, prinsip tata kelola, model kolaborasi, dan operasional Nusantara Cloud Systems.'
+    }
+  },
+  {
+    path: '/team/',
+    alias: ['/team', '/leadership/', '/leadership'],
+    name: 'team',
+    component: () => import('../pages/TeamPage.vue'),
+    meta: {
+      title: 'Pimpinan Praktik & Arsitek Utama',
+      description: 'Profil jajaran arsitek cloud, platform data, keamanan sistem, dan pimpinan tata kelola proyek.'
     }
   },
   {
     path: '/services/',
     alias: '/services',
     name: 'services',
-    component: ServicesPage,
+    component: () => import('../pages/ServicesPage.vue'),
     meta: {
-      title: 'Katalog Layanan Rekayasa | Nusantara Cloud Systems',
-      description: 'Layanan infrastruktur cloud, arsitektur data multi-tenant RLS, dan hardening keamanan aplikasi.'
+      title: 'Katalog Layanan Rekayasa',
+      description: 'Katalog layanan infrastruktur cloud, arsitektur data multi-tenant, hardening keamanan, dan dekomposisi sistem warisan.'
+    }
+  },
+  {
+    path: '/services/:slug/',
+    alias: ['/services/:slug'],
+    name: 'service-slug',
+    component: () => import('../pages/ServiceDetailPage.vue'),
+    meta: {
+      title: 'Spesifikasi Layanan Rekayasa',
+      description: 'Detail artefak serah terima, prasyarat teknis, durasi estimasi, dan FAQ layanan rekayasa korporat.'
     }
   },
   {
     path: '/service-detail/',
     alias: '/service-detail',
     name: 'service-detail',
-    component: ServiceDetailPage,
+    component: () => import('../pages/ServiceDetailPage.vue'),
     meta: {
-      title: 'Spesifikasi Layanan | Nusantara Cloud Systems',
+      title: 'Spesifikasi Layanan Rekayasa',
       description: 'Detail artefak serah terima, durasi estimasi, dan cakupan layanan teknik.'
     }
   },
   {
-    path: '/portfolio/',
-    alias: '/portfolio',
-    name: 'portfolio',
-    component: PortfolioPage,
+    path: '/industries/',
+    alias: ['/industries', '/solutions/', '/solutions'],
+    name: 'industries',
+    component: () => import('../pages/IndustriesPage.vue'),
     meta: {
-      title: 'Arsip Studi Kasus | Nusantara Cloud Systems',
-      description: 'Rekam jejak implementasi sistem terdistribusi lintas sektor industri.'
+      title: 'Industri & Solusi Sektoral',
+      description: 'Pendekatan arsitektur terkalibrasi untuk sektor pembiayaan, logistik pelabuhan, layanan publik, dan manufaktur.'
+    }
+  },
+  {
+    path: '/portfolio/',
+    alias: ['/portfolio', '/case-studies/', '/case-studies'],
+    name: 'portfolio',
+    component: () => import('../pages/PortfolioPage.vue'),
+    meta: {
+      title: 'Arsip Studi Kasus',
+      description: 'Rekam implementasi sistem terdistribusi dan integrasi aplikasi lintas sektor industri.'
+    }
+  },
+  {
+    path: '/case-studies/:slug/',
+    alias: ['/case-studies/:slug', '/portfolio/:slug/', '/portfolio/:slug'],
+    name: 'case-study-detail',
+    component: () => import('../pages/CaseStudyDetailPage.vue'),
+    meta: {
+      title: 'Detail Studi Kasus Implementasi',
+      description: 'Analisis tantangan teknis, keputusan arsitektur, tahapan eksekusi, dan dampak operasional proyek.'
+    }
+  },
+  {
+    path: '/insights/',
+    alias: '/insights',
+    name: 'insights',
+    component: () => import('../pages/InsightsPage.vue'),
+    meta: {
+      title: 'Wawasan Teknis & Catatan Arsitektur',
+      description: 'Artikel kajian teknik mengenai isolasi data multi-tenant, dekomposisi sistem warisan, keamanan rilis, dan keandalan portal.'
+    }
+  },
+  {
+    path: '/insights/:slug/',
+    alias: ['/insights/:slug'],
+    name: 'insight-detail',
+    component: () => import('../pages/InsightDetailPage.vue'),
+    meta: {
+      title: 'Bacaan Wawasan Teknis',
+      description: 'Pembahasan teknis terstruktur seputar rekayasa infrastruktur dan tata kelola perangkat lunak korporat.'
+    }
+  },
+  {
+    path: '/consultation/',
+    alias: '/consultation',
+    name: 'consultation',
+    component: () => import('../pages/ConsultationPage.vue'),
+    meta: {
+      title: 'Ajukan Tinjauan Arsitektur & Konsultasi',
+      description: 'Formulir pengajuan tinjauan arsitektur, kebutuhan NDA, domain layanan, dan jadwal kolaborasi tim.'
     }
   },
   {
     path: '/contact/',
     alias: '/contact',
     name: 'contact',
-    component: ContactPage,
+    component: () => import('../pages/ContactPage.vue'),
     meta: {
-      title: 'Kontak & Tinjauan Arsitektur | Nusantara Cloud Systems',
-      description: 'Jadwalkan diskusi arsitektur dan pengajuan konsultasi infrastruktur.'
+      title: 'Kontak & Kantor Operasional',
+      description: 'Hubungi tim konsultan, alamat kantor, jam operasional, dan saluran komunikasi resmi perusahaan.'
+    }
+  },
+  {
+    path: '/privacy-policy/',
+    alias: '/privacy-policy',
+    name: 'privacy-policy',
+    component: () => import('../pages/PrivacyPolicyPage.vue'),
+    meta: {
+      title: 'Kebijakan Privasi & Pemrosesan Data',
+      description: 'Kebijakan penanganan informasi formulir konsultasi, NDA, dan penyimpanan lokal aplikasi korporat.'
     }
   },
   {
     path: '/offline/',
     alias: ['/offline', '/offline.html'],
     name: 'offline',
-    component: OfflinePage,
+    component: () => import('../pages/OfflinePage.vue'),
     meta: {
-      title: 'Mode Offline | Nusantara Cloud Systems',
+      title: 'Status Ketersediaan Offline',
       description: 'Informasi ketersediaan halaman saat koneksi internet terputus.'
     }
   },
   {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
-    component: NotFoundPage,
+    component: () => import('../pages/NotFoundPage.vue'),
     meta: {
-      title: 'Halaman Tidak Ditemukan | Nusantara Cloud Systems',
-      description: 'Halaman tidak ditemukan.'
+      title: 'Halaman Tidak Tersedia',
+      description: 'Halaman yang diminta tidak ditemukan dalam struktur situs.'
     }
   }
 ];
@@ -104,21 +177,24 @@ const router = createRouter({
 });
 
 router.afterEach(to => {
-  const title = (to.meta?.title as string) || 'Nusantara Cloud Systems';
+  const title = (to.meta?.title as string) || 'Rekayasa Infrastruktur Enterprise';
   const desc = (to.meta?.description as string) || '';
-  document.title = title;
 
-  const metaDesc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-  if (metaDesc && desc) metaDesc.content = desc;
-
-  const ogTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
-  if (ogTitle) ogTitle.content = title;
-
-  const ogDesc = document.querySelector<HTMLMetaElement>('meta[property="og:description"]');
-  if (ogDesc && desc) ogDesc.content = desc;
+  const syncSeoFn = (window as any).__HEROCMS_SYNC_SEO__;
+  if (typeof syncSeoFn === 'function') {
+    syncSeoFn(title, desc);
+  } else {
+    document.title = `${title} | Nusantara Cloud Systems`;
+    const metaDesc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (metaDesc && desc) metaDesc.content = desc;
+  }
 
   const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (canonical) canonical.href = `${window.location.origin}${to.fullPath}`;
+
+  if (typeof window.__HEROCMS_REFRESH_ROUTE_TAGS__ === 'function') {
+    void nextTick().then(() => window.__HEROCMS_REFRESH_ROUTE_TAGS__?.());
+  }
 });
 
 export default router;

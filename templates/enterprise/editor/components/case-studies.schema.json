@@ -1,26 +1,19 @@
 {
   "type": "case-studies",
-  "label": "Studi Kasus",
+  "label": "Studi Kasus Implementasi",
   "category": "cards",
-  "description": "Kartu studi kasus implementasi proyek nyata.",
-  "capabilities": [
-    "content",
-    "design",
-    "layout",
-    "interactions",
-    "responsive",
-    "advanced",
-    "inline-edit",
-    "duplicate",
-    "delete",
-    "reorder",
-    "hide",
-    "lock"
-  ],
+  "description": "Dokumentasi studi kasus klien berdasarkan tantangan teknis, keputusan arsitektur, dan dampak nyata.",
+  "capabilities": ["content", "design", "layout", "responsive", "advanced", "inline-edit", "hide", "lock"],
   "defaultContent": {
     "badge": "REKAM IMPLEMENTASI",
-    "title": "Studi Kasus Terpilih",
+    "title": "Studi Kasus Lintas Sektor",
+    "subtitle": "Dokumentasi konteks permasalahan, keputusan arsitektur, serta hasil pada lingkungan produksi.",
     "items": []
   },
-  "fields": []
+  "fields": [
+    { "key": "badge", "label": "Label Kicker Studi Kasus", "type": "text" },
+    { "key": "title", "label": "Judul Seksi Studi Kasus", "type": "text" },
+    { "key": "subtitle", "label": "Deskripsi Pengantar", "type": "textarea" },
+    { "key": "items", "label": "Daftar Studi Kasus (Array JSON)", "type": "list" }
+  ]
 }

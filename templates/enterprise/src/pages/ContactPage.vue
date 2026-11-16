@@ -1,103 +1,219 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { nextTick, reactive, ref } from 'vue';
+import { ENTERPRISE_GLOBAL_FAQS } from '../data/enterprise-data';
 import { useCmsStore } from '../stores/cmsStore';
+import EnterpriseBreadcrumbs from '../components/EnterpriseBreadcrumbs.vue';
+import EnterpriseIcon from '../components/EnterpriseIcon.vue';
 
 const cms = useCmsStore();
 
 const fullName = ref('');
 const workEmail = ref('');
-const topic = ref('Arsitektur Cloud & Kontainer');
+const topic = ref(cms.services[0]?.title || 'Fondasi Infrastruktur Cloud');
 const details = ref('');
 const feedbackMessage = ref('');
 const isError = ref(false);
+const errors = reactive<Record<string, string>>({});
+const openFaqIdx = ref<number | null>(0);
 
-function handleSubmit() {
+function clearErr(field: string) {
+  if (errors[field]) delete errors[field];
+}
+
+async function handleSubmit() {
+  Object.keys(errors).forEach(k => delete errors[k]);
   const name = fullName.value.trim();
   const email = workEmail.value.trim();
   const summary = details.value.trim();
 
-  if (!name || !email || !email.includes('@') || summary.length < 15) {
+  if (name.length < 3) errors.fullName = 'Masukkan nama lengkap Anda (min. 3 karakter).';
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errors.workEmail = 'Masukkan alamat email kerja yang valid.';
+  }
+  if (summary.length < 15) {
+    errors.details = 'Tuliskan kebutuhan atau pertanyaan teknis minimal 15 karakter.';
+  }
+
+  const keys = Object.keys(errors);
+  if (keys.length > 0) {
     isError.value = true;
-    feedbackMessage.value =
-      'Mohon lengkapi nama, email kerja yang valid, serta ringkasan kebutuhan minimal 15 karakter.';
+    feedbackMessage.value = 'Mohon periksa kembali kolom yang ditandai sebelum menyiapkan pesan.';
+    await nextTick();
+    document.getElementById(keys[0])?.focus();
     return;
   }
 
   if (typeof navigator !== 'undefined' && !navigator.onLine) {
     isError.value = true;
     feedbackMessage.value =
-      'Koneksi internet terputus. Pengiriman formulir memerlukan koneksi aktif; silakan hubungi kami kembali saat online atau kirim email langsung.';
+      'Perangkat sedang offline. Silakan salin alamat email resmi atau tunggu koneksi aktif sebelum mengirimkan pesan eksternal.';
     return;
   }
 
   isError.value = false;
-  const emailTarget = cms.siteConfig.contactEmail || 'arsitektur@nusantaracloud.id';
-  feedbackMessage.value = `Validasi formulir berhasil untuk topik "${topic.value}". Karena situs ini berjalan sebagai frontend statis independen, silakan teruskan ringkasan Anda ke ${emailTarget} atau hubungkan form ke webhook Anda.`;
+  feedbackMessage.value = `Validasi pesan berhasil untuk topik "${topic.value}". Karena situs ini berjalan sebagai frontend statis independen, silakan kirimkan pesan Anda langsung melalui email ${cms.contactInfo.email} atau ajukan formulir lengkap di halaman Pengajuan Konsultasi.`;
 }
 </script>
 
 <template>
-  <section class="section-block">
-    <div class="container two-col-grid">
-      <div>
-        <nav class="page-breadcrumb" aria-label="Breadcrumb">
-          <RouterLink to="/">Beranda</RouterLink>
-          <span>/</span>
-          <span>Kontak</span>
-        </nav>
-        <h1 class="display-title">Jadwalkan Tinjauan Arsitektur</h1>
-        <p class="lead-copy" style="margin-top: 14px;">Sampaikan konteks sistem, target jadwal, dan kendala infrastruktur yang sedang dihadapi tim Anda.</p>
+  <section class="section-block" data-cms-id="section_contact">
+    <div class="container">
+      <EnterpriseBreadcrumbs :items="[{ label: 'Beranda', to: '/' }, { label: 'Kontak & Kantor' }]" />
 
-        <div class="spec-panel" style="margin-top: 28px;">
-          <div class="spec-row">
-            <span class="spec-key">EMAIL RESMI</span>
-            <a :href="`mailto:${cms.siteConfig.contactEmail}`" class="spec-val" data-config="contactEmail">{{ cms.siteConfig.contactEmail }}</a>
+      <div class="two-col-grid">
+        <div>
+          <span class="mono-label">HUBUNGI TIM KAMI</span>
+          <h1 class="display-title" style="margin-top: 8px;" data-cms-child="section_contact_heading" data-cms-field="content.title">
+            {{ cms.contactInfo.title }}
+          </h1>
+          <p class="lead-copy" style="margin-top: 14px;" data-cms-child="section_contact_text" data-cms-field="content.description">
+            {{ cms.contactInfo.description }}
+          </p>
+
+          <div class="spec-panel" style="margin-top: 26px;">
+            <div class="spec-row">
+              <span class="spec-key">EMAIL RESMI</span>
+              <a :href="`mailto:${cms.contactInfo.email}`" class="spec-val" data-config="contactEmail">
+                {{ cms.contactInfo.email }}
+              </a>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">TELEPON</span>
+              <span class="spec-val" data-config="contactPhone">{{ cms.contactInfo.phone }}</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">JAM OPERASIONAL</span>
+              <span class="spec-val">{{ cms.contactInfo.operatingHours }}</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">KANTOR PUSAT</span>
+              <span class="spec-val" style="max-width: 34ch;" data-config="officeAddress">{{ cms.contactInfo.address }}</span>
+            </div>
           </div>
-          <div class="spec-row">
-            <span class="spec-key">TELEPON</span>
-            <span class="spec-val" data-config="contactPhone">{{ cms.siteConfig.contactPhone }}</span>
+
+          <div class="hero-actions">
+            <RouterLink to="/consultation/" class="btn-primary">
+              <span>Buka Formulir Konsultasi Lengkap</span>
+              <EnterpriseIcon name="arrow-right" :size="16" />
+            </RouterLink>
+            <a
+              :href="`https://wa.me/${cms.contactInfo.whatsappNumber}`"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary"
+            >
+              Koordinasi WhatsApp
+            </a>
           </div>
-          <div class="spec-row">
-            <span class="spec-key">KANTOR</span>
-            <span class="spec-val" data-config="officeAddress">{{ cms.siteConfig.officeAddress }}</span>
+        </div>
+
+        <form id="enterprise-contact-form" class="form-panel" novalidate @submit.prevent="handleSubmit">
+          <h2 class="card-title" style="margin-bottom: 18px;">Kirim Pesan Cepat</h2>
+
+          <div class="form-field">
+            <label for="fullName" class="form-label">Nama Lengkap &amp; Jabatan *</label>
+            <input
+              id="fullName"
+              v-model="fullName"
+              name="fullName"
+              type="text"
+              class="form-input"
+              placeholder="Nama lengkap Anda"
+              autocomplete="name"
+              required
+              :aria-invalid="Boolean(errors.fullName)"
+              :aria-describedby="errors.fullName ? 'err-fullName' : undefined"
+              @input="clearErr('fullName')"
+            />
+            <span v-if="errors.fullName" id="err-fullName" class="field-error-text" role="alert">
+              {{ errors.fullName }}
+            </span>
+          </div>
+
+          <div class="form-field">
+            <label for="workEmail" class="form-label">Email Kerja *</label>
+            <input
+              id="workEmail"
+              v-model="workEmail"
+              name="workEmail"
+              type="email"
+              class="form-input"
+              placeholder="nama@perusahaan.co.id"
+              autocomplete="email"
+              required
+              :aria-invalid="Boolean(errors.workEmail)"
+              :aria-describedby="errors.workEmail ? 'err-workEmail' : undefined"
+              @input="clearErr('workEmail')"
+            />
+            <span v-if="errors.workEmail" id="err-workEmail" class="field-error-text" role="alert">
+              {{ errors.workEmail }}
+            </span>
+          </div>
+
+          <div class="form-field">
+            <label for="topic" class="form-label">Topik Konsultasi</label>
+            <select id="topic" v-model="topic" name="topic" class="form-select">
+              <option v-for="srv in cms.services" :key="srv.slug" :value="srv.title">
+                {{ srv.title }}
+              </option>
+              <option value="Tinjauan Kepatuhan & NDA Awal">Tinjauan Kepatuhan &amp; NDA Awal</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="details" class="form-label">Ringkasan Sistem &amp; Kebutuhan *</label>
+            <textarea
+              id="details"
+              v-model="details"
+              name="details"
+              class="form-textarea"
+              placeholder="Ceritakan arsitektur saat ini, jumlah pengguna aktif, atau kendala yang ingin dievaluasi..."
+              required
+              :aria-invalid="Boolean(errors.details)"
+              :aria-describedby="errors.details ? 'err-details' : undefined"
+              @input="clearErr('details')"
+            ></textarea>
+            <span v-if="errors.details" id="err-details" class="field-error-text" role="alert">
+              {{ errors.details }}
+            </span>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width: 100%;">Validasi &amp; Siapkan Pengajuan</button>
+
+          <div
+            v-if="feedbackMessage"
+            id="contact-form-feedback"
+            class="form-feedback"
+            :class="{ 'is-error': isError }"
+            role="status"
+            aria-live="polite"
+          >
+            {{ feedbackMessage }}
+          </div>
+        </form>
+      </div>
+
+      <div style="margin-top: 56px; padding-top: 36px; border-top: 1px solid var(--border-subtle);">
+        <span class="mono-label">PERTANYAAN UMUM KLIEN B2B</span>
+        <h2 class="section-title" style="margin-top: 8px; margin-bottom: 20px;">Proses Kerja &amp; Kerahasiaan</h2>
+        <div class="faq-accordion">
+          <div v-for="(faq, idx) in ENTERPRISE_GLOBAL_FAQS" :key="faq.q" class="faq-item">
+            <button
+              type="button"
+              class="faq-trigger"
+              :aria-expanded="openFaqIdx === idx ? 'true' : 'false'"
+              :aria-controls="`global-faq-${idx}`"
+              @click="openFaqIdx = openFaqIdx === idx ? null : idx"
+            >
+              <span>{{ faq.q }}</span>
+              <EnterpriseIcon name="chevron-down" :size="16" />
+            </button>
+            <div v-if="openFaqIdx === idx" :id="`global-faq-${idx}`" class="faq-panel">
+              {{ faq.a }}
+            </div>
           </div>
         </div>
       </div>
-
-      <form id="enterprise-contact-form" class="form-panel" novalidate @submit.prevent="handleSubmit">
-        <h2 class="card-title" style="margin-bottom: 18px;">Formulir Kebutuhan Teknis</h2>
-        <div class="form-field">
-          <label for="fullName" class="form-label">Nama Lengkap &amp; Jabatan</label>
-          <input id="fullName" v-model="fullName" name="fullName" type="text" class="form-input" placeholder="Nama lengkap Anda" required />
-        </div>
-        <div class="form-field">
-          <label for="workEmail" class="form-label">Email Kerja</label>
-          <input id="workEmail" v-model="workEmail" name="workEmail" type="email" class="form-input" placeholder="nama@perusahaan.co.id" required />
-        </div>
-        <div class="form-field">
-          <label for="topic" class="form-label">Topik Konsultasi</label>
-          <select id="topic" v-model="topic" name="topic" class="form-select">
-            <option value="Arsitektur Cloud & Kontainer">Arsitektur Cloud &amp; Kontainer</option>
-            <option value="Basis Data Multi-Tenant RLS">Basis Data Multi-Tenant RLS</option>
-            <option value="Audit Keamanan & Pentest">Audit Keamanan &amp; Pentest</option>
-          </select>
-        </div>
-        <div class="form-field">
-          <label for="details" class="form-label">Ringkasan Sistem &amp; Kebutuhan</label>
-          <textarea id="details" v-model="details" name="details" class="form-textarea" placeholder="Ceritakan arsitektur saat ini, jumlah pengguna, atau target rilis..." required />
-        </div>
-        <button type="submit" class="btn-primary" style="width: 100%;">Validasi &amp; Siapkan Pengajuan</button>
-        <div
-          v-if="feedbackMessage"
-          id="contact-form-feedback"
-          class="form-feedback"
-          :class="{ 'is-error': isError }"
-          role="status"
-          aria-live="polite"
-        >
-          {{ feedbackMessage }}
-        </div>
-      </form>
     </div>
   </section>
 </template>

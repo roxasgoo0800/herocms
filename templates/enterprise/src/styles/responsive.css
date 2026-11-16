@@ -1,3 +1,21 @@
+@media (max-width: 1120px) {
+  .desktop-nav {
+    gap: 14px;
+  }
+
+  .services-asymmetric-wrap,
+  .two-col-asymmetric,
+  .industry-tabs-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .services-sticky-intro,
+  .spec-panel--sticky {
+    position: static;
+  }
+}
+
 @media (max-width: 1024px) {
   .desktop-nav,
   .header-cta-desktop {
@@ -9,10 +27,16 @@
   }
 
   .hero-split,
-  .case-visual-card--lead {
+  .case-visual-card--lead,
+  .insights-split-grid {
     grid-template-columns: 1fr;
-    gap: 32px;
-    padding: 48px 0;
+    gap: 28px;
+    padding: 44px 0;
+  }
+
+  .case-visual-card--lead {
+    padding: 0;
+    gap: 0;
   }
 
   .governance-strip-grid,
@@ -23,7 +47,7 @@
 
   .ledger-item {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 10px;
   }
 
   .ledger-meta-col {
@@ -36,10 +60,12 @@
 }
 
 @media (max-width: 768px) {
-
-
   .section-block {
     padding: 48px 0;
+  }
+
+  .section-block-compact {
+    padding: 36px 0;
   }
 
   .section-header-split {
@@ -51,6 +77,7 @@
   .three-col-grid,
   .governance-strip-grid,
   .case-featured-grid,
+  .hero-scope-strip,
   .footer-grid {
     grid-template-columns: 1fr;
   }
@@ -58,10 +85,11 @@
   .governance-cell {
     border-right: none;
     border-bottom: 1px solid var(--border-subtle);
+    padding: 20px 16px;
   }
 
-  .ledger-item {
-    grid-template-columns: 1fr;
+  .governance-cell:last-child {
+    border-bottom: none;
   }
 }
 
@@ -71,34 +99,28 @@
   }
 
   .brand-link {
-    font-size: 0.9rem;
+    font-size: 0.94rem;
     gap: 8px;
-    min-width: 0;
-    overflow: hidden;
   }
 
-  .brand-link span:last-child {
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .btn-theme-label {
+    display: none;
   }
 
-  .btn-icon,
-  .theme-toggle-btn {
-    min-width: 36px;
-    min-height: 36px;
-    padding: 0 9px;
-    font-size: 0.78rem;
+  .btn-icon {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 0.84rem;
   }
 }
 
 @media (max-width: 390px) {
-  .container {
-    padding: 0 16px;
-  }
-
   .spec-panel,
   .surface-card,
-  .form-panel {
+  .form-panel,
+  .leadership-card,
+  .insight-list-row {
     padding: 18px;
   }
 }

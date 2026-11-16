@@ -1,26 +1,17 @@
 {
   "type": "testimonials",
-  "label": "Testimoni",
-  "category": "testimonials",
-  "description": "Kutipan ulasan klien atau mitra.",
-  "capabilities": [
-    "content",
-    "design",
-    "layout",
-    "interactions",
-    "responsive",
-    "advanced",
-    "inline-edit",
-    "duplicate",
-    "delete",
-    "reorder",
-    "hide",
-    "lock"
-  ],
+  "label": "Kutipan Klien Terverifikasi (Opsional)",
+  "category": "social",
+  "description": "Blok opsional untuk menampilkan pernyataan mitra yang benar-benar telah dikonfirmasi secara tertulis.",
+  "capabilities": ["content", "design", "layout", "responsive", "advanced", "hide", "lock"],
   "defaultContent": {
-    "badge": "TESTIMONI",
-    "title": "Ulasan Klien",
+    "badge": "CATATAN MITRA",
+    "title": "Pernyataan Kerja Sama Klien",
     "items": []
   },
-  "fields": []
+  "fields": [
+    { "key": "badge", "label": "Label Kicker", "type": "text" },
+    { "key": "title", "label": "Judul Seksi", "type": "text" },
+    { "key": "items", "label": "Daftar Kutipan Terverifikasi", "type": "list" }
+  ]
 }

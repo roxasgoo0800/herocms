@@ -2,72 +2,76 @@
   "pages": [
     {
       "id": "page_home",
-      "title": "Beranda",
+      "title": "Beranda Korporat",
       "slug": "/",
       "isHomepage": true,
-      "components": [
-        "navbar",
-        "hero",
-        "services",
-        "case-studies",
-        "contact",
-        "footer"
-      ]
+      "components": ["navbar", "hero", "stats", "services", "industries", "case-studies", "team", "insights", "cta-banner", "footer"]
     },
     {
       "id": "page_about",
       "title": "Tentang Perusahaan",
       "slug": "/about/",
-      "components": [
-        "navbar",
-        "hero",
-        "stats",
-        "footer"
-      ]
+      "components": ["navbar", "stats", "footer"]
+    },
+    {
+      "id": "page_team",
+      "title": "Pimpinan & Tim",
+      "slug": "/team/",
+      "components": ["navbar", "team", "cta-banner", "footer"]
     },
     {
       "id": "page_services",
-      "title": "Layanan",
+      "title": "Katalog Layanan",
       "slug": "/services/",
-      "components": [
-        "navbar",
-        "hero",
-        "services",
-        "footer"
-      ]
+      "components": ["navbar", "services", "cta-banner", "footer"]
     },
     {
       "id": "page_service_detail",
       "title": "Detail Layanan",
       "slug": "/service-detail/",
-      "components": [
-        "navbar",
-        "hero",
-        "features",
-        "footer"
-      ]
+      "components": ["navbar", "services", "cta-banner", "footer"]
+    },
+    {
+      "id": "page_industries",
+      "title": "Industri & Solusi",
+      "slug": "/industries/",
+      "components": ["navbar", "industries", "cta-banner", "footer"]
     },
     {
       "id": "page_portfolio",
-      "title": "Studi Kasus",
+      "title": "Arsip Studi Kasus",
       "slug": "/portfolio/",
-      "components": [
-        "navbar",
-        "hero",
-        "case-studies",
-        "footer"
-      ]
+      "components": ["navbar", "case-studies", "cta-banner", "footer"]
+    },
+    {
+      "id": "page_case_study_detail",
+      "title": "Detail Studi Kasus",
+      "slug": "/case-studies/",
+      "components": ["navbar", "case-studies", "cta-banner", "footer"]
+    },
+    {
+      "id": "page_insights",
+      "title": "Wawasan & Artikel",
+      "slug": "/insights/",
+      "components": ["navbar", "insights", "cta-banner", "footer"]
+    },
+    {
+      "id": "page_consultation",
+      "title": "Pengajuan Konsultasi",
+      "slug": "/consultation/",
+      "components": ["navbar", "contact", "footer"]
     },
     {
       "id": "page_contact",
-      "title": "Kontak",
+      "title": "Kontak Perusahaan",
       "slug": "/contact/",
-      "components": [
-        "navbar",
-        "hero",
-        "contact",
-        "footer"
-      ]
+      "components": ["navbar", "contact", "footer"]
+    },
+    {
+      "id": "page_privacy",
+      "title": "Kebijakan Privasi",
+      "slug": "/privacy-policy/",
+      "components": ["navbar", "footer"]
     }
   ]
 }

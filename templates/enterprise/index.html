@@ -3,12 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nusantara Cloud Systems | Rekayasa Infrastruktur &amp; Perangkat Lunak Enterprise</title>
-  <meta name="description" content="Mitra rekayasa infrastruktur cloud, basis data multi-tenant, dan keamanan aplikasi enterprise." />
+  <script>
+    (function () {
+      if (!document.querySelector('base')) {
+        var m = window.location.pathname.match(/^(\/preview\/templates\/[^/]+\/)/);
+        var b = document.createElement('base');
+        b.setAttribute('href', m ? m[1] : '/');
+        document.head.appendChild(b);
+      }
+    })();
+  </script>
+  <title>Nusantara Cloud Systems | Rekayasa Infrastruktur &amp; Sistem Enterprise</title>
+  <meta name="description" content="Mitra rekayasa infrastruktur cloud, tata kelola basis data multi-tenant, keamanan aplikasi, dan modernisasi sistem perusahaan." />
   <meta name="theme-color" content="#1d4ed8" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Nusantara Cloud Systems | Rekayasa Infrastruktur Enterprise" />
-  <meta property="og:description" content="Mitra rekayasa infrastruktur cloud, basis data multi-tenant, dan keamanan aplikasi enterprise." />
+  <meta property="og:title" content="Nusantara Cloud Systems | Rekayasa Infrastruktur &amp; Sistem Enterprise" />
+  <meta property="og:description" content="Mitra rekayasa infrastruktur cloud, tata kelola basis data multi-tenant, keamanan aplikasi, dan modernisasi sistem perusahaan." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="canonical" href="/" />
@@ -17,9 +27,16 @@
       "@context": "https://schema.org",
       "@type": "Organization",
       "name": "Nusantara Cloud Systems",
-      "description": "Mitra rekayasa infrastruktur cloud, basis data multi-tenant, dan keamanan aplikasi enterprise.",
+      "description": "Mitra rekayasa infrastruktur cloud, tata kelola basis data multi-tenant, keamanan aplikasi, dan modernisasi sistem perusahaan.",
       "email": "arsitektur@nusantaracloud.id",
-      "telephone": "+62 21 5098 4410"
+      "telephone": "+62 21 5098 4410",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Menara Karya Lantai 14, Jl. H.R. Rasuna Said",
+        "addressLocality": "Jakarta Selatan",
+        "postalCode": "12950",
+        "addressCountry": "ID"
+      }
     }
   </script>
 </head>

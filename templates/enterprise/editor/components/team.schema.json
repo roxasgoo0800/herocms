@@ -1,0 +1,17 @@
+{
+  "type": "team",
+  "label": "Pimpinan & Praktik Arsitek",
+  "category": "content",
+  "description": "Daftar jajaran pimpinan teknik, bidang keahlian utama, dan lokasi koordinasi.",
+  "capabilities": ["content", "design", "layout", "responsive", "advanced", "hide", "lock"],
+  "defaultContent": {
+    "badge": "KEPEMIMPINAN PRAKTIK",
+    "title": "Dipimpin Langsung oleh Arsitek Domain Berpengalaman",
+    "items": []
+  },
+  "fields": [
+    { "key": "badge", "label": "Label Kicker Pimpinan", "type": "text" },
+    { "key": "title", "label": "Judul Seksi Tim", "type": "text" },
+    { "key": "items", "label": "Daftar Profil Pimpinan", "type": "list" }
+  ]
+}

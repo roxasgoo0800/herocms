@@ -1,26 +1,17 @@
 {
   "type": "stats",
-  "label": "Statistik & Metrik",
+  "label": "Pilar Tata Kelola & Standar",
   "category": "content",
-  "description": "Grid metrik operasional dan angka pencapaian.",
-  "capabilities": [
-    "content",
-    "design",
-    "layout",
-    "interactions",
-    "responsive",
-    "advanced",
-    "inline-edit",
-    "duplicate",
-    "delete",
-    "reorder",
-    "hide",
-    "lock"
-  ],
+  "description": "Empat sel prinsip arsitektur dan standar tata kelola teknis.",
+  "capabilities": ["content", "design", "layout", "responsive", "advanced", "hide", "lock"],
   "defaultContent": {
-    "badge": "METRIK",
-    "title": "Statistik Utama",
+    "badge": "STANDAR REKAYASA",
+    "title": "Pilar Tata Kelola Sistem",
     "items": []
   },
-  "fields": []
+  "fields": [
+    { "key": "badge", "label": "Label Seksi", "type": "text" },
+    { "key": "title", "label": "Judul Seksi", "type": "text" },
+    { "key": "items", "label": "Daftar 4 Pilar Standar", "type": "list" }
+  ]
 }

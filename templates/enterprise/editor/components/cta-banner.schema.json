@@ -1,0 +1,25 @@
+{
+  "type": "cta-banner",
+  "label": "Banner Konsultasi Eksekutif",
+  "category": "cta",
+  "description": "Pita ajakan konsultasi berlatar kontras tinggi sebelum footer situs.",
+  "capabilities": ["content", "design", "layout", "responsive", "advanced", "inline-edit", "hide", "lock"],
+  "defaultContent": {
+    "badge": "TINJAUAN ARSITEKTUR EKSEKUTIF",
+    "title": "Diskusikan Kesiapan Sistem & Infrastruktur Tim Anda",
+    "description": "Sampaikan tantangan kapasitas, isolasi data, atau rencana modernisasi aplikasi warisan agar arsitek kami menyiapkan agenda tinjauan.",
+    "ctaLabel": "Ajukan Konsultasi",
+    "ctaUrl": "/consultation/",
+    "secondaryCtaLabel": "Hubungi Kantor Kami",
+    "secondaryCtaUrl": "/contact/"
+  },
+  "fields": [
+    { "key": "badge", "label": "Label Kicker", "type": "text" },
+    { "key": "title", "label": "Judul Ajakan", "type": "text" },
+    { "key": "description", "label": "Teks Deskripsi", "type": "textarea" },
+    { "key": "ctaLabel", "label": "Label Tombol Utama", "type": "text" },
+    { "key": "ctaUrl", "label": "Rute Tombol Utama", "type": "text" },
+    { "key": "secondaryCtaLabel", "label": "Label Tombol Sekunder", "type": "text" },
+    { "key": "secondaryCtaUrl", "label": "Rute Tombol Sekunder", "type": "text" }
+  ]
+}

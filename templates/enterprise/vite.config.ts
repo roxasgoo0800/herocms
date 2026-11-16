@@ -14,9 +14,9 @@ export default defineConfig({
         id: '/',
         name: 'Nusantara Cloud Systems Enterprise',
         short_name: 'NusantaraCloud',
-        description: 'Mitra rekayasa infrastruktur cloud, basis data multi-tenant, dan keamanan aplikasi enterprise.',
+        description: 'Mitra rekayasa infrastruktur cloud, tata kelola basis data, dan modernisasi sistem korporat.',
         theme_color: '#1d4ed8',
-        background_color: '#f6f7f9',
+        background_color: '#f4f6f9',
         display: 'standalone',
         start_url: '.',
         scope: '.',
@@ -43,12 +43,22 @@ export default defineConfig({
         ]
       },
       workbox: {
-        cacheId: 'herocms-enterprise-v2',
+        cacheId: 'herocms-enterprise-v3',
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/healthz$/],
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,json,woff2}'],
+        navigateFallbackDenylist: [
+          /^\/api\//,
+          /^\/auth\//,
+          /^\/payment\//,
+          /^\/healthz$/,
+          /^\/oauth\//,
+          /^\/webhooks?\//,
+          /^\/preview\//,
+          /^\/admin\//,
+          /^\/session\//
+        ],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,webp,json,woff2}'],
         runtimeCaching: [
           {
             urlPattern: ({ url }) =>
@@ -64,7 +74,8 @@ export default defineConfig({
             }
           },
           {
-            urlPattern: ({ request }) => request.destination === 'image',
+            urlPattern: ({ request, url }) =>
+              request.destination === 'image' && !url.pathname.startsWith('/api/'),
             handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'herocms-enterprise-images',
@@ -80,7 +91,14 @@ export default defineConfig({
   ],
   build: {
     outDir: 'dist',
-    emptyOutDir: true
+    emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vue-vendor': ['vue', 'vue-router', 'pinia']
+        }
+      }
+    }
   },
   server: {
     port: 5181,

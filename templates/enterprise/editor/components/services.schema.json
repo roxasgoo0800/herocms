@@ -1,26 +1,19 @@
 {
   "type": "services",
-  "label": "Layanan & Pilar",
+  "label": "Ledger Layanan Rekayasa",
   "category": "features",
-  "description": "Daftar pilar layanan dengan judul, deskripsi, dan tautan detail.",
-  "capabilities": [
-    "content",
-    "design",
-    "layout",
-    "interactions",
-    "responsive",
-    "advanced",
-    "inline-edit",
-    "duplicate",
-    "delete",
-    "reorder",
-    "hide",
-    "lock"
-  ],
+  "description": "Daftar layanan konsultasi dan implementasi teknis perusahaan beserta ruang lingkup artefak.",
+  "capabilities": ["content", "design", "layout", "responsive", "advanced", "inline-edit", "hide", "lock"],
   "defaultContent": {
-    "badge": "KAPABILITAS",
-    "title": "Layanan Kami",
+    "badge": "KAPABILITAS INTI",
+    "title": "Empat Pilar Praktik Rekayasa Perusahaan",
+    "subtitle": "Setiap keterlibatan disusun berdasarkan ruang lingkup teknis terukur dan daftar artefak serah terima eksplisit.",
     "items": []
   },
-  "fields": []
+  "fields": [
+    { "key": "badge", "label": "Label Kicker Layanan", "type": "text" },
+    { "key": "title", "label": "Judul Seksi Layanan", "type": "text" },
+    { "key": "subtitle", "label": "Subjudul Pengantar", "type": "textarea" },
+    { "key": "items", "label": "Daftar Layanan (Array JSON)", "type": "list" }
+  ]
 }

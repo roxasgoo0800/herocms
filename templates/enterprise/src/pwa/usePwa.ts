@@ -14,11 +14,12 @@ export function usePwaSupport() {
   const registrationError = ref<string | null>(null);
   const dismissedOfflineReady = ref(false);
 
-  const isEditorIframe =
+  const isPreviewOrEditor =
     typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('herocms_editor') === '1';
+    (new URLSearchParams(window.location.search).get('herocms_editor') === '1' ||
+      window.location.pathname.startsWith('/preview/templates/'));
 
-  const { offlineReady, needRefresh, updateServiceWorker } = isEditorIframe
+  const { offlineReady, needRefresh, updateServiceWorker } = isPreviewOrEditor
     ? {
         offlineReady: ref(false),
         needRefresh: ref(false),

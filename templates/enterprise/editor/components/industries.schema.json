@@ -1,0 +1,17 @@
+{
+  "type": "industries",
+  "label": "Sektor & Solusi Industri",
+  "category": "features",
+  "description": "Matriks interaktif tantangan sektor bisnis, pendekatan arsitektur, dan tautan studi kasus relevan.",
+  "capabilities": ["content", "design", "layout", "responsive", "advanced", "hide", "lock"],
+  "defaultContent": {
+    "badge": "SPESIALISASI SEKTOR",
+    "title": "Solusi Terkalibrasi untuk Kompleksitas Industri",
+    "items": []
+  },
+  "fields": [
+    { "key": "badge", "label": "Label Kicker Sektor", "type": "text" },
+    { "key": "title", "label": "Judul Seksi Industri", "type": "text" },
+    { "key": "items", "label": "Daftar Sektor Industri", "type": "list" }
+  ]
+}

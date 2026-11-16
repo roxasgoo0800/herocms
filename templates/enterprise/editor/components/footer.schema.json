@@ -1,23 +1,21 @@
 {
   "type": "footer",
-  "label": "Footer Situs",
+  "label": "Footer Korporat",
   "category": "footer",
-  "description": "Bagian bawah halaman berisi informasi kontak dan hak cipta.",
-  "capabilities": [
-    "content",
-    "design",
-    "layout",
-    "advanced",
-    "inline-edit",
-    "hide",
-    "lock"
-  ],
+  "description": "Navigasi bawah situs berisi alamat kantor, kontak, kebijakan privasi, dan status PWA offline.",
+  "capabilities": ["content", "design", "layout", "advanced", "inline-edit", "hide", "lock"],
   "defaultContent": {
-    "brandName": "Brand Studio",
-    "address": "",
-    "email": "",
-    "phone": "",
+    "brandName": "Nusantara Cloud Systems",
+    "address": "Menara Karya Lantai 14, Jl. H.R. Rasuna Said, Jakarta Selatan 12950",
+    "email": "arsitektur@nusantaracloud.id",
+    "phone": "+62 21 5098 4410",
     "copyright": ""
   },
-  "fields": []
+  "fields": [
+    { "key": "brandName", "label": "Nama Perusahaan di Footer", "type": "text" },
+    { "key": "address", "label": "Alamat Kantor", "type": "textarea" },
+    { "key": "email", "label": "Email Resmi", "type": "text" },
+    { "key": "phone", "label": "Nomor Telepon", "type": "text" },
+    { "key": "copyright", "label": "Teks Hak Cipta Kustom", "type": "text" }
+  ]
 }
