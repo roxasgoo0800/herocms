@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <rect width="960" height="540" rx="8" fill="#0B1422"/>
+  <rect x="36" y="32" width="888" height="476" rx="6" stroke="#2C4060" stroke-width="1.5" fill="#0E192B"/>
+  <text x="64" y="68" fill="#7FA2FF" font-family="monospace" font-size="12" letter-spacing="2">BLUEPRINT ARSITEKTUR // STRANGLER FIG &amp; ANTI-CORRUPTION LAYER</text>
+  <rect x="64" y="120" width="220" height="310" rx="6" fill="#132238" stroke="#3B66D6" stroke-width="1.5"/>
+  <text x="86" y="154" fill="#7FA2FF" font-family="monospace" font-size="11">CANARY ROUTER</text>
+  <text x="86" y="184" fill="#F8FAFC" font-family="sans-serif" font-size="15" font-weight="600">Edge Traffic Proxy</text>
+  <text x="86" y="216" fill="#94A3B8" font-family="sans-serif" font-size="12">Membagi rute trafik secara</text>
+  <text x="86" y="236" fill="#94A3B8" font-family="sans-serif" font-size="12">bertahap per domain bisnis</text>
+  <text x="86" y="256" fill="#94A3B8" font-family="sans-serif" font-size="12">dengan fitur shadow replay</text>
+  <text x="86" y="276" fill="#94A3B8" font-family="sans-serif" font-size="12">&amp; instant rollback.</text>
+
+  <rect x="348" y="120" width="264" height="142" rx="6" fill="#132238" stroke="#177A58" stroke-width="1.5"/>
+  <text x="370" y="152" fill="#34D399" font-family="monospace" font-size="11">DOMAIN MODULAR BARU</text>
+  <text x="370" y="180" fill="#F8FAFC" font-family="sans-serif" font-size="14" font-weight="600">Layanan Cloud-Native (Go/TS)</text>
+  <text x="370" y="206" fill="#94A3B8" font-family="sans-serif" font-size="12">Kontrak OpenAPI/gRPC tegas &amp;</text>
+  <text x="370" y="226" fill="#94A3B8" font-family="sans-serif" font-size="12">skema data terisolasi.</text>
+
+  <rect x="348" y="288" width="264" height="142" rx="6" fill="#132238" stroke="#A15C13" stroke-width="1.5"/>
+  <text x="370" y="320" fill="#FBBF24" font-family="monospace" font-size="11">ANTI-CORRUPTION LAYER (ACL)</text>
+  <text x="370" y="348" fill="#F8FAFC" font-family="sans-serif" font-size="14" font-weight="600">Adapter Translasi Skema</text>
+  <text x="370" y="374" fill="#94A3B8" font-family="sans-serif" font-size="12">Menerjemahkan model data lama</text>
+  <text x="370" y="394" fill="#94A3B8" font-family="sans-serif" font-size="12">tanpa mencemari domain baru.</text>
+
+  <rect x="676" y="120" width="220" height="310" rx="6" fill="#132238" stroke="#2C4060" stroke-width="1.5"/>
+  <text x="698" y="154" fill="#94A3B8" font-family="monospace" font-size="11">SISTEM INTI EKSISTING</text>
+  <text x="698" y="184" fill="#F8FAFC" font-family="sans-serif" font-size="15" font-weight="600">Monolit / ERP Warisan</text>
+  <text x="698" y="216" fill="#94A3B8" font-family="sans-serif" font-size="12">Tetap melayani modul yang</text>
+  <text x="698" y="236" fill="#94A3B8" font-family="sans-serif" font-size="12">belum dimigrasikan sembari</text>
+  <text x="698" y="256" fill="#94A3B8" font-family="sans-serif" font-size="12">beban trafik dikurangi</text>
+  <text x="698" y="276" fill="#94A3B8" font-family="sans-serif" font-size="12">secara terukur.</text>
+  <path d="M284 190 H348 M284 358 H348 M612 358 H676 M480 262 V288" stroke="#4F7CFF" stroke-width="2" stroke-dasharray="5 5"/>
+</svg>

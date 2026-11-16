@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <rect width="960" height="540" rx="8" fill="#0B1422"/>
+  <g stroke="#1E2D45" stroke-width="1">
+    <line x1="0" y1="90" x2="960" y2="90"/>
+    <line x1="0" y1="180" x2="960" y2="180"/>
+    <line x1="0" y1="270" x2="960" y2="270"/>
+    <line x1="0" y1="360" x2="960" y2="360"/>
+    <line x1="0" y1="450" x2="960" y2="450"/>
+    <line x1="160" y1="0" x2="160" y2="540"/>
+    <line x1="320" y1="0" x2="320" y2="540"/>
+    <line x1="480" y1="0" x2="480" y2="540"/>
+    <line x1="640" y1="0" x2="640" y2="540"/>
+    <line x1="800" y1="0" x2="800" y2="540"/>
+  </g>
+  <rect x="36" y="32" width="888" height="476" rx="6" stroke="#2C4060" stroke-width="1.5" fill="#0E192B" fill-opacity="0.78"/>
+  <text x="64" y="68" fill="#7FA2FF" font-family="monospace" font-size="12" letter-spacing="2">BLUEPRINT ARSITEKTUR // MULTI-ZONE CLOUD LANDING ZONE</text>
+  <!-- Edge Ingress -->
+  <rect x="64" y="108" width="210" height="340" rx="6" fill="#132238" stroke="#3B66D6" stroke-width="1.5"/>
+  <text x="84" y="138" fill="#DCE7FF" font-family="sans-serif" font-size="13" font-weight="600">01. Lapisan Edge &amp; Ingress</text>
+  <rect x="84" y="160" width="170" height="68" rx="4" fill="#0B1422" stroke="#2D466B"/>
+  <text x="100" y="188" fill="#F8FAFC" font-family="sans-serif" font-size="12" font-weight="600">WAF &amp; TLS 1.3 Termination</text>
+  <text x="100" y="208" fill="#94A3B8" font-family="monospace" font-size="10">Strict mTLS / Rate Policy</text>
+  <rect x="84" y="246" width="170" height="68" rx="4" fill="#0B1422" stroke="#2D466B"/>
+  <text x="100" y="274" fill="#F8FAFC" font-family="sans-serif" font-size="12" font-weight="600">API Gateway &amp; Routing</text>
+  <text x="100" y="294" fill="#94A3B8" font-family="monospace" font-size="10">Zero-Trust Context Header</text>
+  <rect x="84" y="332" width="170" height="88" rx="4" fill="#0B1422" stroke="#2D466B"/>
+  <text x="100" y="360" fill="#7FA2FF" font-family="monospace" font-size="10">POLICY GATE</text>
+  <text x="100" y="382" fill="#E2E8F0" font-family="sans-serif" font-size="11">Validasi JWT &amp; Identitas</text>
+  <text x="100" y="400" fill="#E2E8F0" font-family="sans-serif" font-size="11">Organisasi B2B</text>
+  <!-- Workload Cluster -->
+  <rect x="332" y="108" width="296" height="340" rx="6" fill="#132238" stroke="#2C4060" stroke-width="1.5"/>
+  <text x="354" y="138" fill="#DCE7FF" font-family="sans-serif" font-size="13" font-weight="600">02. Klaster Komputasi Terisolasi</text>
+  <rect x="354" y="160" width="252" height="116" rx="4" fill="#0B1422" stroke="#3B66D6"/>
+  <text x="372" y="186" fill="#7FA2FF" font-family="monospace" font-size="10">AVAILABILITY ZONE A (PRIMARY)</text>
+  <text x="372" y="210" fill="#F8FAFC" font-family="sans-serif" font-size="13" font-weight="600">Stateless Service Pods</text>
+  <text x="372" y="232" fill="#94A3B8" font-family="sans-serif" font-size="11">Non-root runtime, cgroups v2 quota,</text>
+  <text x="372" y="250" fill="#94A3B8" font-family="sans-serif" font-size="11">immutable container image digest</text>
+  <rect x="354" y="296" width="252" height="124" rx="4" fill="#0B1422" stroke="#2D466B"/>
+  <text x="372" y="322" fill="#34D399" font-family="monospace" font-size="10">AVAILABILITY ZONE B (STANDBY)</text>
+  <text x="372" y="346" fill="#F8FAFC" font-family="sans-serif" font-size="13" font-weight="600">Replica &amp; Failover Nodes</text>
+  <text x="372" y="368" fill="#94A3B8" font-family="sans-serif" font-size="11">Automated health check &amp; graceful</text>
+  <text x="372" y="386" fill="#94A3B8" font-family="sans-serif" font-size="11">connection draining</text>
+  <!-- Persistence & Observability -->
+  <rect x="686" y="108" width="210" height="340" rx="6" fill="#132238" stroke="#2C4060" stroke-width="1.5"/>
+  <text x="706" y="138" fill="#DCE7FF" font-family="sans-serif" font-size="13" font-weight="600">03. Data &amp; Observabilitas</text>
+  <rect x="706" y="160" width="170" height="124" rx="4" fill="#0B1422" stroke="#177A58"/>
+  <text x="722" y="186" fill="#34D399" font-family="monospace" font-size="10">PERSISTENCE LAYER</text>
+  <text x="722" y="210" fill="#F8FAFC" font-family="sans-serif" font-size="12" font-weight="600">PostgreSQL HA + WAL</text>
+  <text x="722" y="232" fill="#94A3B8" font-family="sans-serif" font-size="11">Point-in-time recovery</text>
+  <text x="722" y="250" fill="#94A3B8" font-family="sans-serif" font-size="11">&amp; encrypted backups</text>
+  <rect x="706" y="302" width="170" height="118" rx="4" fill="#0B1422" stroke="#2D466B"/>
+  <text x="722" y="328" fill="#7FA2FF" font-family="monospace" font-size="10">TELEMETRY PIPELINE</text>
+  <text x="722" y="352" fill="#F8FAFC" font-family="sans-serif" font-size="12" font-weight="600">OpenTelemetry &amp; Audit</text>
+  <text x="722" y="374" fill="#94A3B8" font-family="sans-serif" font-size="11">Trace ID propagation &amp;</text>
+  <text x="722" y="392" fill="#94A3B8" font-family="sans-serif" font-size="11">immutable security logs</text>
+  <!-- Connectors -->
+  <path d="M274 220 H332 M274 350 H332 M628 220 H686 M628 350 H686" stroke="#4F7CFF" stroke-width="2" stroke-dasharray="5 5"/>
+</svg>

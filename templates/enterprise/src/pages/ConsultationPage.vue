@@ -25,8 +25,10 @@ const selectedSectorId = ref(
 );
 const timelineWindow = ref('4 - 8 Minggu');
 const teamScale = ref('5 - 20 Insinyur');
+const investmentScope = ref('Pendampingan Arsitektur & Implementasi (6-12 Minggu)');
 const requireNda = ref(true);
 const contextSummary = ref('');
+const honeypotWebsite = ref('');
 
 const errors = reactive<Record<string, string>>({});
 const submissionResult = ref<SubmissionBoundaryResult | null>(null);
@@ -63,6 +65,9 @@ function generateInquiryRef(): string {
 }
 
 async function handleSubmit() {
+  if (honeypotWebsite.value.trim() !== '') {
+    return;
+  }
   Object.keys(errors).forEach(k => delete errors[k]);
   const nameClean = fullName.value.trim();
   const orgClean = organization.value.trim();
@@ -95,6 +100,7 @@ async function handleSubmit() {
     `Email / Telepon: ${emailClean}${phone.value.trim() ? ` | ${phone.value.trim()}` : ''}`,
     `Topik Layanan: ${srvTitle}`,
     `Sektor Industri: ${secLabel}`,
+    `Skema Penugasan: ${investmentScope.value}`,
     `Skala Tim Teknis: ${teamScale.value} | Target Jadwal: ${timelineWindow.value}`,
     `Kebutuhan NDA Awal: ${requireNda.value ? 'Ya, siapkan dokumen NDA sebelum berbagi detail' : 'Diskusi umum awal'}`,
     '',
@@ -144,7 +150,7 @@ async function copyBrief() {
 <template>
   <section class="section-block" data-cms-id="section_consultation">
     <div class="container">
-      <EnterpriseBreadcrumbs :items="[{ label: 'Beranda', to: '/' }, { label: 'Ajukan Konsultasi' }]" />
+      <EnterpriseBreadcrumbs :items="[{ label: 'Beranda', to: '/' }, { label: 'Pengajuan Konsultasi' }]" />
 
       <span class="mono-label">PENGAJUAN TINJAUAN ARSITEKTUR B2B</span>
       <h1 class="display-title" style="margin-top: 8px; max-width: 24ch;">
@@ -155,18 +161,18 @@ async function copyBrief() {
       </p>
 
       <div class="two-col-asymmetric" style="margin-top: 32px;">
-        <div v-if="submissionResult" id="consultation-result-panel" class="surface-card" style="padding: 28px;">
+        <div v-if="submissionResult" id="consultation-result-panel" class="surface-card" style="padding: 32px;">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-            <span class="status-tag status-tag-warn">Ringkasan Siap Dikirim (Mode Frontend Statis)</span>
+            <span class="status-tag status-tag--amber">Ringkasan Siap Dikirim (Mode Frontend Statis)</span>
             <span class="mono-label">{{ submissionResult.draft.inquiryRef }}</span>
           </div>
 
-          <h2 class="section-title" style="font-size: 1.45rem;">Brief Tinjauan Arsitektur Terbentuk</h2>
+          <h2 class="subsection-title" style="margin-top: 6px;">Brief Tinjauan Arsitektur Terbentuk</h2>
           <p class="body-copy">{{ submissionResult.statusNote }}</p>
 
           <pre class="brief-preview-box">{{ submissionResult.draft.briefText }}</pre>
 
-          <div class="hero-actions" style="margin-top: 8px;">
+          <div class="hero-actions" style="margin-top: 12px;">
             <a :href="submissionResult.draft.mailtoHref" class="btn-primary">
               <EnterpriseIcon name="mail" :size="16" />
               <span>Buka Draft Email ke {{ cms.contactInfo.email }}</span>
@@ -175,12 +181,20 @@ async function copyBrief() {
               <EnterpriseIcon :name="copiedBrief ? 'check' : 'copy'" :size="16" />
               <span>{{ copiedBrief ? 'Brief Tersalin' : 'Salin Teks Brief' }}</span>
             </button>
-            <button type="button" class="btn-ghost" @click="submissionResult = null">Ubah Isian Formulir</button>
+            <button type="button" class="btn-secondary" @click="submissionResult = null">
+              Ubah Isian Formulir
+            </button>
           </div>
         </div>
 
         <form v-else id="enterprise-consultation-form" class="form-panel" novalidate @submit.prevent="handleSubmit">
-          <h2 class="card-title" style="margin-bottom: 18px;">Data Pengajuan &amp; Ruang Lingkup</h2>
+          <h2 class="subsection-title" style="margin-bottom: 18px;">Data Pengajuan &amp; Ruang Lingkup</h2>
+
+          <!-- Honeypot anti-spam field -->
+          <div style="position: absolute; left: -9999px; opacity: 0; pointer-events: none;" aria-hidden="true">
+            <label for="cons-company-website">Website Perusahaan (Jangan diisi)</label>
+            <input id="cons-company-website" v-model="honeypotWebsite" type="text" tabindex="-1" autocomplete="off" />
+          </div>
 
           <div class="two-col-grid" style="gap: 16px;">
             <div class="form-field">
@@ -230,7 +244,7 @@ async function copyBrief() {
                 v-model="roleTitle"
                 type="text"
                 class="form-input"
-                placeholder="Mis. VP Engineering / Kepala TI"
+                placeholder="Mis. CTO / VP Engineering / Kepala TI"
               />
             </div>
 
@@ -296,9 +310,20 @@ async function copyBrief() {
             </div>
           </div>
 
-          <div class="form-field">
-            <label for="cons-phone" class="form-label">Nomor Telepon / WhatsApp (Opsional)</label>
-            <input id="cons-phone" v-model="phone" type="tel" class="form-input" placeholder="+62 8..." autocomplete="tel" />
+          <div class="two-col-grid" style="gap: 16px;">
+            <div class="form-field">
+              <label for="cons-investmentScope" class="form-label">Skema Penugasan yang Diinginkan</label>
+              <select id="cons-investmentScope" v-model="investmentScope" class="form-select">
+                <option value="Audit & Cetak Biru Arsitektur (3-4 Minggu)">Audit &amp; Cetak Biru Arsitektur (3-4 Minggu)</option>
+                <option value="Pendampingan Arsitektur & Implementasi (6-12 Minggu)">Pendampingan Arsitektur &amp; Implementasi (6-12 Minggu)</option>
+                <option value="Tinjauan Keamanan & Kesiapan Rilis Produksi">Tinjauan Keamanan &amp; Kesiapan Rilis Produksi</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="cons-phone" class="form-label">Nomor Telepon / WhatsApp (Opsional)</label>
+              <input id="cons-phone" v-model="phone" type="tel" class="form-input" placeholder="+62 8..." autocomplete="tel" />
+            </div>
           </div>
 
           <div class="form-field">
@@ -321,13 +346,13 @@ async function copyBrief() {
           <label class="checkbox-row">
             <input v-model="requireNda" type="checkbox" />
             <span class="meta-copy">
-              Sertakan permintaan persiapan perjanjian kerahasiaan (NDA) sebelum sesi peninjauan kode atau topologi sistem.
+              Sertakan permintaan persiapan Perjanjian Kerahasiaan (NDA) sebelum sesi peninjauan kode atau topologi sistem.
             </span>
           </label>
 
           <p class="meta-copy" style="margin-bottom: 14px;">
             Dengan menyiapkan pengajuan ini, Anda menyetujui tata cara penanganan data pada
-            <RouterLink to="/privacy-policy/" class="footer-link" style="font-weight: 600; color: var(--accent-text);">
+            <RouterLink to="/privacy" style="font-weight: 600; color: var(--accent-primary);">
               Kebijakan Privasi
             </RouterLink>.
           </p>
@@ -338,27 +363,27 @@ async function copyBrief() {
         </form>
 
         <aside style="display: grid; gap: 20px;">
-          <div class="spec-panel spec-panel--sticky">
+          <div class="surface-card">
             <span class="mono-label">RINGKASAN KONTEKS DIPILIH</span>
-            <div style="margin-top: 10px;">
+            <div class="spec-panel" style="margin-top: 8px;">
               <div class="spec-row">
                 <span class="spec-key">LAYANAN</span>
-                <span class="spec-val">{{ activeService?.code }}</span>
+                <span class="spec-val">{{ activeService?.code }} // {{ activeService?.shortTitle }}</span>
               </div>
               <div class="spec-row">
                 <span class="spec-key">DURASI</span>
-                <span class="spec-val">{{ activeService?.timeline }}</span>
+                <span class="spec-val">{{ activeService?.engagementDuration }}</span>
               </div>
               <div class="spec-row">
                 <span class="spec-key">SEKTOR</span>
                 <span class="spec-val">{{ activeSector?.name }}</span>
               </div>
               <div class="spec-row">
-                <span class="spec-key">KONTAK RESMI</span>
+                <span class="spec-key">EMAIL RESMI</span>
                 <span class="spec-val">{{ cms.contactInfo.email }}</span>
               </div>
             </div>
-            <p class="meta-copy" style="margin-top: 16px;">
+            <p class="meta-copy" style="margin-top: 12px;">
               Setiap pengajuan awal melalui antarmuka statis menghasilkan ringkasan siap salin sehingga tim keamanan Anda dapat memverifikasi isi sebelum dikirim via email perusahaan.
             </p>
           </div>

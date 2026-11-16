@@ -306,16 +306,33 @@ function tagElementChildren(sec: HTMLElement, compId: string, compType: string):
 
 function tagStaticDomFallback(): void {
   const labelMap: Record<string, string> = {
+    section_utility_bar: 'Bar Utilitas Korporat',
+    section_navbar: 'Navbar Korporat',
     ent_header: 'Navbar Korporat',
     section_hero: 'Hero Arsitektur',
+    section_credibility: 'Strip Fokus Keahlian',
+    section_positioning: 'Posisi & Metodologi',
+    section_about: 'Profil Perusahaan',
     section_governance: 'Pilar Tata Kelola',
-    section_services: 'Ledger Layanan',
-    section_industries: 'Sektor & Solusi',
+    section_services: 'Arsitektur Kapabilitas',
+    section_service_detail: 'Spesifikasi Layanan',
+    section_featured_case: 'Studi Kasus Unggulan',
+    section_portfolio: 'Indeks Studi Kasus',
     section_case_studies: 'Studi Kasus',
+    section_case_study_detail: 'Detail Studi Kasus',
+    section_industries: 'Sektor Industri',
+    section_industry_detail: 'Cetak Biru Sektor',
+    section_process: 'Tahapan Kolaborasi',
     section_team: 'Pimpinan Praktik',
     section_insights: 'Wawasan Teknis',
+    section_insight_reader: 'Pembaca Esai Teknis',
+    section_cta: 'Banner Konsultasi',
     section_contact_cta: 'Banner Konsultasi',
     section_contact: 'Formulir Kontak',
+    section_consultation: 'Pengajuan Konsultasi',
+    section_privacy_policy: 'Kebijakan Privasi',
+    section_terms: 'Ketentuan Layanan',
+    section_footer: 'Footer Korporat',
     ent_footer: 'Footer Korporat'
   };
   document.querySelectorAll<HTMLElement>('[data-cms-id]').forEach(el => {

@@ -9,7 +9,7 @@ const cms = useCmsStore();
 
 const fullName = ref('');
 const workEmail = ref('');
-const topic = ref(cms.services[0]?.title || 'Fondasi Infrastruktur Cloud');
+const topic = ref(cms.services[0]?.title || 'Arsitektur Cloud Landing Zone & Orkestrasi Kontainer');
 const details = ref('');
 const feedbackMessage = ref('');
 const isError = ref(false);
@@ -58,15 +58,25 @@ async function handleSubmit() {
 <template>
   <section class="section-block" data-cms-id="section_contact">
     <div class="container">
-      <EnterpriseBreadcrumbs :items="[{ label: 'Beranda', to: '/' }, { label: 'Kontak & Kantor' }]" />
+      <EnterpriseBreadcrumbs :items="[{ label: 'Beranda', to: '/' }, { label: 'Kontak & Kantor Praktik' }]" />
 
-      <div class="two-col-grid">
+      <div class="two-col-grid" style="align-items: start;">
         <div>
-          <span class="mono-label">HUBUNGI TIM KAMI</span>
-          <h1 class="display-title" style="margin-top: 8px;" data-cms-child="section_contact_heading" data-cms-field="content.title">
+          <span class="mono-label">KORESPONDENSI RESMI &amp; LOKASI KANTOR</span>
+          <h1
+            class="display-title"
+            style="margin-top: 8px;"
+            data-cms-child="section_contact_heading"
+            data-cms-field="content.title"
+          >
             {{ cms.contactInfo.title }}
           </h1>
-          <p class="lead-copy" style="margin-top: 14px;" data-cms-child="section_contact_text" data-cms-field="content.description">
+          <p
+            class="lead-copy"
+            style="margin-top: 14px;"
+            data-cms-child="section_contact_text"
+            data-cms-field="content.description"
+          >
             {{ cms.contactInfo.description }}
           </p>
 
@@ -86,13 +96,17 @@ async function handleSubmit() {
               <span class="spec-val">{{ cms.contactInfo.operatingHours }}</span>
             </div>
             <div class="spec-row">
-              <span class="spec-key">KANTOR PUSAT</span>
+              <span class="spec-key">KANTOR JAKARTA</span>
               <span class="spec-val" style="max-width: 34ch;" data-config="officeAddress">{{ cms.contactInfo.address }}</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">KANTOR SURABAYA</span>
+              <span class="spec-val" style="max-width: 34ch;">{{ cms.contactInfo.secondaryOffice }}</span>
             </div>
           </div>
 
           <div class="hero-actions">
-            <RouterLink to="/consultation/" class="btn-primary">
+            <RouterLink to="/consultation" class="btn-primary">
               <span>Buka Formulir Konsultasi Lengkap</span>
               <EnterpriseIcon name="arrow-right" :size="16" />
             </RouterLink>
@@ -102,13 +116,13 @@ async function handleSubmit() {
               rel="noopener noreferrer"
               class="btn-secondary"
             >
-              Koordinasi WhatsApp
+              <span>Koordinasi WhatsApp</span>
             </a>
           </div>
         </div>
 
         <form id="enterprise-contact-form" class="form-panel" novalidate @submit.prevent="handleSubmit">
-          <h2 class="card-title" style="margin-bottom: 18px;">Kirim Pesan Cepat</h2>
+          <h2 class="subsection-title" style="margin-bottom: 18px;">Kirim Pesan Cepat</h2>
 
           <div class="form-field">
             <label for="fullName" class="form-label">Nama Lengkap &amp; Jabatan *</label>
@@ -178,7 +192,9 @@ async function handleSubmit() {
             </span>
           </div>
 
-          <button type="submit" class="btn-primary" style="width: 100%;">Validasi &amp; Siapkan Pengajuan</button>
+          <button type="submit" class="btn-primary" style="width: 100%; margin-top: 8px;">
+            Validasi &amp; Siapkan Pengajuan
+          </button>
 
           <div
             v-if="feedbackMessage"
@@ -187,29 +203,29 @@ async function handleSubmit() {
             :class="{ 'is-error': isError }"
             role="status"
             aria-live="polite"
+            style="margin-top: 16px;"
           >
             {{ feedbackMessage }}
           </div>
         </form>
       </div>
 
-      <div style="margin-top: 56px; padding-top: 36px; border-top: 1px solid var(--border-subtle);">
+      <div class="surface-card" style="margin-top: 56px;">
         <span class="mono-label">PERTANYAAN UMUM KLIEN B2B</span>
-        <h2 class="section-title" style="margin-top: 8px; margin-bottom: 20px;">Proses Kerja &amp; Kerahasiaan</h2>
-        <div class="faq-accordion">
-          <div v-for="(faq, idx) in ENTERPRISE_GLOBAL_FAQS" :key="faq.q" class="faq-item">
+        <h2 class="subsection-title" style="margin-top: 6px;">Proses Kerja &amp; Kerahasiaan</h2>
+        <div class="faq-stack" style="margin-top: 12px;">
+          <div v-for="(faq, idx) in ENTERPRISE_GLOBAL_FAQS" :key="faq.question" class="faq-item">
             <button
               type="button"
               class="faq-trigger"
               :aria-expanded="openFaqIdx === idx ? 'true' : 'false'"
-              :aria-controls="`global-faq-${idx}`"
               @click="openFaqIdx = openFaqIdx === idx ? null : idx"
             >
-              <span>{{ faq.q }}</span>
-              <EnterpriseIcon name="chevron-down" :size="16" />
+              <span>{{ faq.question }}</span>
+              <EnterpriseIcon :name="openFaqIdx === idx ? 'chevron-up' : 'chevron-down'" :size="18" />
             </button>
-            <div v-if="openFaqIdx === idx" :id="`global-faq-${idx}`" class="faq-panel">
-              {{ faq.a }}
+            <div v-if="openFaqIdx === idx" class="faq-body">
+              <p>{{ faq.answer }}</p>
             </div>
           </div>
         </div>

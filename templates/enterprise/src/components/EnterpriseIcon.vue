@@ -3,9 +3,11 @@ export type EnterpriseIconName =
   | 'arrow-right'
   | 'chevron-right'
   | 'chevron-down'
+  | 'chevron-up'
   | 'search'
   | 'menu'
   | 'close'
+  | 'x'
   | 'sun'
   | 'moon'
   | 'check'
@@ -13,6 +15,7 @@ export type EnterpriseIconName =
   | 'download'
   | 'building'
   | 'shield'
+  | 'alert'
   | 'layers'
   | 'clock'
   | 'mail'
@@ -51,6 +54,9 @@ withDefaults(
     <template v-else-if="name === 'chevron-down'">
       <path d="M6 9l6 6 6-6" />
     </template>
+    <template v-else-if="name === 'chevron-up'">
+      <path d="M18 15l-6-6-6 6" />
+    </template>
     <template v-else-if="name === 'search'">
       <circle cx="11" cy="11" r="7" />
       <path d="M20 20l-3.8-3.8" />
@@ -60,7 +66,7 @@ withDefaults(
       <path d="M4 12h16" />
       <path d="M4 18h16" />
     </template>
-    <template v-else-if="name === 'close'">
+    <template v-else-if="name === 'close' || name === 'x'">
       <path d="M6 6l12 12" />
       <path d="M18 6l-12 12" />
     </template>
@@ -91,6 +97,11 @@ withDefaults(
       <path d="M12 3l8 3.5v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9v-6L12 3z" />
       <path d="M9 12l2.2 2.2L15.5 10" />
     </template>
+    <template v-else-if="name === 'alert'">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8v5" />
+      <path d="M12 16h.01" />
+    </template>
     <template v-else-if="name === 'layers'">
       <polygon points="12 3 21 8 12 13 3 8 12 3" />
       <polyline points="3 13 12 18 21 13" />
@@ -105,12 +116,13 @@ withDefaults(
       <path d="M3 7l9 6 9-6" />
     </template>
     <template v-else-if="name === 'phone'">
-      <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2C10.5 21 3 13.5 3 6a2 2 0 0 1 2-2z" />
+      <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
     </template>
     <template v-else-if="name === 'wifi-off'">
-      <path d="M2 2l20 20" />
+      <path d="M3 3l18 18" />
       <path d="M8.5 16.5a5 5 0 0 1 7 0" />
-      <path d="M5 13a10 10 0 0 1 5.2-2.6" />
+      <path d="M2 8.8a15 15 0 0 1 11.2-3.7" />
+      <circle cx="12" cy="20" r="1" />
     </template>
   </svg>
 </template>

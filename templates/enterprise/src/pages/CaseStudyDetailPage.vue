@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useCmsStore } from '../stores/cmsStore';
 import EnterpriseBreadcrumbs from '../components/EnterpriseBreadcrumbs.vue';
@@ -8,36 +8,37 @@ import EnterpriseIcon from '../components/EnterpriseIcon.vue';
 const route = useRoute();
 const cms = useCmsStore();
 
-const study = computed(() => {
+const caseStudy = computed(() => {
   const slug = String(route.params.slug || '');
-  return cms.caseStudies.find(cs => cs.slug === slug) || (!slug ? cms.caseStudies[0] : undefined);
+  return cms.caseStudies.find(c => c.slug === slug);
 });
 
-const relatedStudies = computed(() => {
-  if (!study.value) return [];
-  return cms.caseStudies.filter(cs => cs.slug !== study.value!.slug).slice(0, 2);
+const relatedServices = computed(() => {
+  if (!caseStudy.value) return [];
+  return cms.services.filter(s => caseStudy.value!.serviceSlugs.includes(s.slug));
 });
 
-watch(
-  study,
-  val => {
-    if (val && typeof document !== 'undefined') {
-      document.title = `${val.title} | ${cms.brandName}`;
-    }
-  },
-  { immediate: true }
-);
+const adjacentCases = computed(() => {
+  if (!caseStudy.value) return { prev: undefined, next: undefined };
+  const idx = cms.caseStudies.findIndex(c => c.slug === caseStudy.value!.slug);
+  return {
+    prev: idx > 0 ? cms.caseStudies[idx - 1] : undefined,
+    next: idx >= 0 && idx < cms.caseStudies.length - 1 ? cms.caseStudies[idx + 1] : undefined
+  };
+});
 </script>
 
 <template>
-  <section class="section-block" data-cms-id="section_case_detail">
+  <section class="section-block" data-cms-id="section_case_study_detail">
     <div class="container">
-      <div v-if="!study" class="surface-card" style="max-width: 620px; margin: 0 auto; text-align: center;">
-        <span class="status-tag">STUDI KASUS TIDAK DITEMUKAN</span>
-        <h1 class="section-title">Studi Kasus Belum Tersedia</h1>
-        <p class="body-copy">Studi kasus yang diminta tidak terdaftar di arsip aktif saat ini.</p>
+      <div v-if="!caseStudy" class="surface-card" style="text-align: center; padding: 48px;">
+        <span class="status-tag">DOKUMEN TIDAK DITEMUKAN</span>
+        <h1 class="section-title" style="margin-top: 10px;">Studi Kasus Tidak Tersedia</h1>
+        <p class="body-copy" style="margin: 10px auto 0;">
+          Tautan studi kasus yang Anda tuju tidak ditemukan dalam arsip referensi kami.
+        </p>
         <div class="hero-actions" style="justify-content: center;">
-          <RouterLink to="/portfolio/" class="btn-primary">Buka Arsip Studi Kasus</RouterLink>
+          <RouterLink to="/case-studies" class="btn-primary">Buka Indeks Studi Kasus</RouterLink>
           <RouterLink to="/" class="btn-secondary">Ke Beranda</RouterLink>
         </div>
       </div>
@@ -46,117 +47,205 @@ watch(
         <EnterpriseBreadcrumbs
           :items="[
             { label: 'Beranda', to: '/' },
-            { label: 'Studi Kasus', to: '/portfolio/' },
-            { label: study.clientType }
+            { label: 'Studi Kasus', to: '/case-studies' },
+            { label: caseStudy.code }
           ]"
         />
 
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px;">
-          <span class="status-tag">{{ study.sectorLabel }}</span>
-          <span class="mono-label">{{ study.year }} • {{ study.duration }}</span>
+          <span class="status-tag">{{ caseStudy.sectorLabel }}</span>
+          <span class="status-tag status-tag--amber">
+            SKENARIO REFERENSI ARSITEKTUR (ILUSTRATIF)
+          </span>
+          <span class="mono-label">{{ caseStudy.code }}</span>
         </div>
 
-        <h1 class="display-title" style="max-width: 24ch;">{{ study.title }}</h1>
-        <p class="lead-copy" style="max-width: 68ch; margin-top: 14px;">
-          {{ study.objective }}
-        </p>
+        <h1 class="display-title" style="max-width: 24ch;">{{ caseStudy.title }}</h1>
+        <p class="lead-copy" style="margin-top: 14px;">{{ caseStudy.summary }}</p>
 
-        <figure class="case-hero-cover">
-          <img :src="study.imageUrl" :alt="study.imageAlt" width="1280" height="714" loading="eager" />
-        </figure>
+        <div class="two-col-grid" style="margin-top: 32px; margin-bottom: 48px; align-items: start;">
+          <figure class="case-hero-cover">
+            <img
+              :src="caseStudy.coverImage"
+              :alt="caseStudy.coverAlt"
+              width="1280"
+              height="714"
+              loading="eager"
+            />
+          </figure>
 
-        <div class="two-col-asymmetric" style="margin-top: 36px;">
-          <div style="display: grid; gap: 28px;">
-            <div class="surface-card">
-              <span class="mono-label">01 / KONTEKS &amp; TANTANGAN</span>
-              <h2 class="card-title" style="font-size: 1.25rem;">Permasalahan Operasional Awal</h2>
-              <p class="body-copy">{{ study.challenge }}</p>
+          <div class="spec-panel">
+            <div class="spec-row">
+              <span class="spec-key">DESKRIPSI KONTEKS</span>
+              <span class="spec-val" style="max-width: 34ch;">{{ caseStudy.clientDescriptor }}</span>
             </div>
+            <div class="spec-row">
+              <span class="spec-key">JENIS PENUGASAN</span>
+              <span class="spec-val">{{ caseStudy.engagementType }}</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">DURASI PROGRAM</span>
+              <span class="spec-val">{{ caseStudy.duration }}</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">MODEL EKSEKUSI</span>
+              <span class="spec-val">{{ caseStudy.deliveryMode }}</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">STATUS DATA</span>
+              <span class="spec-val">Skenario Referensi &bull; Hasil Bersifat Ilustratif</span>
+            </div>
+          </div>
+        </div>
 
-            <div class="surface-card">
-              <span class="mono-label">02 / KEPUTUSAN ARSITEKTUR</span>
-              <h2 class="card-title" style="font-size: 1.25rem;">Pendekatan Teknis yang Diterapkan</h2>
-              <p class="body-copy">{{ study.architecture }}</p>
+        <div class="two-col-grid" style="margin-bottom: 48px;">
+          <div class="surface-card">
+            <span class="mono-label">KONTEKS &amp; PERMASALAHAN AWAL</span>
+            <h2 class="subsection-title">Tantangan Operasional &amp; Arsitektur</h2>
+            <p class="body-copy">{{ caseStudy.challenge }}</p>
+          </div>
 
-              <div v-if="study.phases.length > 0" style="padding-top: 12px; border-top: 1px solid var(--border-subtle);">
-                <span class="mono-label">TAHAPAN PELAKSANAAN</span>
-                <ul style="display: grid; gap: 8px; margin-top: 10px;">
-                  <li v-for="(ph, idx) in study.phases" :key="idx" class="body-copy" style="font-size: 0.94rem;">
-                    <strong>Fase {{ idx + 1 }}:</strong> {{ ph }}
-                  </li>
-                </ul>
+          <div class="surface-card">
+            <span class="mono-label">BATASAN SISTEM (CONSTRAINTS)</span>
+            <h2 class="subsection-title">Syarat Mutlak yang Harus Dipenuhi</h2>
+            <ul class="editorial-checklist" style="margin-top: 8px;">
+              <li v-for="con in caseStudy.constraints" :key="con">
+                <EnterpriseIcon name="shield" :size="17" />
+                <span>{{ con }}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="surface-card" style="margin-bottom: 48px;">
+          <span class="mono-label">DIAGRAM TOPOLOGI REFERENSI</span>
+          <h2 class="subsection-title" style="margin-top: 4px;">Arsitektur Target yang Diterapkan</h2>
+          <div class="diagram-plate-frame" style="margin-top: 12px;">
+            <img
+              :src="caseStudy.architectureDiagram"
+              :alt="`Diagram arsitektur ${caseStudy.title}`"
+              width="960"
+              height="540"
+              loading="lazy"
+            />
+          </div>
+        </div>
+
+        <div style="margin-bottom: 48px;">
+          <span class="mono-label">KEPUTUSAN ARSITEKTUR UTAMA (ADR)</span>
+          <h2 class="section-title" style="margin-top: 8px; margin-bottom: 24px;">
+            Rancang Bangun &amp; Rasionalisasi Teknis
+          </h2>
+          <div class="three-col-grid">
+            <article
+              v-for="(adr, idx) in caseStudy.architectureDecisions"
+              :key="adr.title"
+              class="surface-card"
+            >
+              <span class="mono-label">KEPUTUSAN 0{{ idx + 1 }}</span>
+              <h3 class="card-title">{{ adr.title }}</h3>
+              <p class="body-copy">{{ adr.rationale }}</p>
+            </article>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 48px;">
+          <span class="mono-label">TAHAPAN IMPLEMENTASI</span>
+          <h2 class="section-title" style="margin-top: 8px; margin-bottom: 24px;">
+            Urutan Eksekusi &amp; Mitigasi Risiko
+          </h2>
+          <div class="three-col-grid">
+            <div
+              v-for="ph in caseStudy.implementationPhases"
+              :key="ph.phase"
+              class="surface-card"
+            >
+              <span class="status-tag" style="align-self: flex-start;">{{ ph.phase }}</span>
+              <h3 class="card-title">{{ ph.title }}</h3>
+              <p class="body-copy">{{ ph.scope }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col-grid" style="margin-bottom: 48px;">
+          <div class="surface-card">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+              <span class="mono-label">DAMPAK ARSITEKTURAL</span>
+              <span class="status-tag status-tag--amber">TARGET ILUSTRATIF</span>
+            </div>
+            <h2 class="subsection-title">Kondisi Sistem Pasca-Implementasi</h2>
+            <div style="display: grid; gap: 16px; margin-top: 8px;">
+              <div
+                v-for="out in caseStudy.outcomes"
+                :key="out.label"
+                style="padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle);"
+              >
+                <h3 class="card-title" style="font-size: 1.05rem;">{{ out.label }}</h3>
+                <p class="body-copy" style="margin-top: 4px;">{{ out.qualitativeResult }}</p>
+                <span class="meta-copy" style="display: block; margin-top: 4px;">
+                  Basis Verifikasi: {{ out.verificationBasis }}
+                </span>
               </div>
-            </div>
-
-            <div class="surface-card">
-              <span class="mono-label">03 / DAMPAK TERDOKUMENTASI</span>
-              <h2 class="card-title" style="font-size: 1.25rem;">Hasil di Lingkungan Produksi</h2>
-              <ul style="display: grid; gap: 10px;">
-                <li v-for="(out, idx) in study.outcomes" :key="idx" class="body-copy" style="display: flex; gap: 10px; align-items: flex-start;">
-                  <EnterpriseIcon name="check" :size="17" style="margin-top: 4px; flex-shrink: 0; color: var(--status-ready);" />
-                  <span>{{ out }}</span>
-                </li>
-              </ul>
             </div>
           </div>
 
-          <aside style="display: grid; gap: 20px;">
-            <div class="spec-panel spec-panel--sticky">
-              <span class="mono-label">RINGKASAN PROYEK</span>
-              <div style="margin-top: 10px;">
-                <div class="spec-row">
-                  <span class="spec-key">TIPE KLIEN</span>
-                  <span class="spec-val">{{ study.clientType }}</span>
-                </div>
-                <div class="spec-row">
-                  <span class="spec-key">SEKTOR</span>
-                  <span class="spec-val">{{ study.sectorLabel }}</span>
-                </div>
-                <div class="spec-row">
-                  <span class="spec-key">DURASI</span>
-                  <span class="spec-val">{{ study.duration }}</span>
-                </div>
-                <div class="spec-row">
-                  <span class="spec-key">CAKUPAN</span>
-                  <span class="spec-val">{{ study.metricValue }}</span>
-                </div>
-              </div>
-
-              <div style="margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-subtle);">
-                <span class="mono-label">KOMPONEN &amp; STACK</span>
-                <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;">
-                  <span v-for="st in study.stack" :key="st" class="footer-meta-chip">{{ st }}</span>
-                </div>
-              </div>
-
-              <div style="margin-top: 22px; display: grid; gap: 10px;">
-                <RouterLink :to="`/consultation/?sector=${study.sector}`" class="btn-primary" style="width: 100%;">
-                  Diskusikan Kasus Serupa
-                </RouterLink>
-                <RouterLink to="/portfolio/" class="btn-secondary" style="width: 100%;">
-                  Kembali ke Arsip
-                </RouterLink>
-              </div>
+          <div style="display: flex; flex-direction: column; gap: 24px;">
+            <div class="surface-card">
+              <span class="mono-label">ARTEFAK DISERAHKAN KE KLIEN</span>
+              <h2 class="subsection-title">Kelengkapan Serah Terima</h2>
+              <ul class="editorial-checklist" style="margin-top: 8px;">
+                <li v-for="item in caseStudy.deliverablesHandedOver" :key="item">
+                  <EnterpriseIcon name="check" :size="17" />
+                  <span>{{ item }}</span>
+                </li>
+              </ul>
             </div>
-          </aside>
+
+            <div class="surface-card">
+              <span class="mono-label">CATATAN PEMBELAJARAN REKAYASA</span>
+              <p class="body-copy" style="font-style: italic;">"{{ caseStudy.lessonsLearned }}"</p>
+            </div>
+          </div>
         </div>
 
-        <div v-if="relatedStudies.length > 0" style="margin-top: 56px; padding-top: 36px; border-top: 1px solid var(--border-subtle);">
-          <h2 class="section-title" style="margin-bottom: 24px;">Studi Kasus Lainnya</h2>
-          <div class="two-col-grid">
-            <article v-for="rel in relatedStudies" :key="rel.id" class="case-visual-card">
-              <div class="case-media-box">
-                <img :src="rel.imageUrl" :alt="rel.imageAlt" width="1280" height="714" loading="lazy" />
-              </div>
-              <div class="case-card-body">
-                <span class="status-tag">{{ rel.clientType }}</span>
-                <h3 class="card-title">{{ rel.title }}</h3>
-                <div class="case-outcome-line">
-                  <span>{{ rel.sectorLabel }}</span>
-                  <RouterLink :to="`/case-studies/${rel.slug}/`" class="btn-secondary">Buka Detail</RouterLink>
-                </div>
-              </div>
+        <div v-if="relatedServices.length > 0" style="margin-bottom: 48px;">
+          <span class="mono-label">KAPABILITAS YANG DIGUNAKAN</span>
+          <div class="three-col-grid" style="margin-top: 12px;">
+            <article v-for="srv in relatedServices" :key="srv.slug" class="surface-card">
+              <span class="mono-label">{{ srv.code }}</span>
+              <h3 class="card-title">{{ srv.title }}</h3>
+              <RouterLink :to="`/services/${srv.slug}`" class="text-arrow-link" style="margin-top: auto;">
+                <span>Lihat Spesifikasi Layanan</span>
+                <EnterpriseIcon name="arrow-right" :size="14" />
+              </RouterLink>
             </article>
+          </div>
+        </div>
+
+        <div class="two-col-grid" style="padding-top: 24px; border-top: 1px solid var(--border-subtle);">
+          <div>
+            <template v-if="adjacentCases.prev">
+              <span class="mono-label">STUDI KASUS SEBELUMNYA</span>
+              <RouterLink
+                :to="`/case-studies/${adjacentCases.prev.slug}`"
+                class="card-title"
+                style="display: block; margin-top: 6px;"
+              >
+                &larr; {{ adjacentCases.prev.title }}
+              </RouterLink>
+            </template>
+          </div>
+          <div style="text-align: right;">
+            <template v-if="adjacentCases.next">
+              <span class="mono-label">STUDI KASUS BERIKUTNYA</span>
+              <RouterLink
+                :to="`/case-studies/${adjacentCases.next.slug}`"
+                class="card-title"
+                style="display: block; margin-top: 6px;"
+              >
+                {{ adjacentCases.next.title }} &rarr;
+              </RouterLink>
+            </template>
           </div>
         </div>
       </template>

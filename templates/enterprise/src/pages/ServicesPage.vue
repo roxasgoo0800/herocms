@@ -1,167 +1,174 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import type { ServiceSpec } from '../data/enterprise-data';
+import { ENTERPRISE_GLOBAL_FAQS, type EnterpriseService } from '../data/enterprise-data';
 import { useCmsStore } from '../stores/cmsStore';
 import EnterpriseBreadcrumbs from '../components/EnterpriseBreadcrumbs.vue';
 import EnterpriseIcon from '../components/EnterpriseIcon.vue';
 
 const cms = useCmsStore();
 
-type ServiceFilter = 'all' | ServiceSpec['category'];
-const activeFilter = ref<ServiceFilter>('all');
-const searchQuery = ref('');
+type CategoryFilter = 'all' | EnterpriseService['category'];
+const activeCategory = ref<CategoryFilter>('all');
+const openFaqIdx = ref<number | null>(0);
 
-const filteredServices = computed(() => {
-  const q = searchQuery.value.trim().toLowerCase();
-  return cms.services.filter(s => {
-    const matchCat = activeFilter.value === 'all' || s.category === activeFilter.value;
-    if (!matchCat) return false;
-    if (!q) return true;
-    const hay = [s.code, s.title, s.summary, s.categoryLabel, ...s.deliverables].join(' ').toLowerCase();
-    return hay.includes(q);
-  });
-});
-
-function resetFilters() {
-  activeFilter.value = 'all';
-  searchQuery.value = '';
-}
+const filteredServices = computed(() =>
+  activeCategory.value === 'all'
+    ? cms.services
+    : cms.services.filter(s => s.category === activeCategory.value)
+);
 </script>
 
 <template>
   <section class="section-block" data-cms-id="section_services">
     <div class="container">
-      <EnterpriseBreadcrumbs :items="[{ label: 'Beranda', to: '/' }, { label: 'Katalog Layanan' }]" />
+      <EnterpriseBreadcrumbs :items="[{ label: 'Beranda', to: '/' }, { label: 'Layanan & Kapabilitas' }]" />
 
-      <span class="mono-label">{{ cms.servicesHeader.kicker }}</span>
-      <h1 class="display-title" style="margin-top: 8px;">{{ cms.servicesHeader.title }}</h1>
-      <p class="lead-copy" style="max-width: 64ch; margin-top: 14px;">
-        Saring layanan berdasarkan domain teknis atau kata kunci artefak untuk meninjau cakupan deliverables, durasi estimasi, dan model kerja sama.
-      </p>
-
-      <div class="search-toolbar" style="margin-top: 28px;">
-        <div class="search-field-wrap">
-          <EnterpriseIcon name="search" :size="16" />
-          <label for="services-search-input" class="skip-link">Cari layanan atau artefak</label>
-          <input
-            id="services-search-input"
-            v-model="searchQuery"
-            type="search"
-            class="search-input"
-            placeholder="Cari domain layanan, RLS, audit keamanan, atau integrasi..."
-          />
+      <div class="section-header-split">
+        <div>
+          <span class="mono-label">SPESIFIKASI LAYANAN KONSULTASI</span>
+          <h1
+            class="display-title"
+            style="margin-top: 8px;"
+            data-cms-child="section_services_heading"
+            data-cms-field="content.title"
+          >
+            Praktik Rekayasa Sistem &amp; Arsitektur Enterprise
+          </h1>
         </div>
-        <button v-if="searchQuery || activeFilter !== 'all'" type="button" class="btn-secondary" @click="resetFilters">
-          Reset Filter
-        </button>
+        <div>
+          <p
+            class="lead-copy"
+            data-cms-child="section_services_subtitle"
+            data-cms-field="content.subtitle"
+          >
+            Empat kapabilitas inti dengan batas ruang lingkup, tahapan rekayasa, diagram arsitektur, serta artefak serah terima yang jelas bagi tim rekayasa internal Anda.
+          </p>
+        </div>
       </div>
 
-      <div class="filter-tabs" role="group" aria-label="Filter Kategori Layanan">
+      <div class="filter-tabs" role="group" aria-label="Filter kategori layanan">
         <button
           type="button"
           class="filter-tab-btn"
-          :aria-pressed="activeFilter === 'all' ? 'true' : 'false'"
-          @click="activeFilter = 'all'"
+          :aria-pressed="activeCategory === 'all' ? 'true' : 'false'"
+          @click="activeCategory = 'all'"
         >
-          Semua Domain ({{ cms.services.length }})
+          Semua Praktik ({{ cms.services.length }})
         </button>
         <button
           type="button"
           class="filter-tab-btn"
-          :aria-pressed="activeFilter === 'cloud' ? 'true' : 'false'"
-          @click="activeFilter = 'cloud'"
+          :aria-pressed="activeCategory === 'infrastruktur' ? 'true' : 'false'"
+          @click="activeCategory = 'infrastruktur'"
         >
           Infrastruktur Cloud
         </button>
         <button
           type="button"
           class="filter-tab-btn"
-          :aria-pressed="activeFilter === 'platform' ? 'true' : 'false'"
-          @click="activeFilter = 'platform'"
+          :aria-pressed="activeCategory === 'data' ? 'true' : 'false'"
+          @click="activeCategory = 'data'"
         >
-          Platform Data
+          Tata Kelola Data &amp; RLS
         </button>
         <button
           type="button"
           class="filter-tab-btn"
-          :aria-pressed="activeFilter === 'security' ? 'true' : 'false'"
-          @click="activeFilter = 'security'"
+          :aria-pressed="activeCategory === 'keamanan' ? 'true' : 'false'"
+          @click="activeCategory = 'keamanan'"
         >
-          Keamanan Sistem
+          Keamanan &amp; DevSecOps
         </button>
         <button
           type="button"
           class="filter-tab-btn"
-          :aria-pressed="activeFilter === 'integration' ? 'true' : 'false'"
-          @click="activeFilter = 'integration'"
+          :aria-pressed="activeCategory === 'modernisasi' ? 'true' : 'false'"
+          @click="activeCategory = 'modernisasi'"
         >
-          Modernisasi Sistem
+          Modernisasi Sistem Inti
         </button>
       </div>
 
-      <div v-if="filteredServices.length > 0" class="two-col-grid">
+      <div style="display: flex; flex-direction: column; gap: 36px;">
         <article
           v-for="srv in filteredServices"
           :key="srv.slug"
           class="surface-card"
-          :data-service-category="srv.category"
         >
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-            <span class="status-tag">{{ srv.code }} • {{ srv.categoryLabel }}</span>
-            <span class="mono-label" style="color: var(--text-muted);">{{ srv.timeline }}</span>
-          </div>
-          <h2 class="card-title" style="font-size: 1.24rem;">{{ srv.title }}</h2>
-          <p class="body-copy">{{ srv.summary }}</p>
-          <div style="padding-top: 10px; border-top: 1px solid var(--border-subtle); font-size: var(--text-sm); color: var(--text-secondary);">
-            <strong>Fokus Hasil:</strong> {{ srv.scopeFocus }}
-          </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 8px;">
-            <RouterLink :to="`/services/${srv.slug}/`" class="btn-primary">
-              Buka Spesifikasi ({{ srv.deliverables.length }} Artefak)
-            </RouterLink>
-            <RouterLink :to="`/consultation/?service=${srv.slug}`" class="btn-secondary">Ajukan Topik Ini</RouterLink>
+          <div class="two-col-grid" style="align-items: start;">
+            <div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+                <span class="status-tag">{{ srv.code }}</span>
+                <span class="mono-label">{{ srv.categoryLabel }}</span>
+              </div>
+              <h2 class="subsection-title" style="margin-top: 10px;">{{ srv.title }}</h2>
+              <p class="body-copy" style="margin-top: 10px;">{{ srv.summary }}</p>
+              <p class="body-copy" style="margin-top: 10px;">{{ srv.overview }}</p>
+
+              <div class="spec-panel" style="margin-top: 20px;">
+                <div class="spec-row">
+                  <span class="spec-key">DURASI TIPIKAL</span>
+                  <span class="spec-val">{{ srv.engagementDuration }}</span>
+                </div>
+                <div class="spec-row">
+                  <span class="spec-key">PEMANGKU KEPENTINGAN</span>
+                  <span class="spec-val" style="max-width: 38ch;">{{ srv.targetAudience }}</span>
+                </div>
+              </div>
+
+              <div class="hero-actions" style="margin-top: 22px;">
+                <RouterLink :to="`/services/${srv.slug}`" class="btn-primary">
+                  <span>Buka Spesifikasi &amp; Diagram</span>
+                  <EnterpriseIcon name="arrow-right" :size="15" />
+                </RouterLink>
+                <RouterLink :to="`/consultation?service=${srv.slug}`" class="btn-secondary">
+                  <span>Ajukan Tinjauan Topik Ini</span>
+                </RouterLink>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 18px;">
+              <div class="diagram-plate-frame">
+                <img
+                  :src="srv.architectureDiagram"
+                  :alt="srv.architectureDiagramCaption"
+                  width="960"
+                  height="540"
+                  loading="lazy"
+                />
+              </div>
+              <div>
+                <span class="mono-label">ARTEFAK SERAH TERIMA UTAMA</span>
+                <ul class="editorial-checklist" style="margin-top: 10px;">
+                  <li v-for="deliv in srv.deliverables.slice(0, 4)" :key="deliv">
+                    <EnterpriseIcon name="check" :size="16" />
+                    <span>{{ deliv }}</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
           </div>
         </article>
       </div>
 
-      <div v-else class="surface-card" style="text-align: center; padding: 36px; display: grid; gap: 14px; justify-items: center;">
-        <h2 class="card-title">Tidak Ada Layanan yang Sesuai</h2>
-        <p class="body-copy">Coba kata kunci yang lebih umum atau hapus penyaringan kategori layanan.</p>
-        <button type="button" class="btn-primary" @click="resetFilters">Tampilkan Semua Layanan</button>
-      </div>
-
-      <!-- Engagement Comparison Matrix -->
-      <div style="margin-top: 56px;">
-        <span class="mono-label">PERBANDINGAN MODEL KETERLIBATAN</span>
-        <h2 class="section-title" style="margin-top: 8px; margin-bottom: 20px;">Ringkasan Ruang Lingkup &amp; Jadwal Layanan</h2>
-        <div class="comparison-table-wrap">
-          <table class="comparison-table">
-            <thead>
-              <tr>
-                <th>Kode &amp; Layanan</th>
-                <th>Estimasi Durasi</th>
-                <th>Model Keterlibatan</th>
-                <th>Artefak Utama</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="srv in cms.services" :key="`tbl-${srv.slug}`">
-                <td>
-                  <span class="mono-label">{{ srv.code }}</span><br />
-                  <strong>{{ srv.title }}</strong>
-                </td>
-                <td>{{ srv.timeline }}</td>
-                <td>{{ srv.engagementModel }}</td>
-                <td>{{ srv.deliverables.length }} dokumen &amp; skrip konfigurasi</td>
-                <td>
-                  <RouterLink :to="`/services/${srv.slug}/`" class="footer-link" style="font-weight: 700; color: var(--accent-text);">
-                    Detail
-                  </RouterLink>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+      <div class="surface-card" style="margin-top: 56px;">
+        <span class="mono-label">TANYA JAWAB MODEL KERJA SAMA</span>
+        <h2 class="subsection-title">Pertanyaan Umum Seputar Penugasan Konsultasi</h2>
+        <div class="faq-stack" style="margin-top: 12px;">
+          <div v-for="(faq, idx) in ENTERPRISE_GLOBAL_FAQS" :key="faq.question" class="faq-item">
+            <button
+              type="button"
+              class="faq-trigger"
+              :aria-expanded="openFaqIdx === idx ? 'true' : 'false'"
+              @click="openFaqIdx = openFaqIdx === idx ? null : idx"
+            >
+              <span>{{ faq.question }}</span>
+              <EnterpriseIcon :name="openFaqIdx === idx ? 'chevron-up' : 'chevron-down'" :size="18" />
+            </button>
+            <div v-if="openFaqIdx === idx" class="faq-body">
+              <p>{{ faq.answer }}</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>

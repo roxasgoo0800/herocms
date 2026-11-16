@@ -1,126 +1,184 @@
-@media (max-width: 1120px) {
-  .desktop-nav {
-    gap: 14px;
+@media (max-width: 1279px) {
+  .primary-nav {
+    gap: 2px;
   }
-
-  .services-asymmetric-wrap,
-  .two-col-asymmetric,
-  .industry-tabs-layout {
-    grid-template-columns: 1fr;
-    gap: 28px;
+  .nav-link {
+    padding: 8px 9px;
+    font-size: 0.85rem;
   }
-
-  .services-sticky-intro,
-  .spec-panel--sticky {
-    position: static;
+  .footer-grid-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 1024px) {
-  .desktop-nav,
+@media (max-width: 1080px) {
+  .utility-links,
+  .primary-nav,
   .header-cta-desktop {
-    display: none;
+    display: none !important;
   }
 
-  .mobile-menu-toggle {
+  .mobile-menu-btn {
     display: inline-flex;
   }
 
-  .hero-split,
-  .case-visual-card--lead,
-  .insights-split-grid {
+  .section-header-split,
+  .positioning-split,
+  .capability-architecture-split,
+  .featured-case-split,
+  .case-lead-wide,
+  .insights-editorial-layout {
     grid-template-columns: 1fr;
-    gap: 28px;
-    padding: 44px 0;
+    gap: 32px;
   }
 
-  .case-visual-card--lead {
-    padding: 0;
-    gap: 0;
+  .capability-sticky-col {
+    position: static;
   }
 
-  .governance-strip-grid,
-  .case-featured-grid,
-  .three-col-grid {
+  .case-lead-wide-body {
+    padding: 28px;
+  }
+
+  .credibility-grid,
+  .process-timeline-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .ledger-item {
-    grid-template-columns: 1fr;
-    gap: 10px;
+  .credibility-cell:nth-child(2),
+  .process-stage-col:nth-child(2) {
+    border-right: none;
+    padding-right: 0;
   }
 
-  .ledger-meta-col {
-    align-items: flex-start;
+  .credibility-cell:nth-child(3),
+  .process-stage-col:nth-child(3) {
+    padding-left: 0;
+    border-top: 1px solid var(--border-subtle);
   }
 
-  .footer-grid {
-    grid-template-columns: 1fr 1fr;
+  .credibility-cell:nth-child(4),
+  .process-stage-col:nth-child(4) {
+    border-top: 1px solid var(--border-subtle);
   }
 }
 
-@media (max-width: 768px) {
-  .section-block {
-    padding: 48px 0;
-  }
-
-  .section-block-compact {
-    padding: 36px 0;
-  }
-
-  .section-header-split {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
+@media (max-width: 820px) {
   .two-col-grid,
   .three-col-grid,
-  .governance-strip-grid,
-  .case-featured-grid,
-  .hero-scope-strip,
-  .footer-grid {
+  .four-col-grid,
+  .principles-trio,
+  .sector-asymmetric-grid,
+  .featured-outcomes-grid,
+  .form-grid,
+  .footer-grid-5 {
     grid-template-columns: 1fr;
   }
 
-  .governance-cell {
-    border-right: none;
-    border-bottom: 1px solid var(--border-subtle);
-    padding: 20px 16px;
+  .sector-asymmetric-grid > .sector-visual-tile:nth-child(3),
+  .sector-asymmetric-grid > .sector-visual-tile:nth-child(4) {
+    grid-column: auto;
   }
 
-  .governance-cell:last-child {
-    border-bottom: none;
+  .hero-immersive {
+    min-height: 600px;
+  }
+
+  .hero-immersive-inner {
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+
+  .hero-backdrop-overlay {
+    background: linear-gradient(
+      180deg,
+      rgba(11, 20, 34, 0.88) 0%,
+      rgba(11, 20, 34, 0.92) 100%
+    );
+  }
+
+  .capability-editorial-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 22px 12px;
   }
 }
 
-@media (max-width: 520px) {
-  .header-inner {
-    gap: 8px;
-  }
-
-  .brand-link {
-    font-size: 0.94rem;
-    gap: 8px;
-  }
-
-  .btn-theme-label {
+@media (max-width: 640px) {
+  .utility-links {
     display: none;
   }
 
-  .btn-icon {
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0 10px;
-    font-size: 0.84rem;
+  .site-header,
+  .site-header.is-scrolled {
+    height: 64px;
   }
-}
 
-@media (max-width: 390px) {
-  .spec-panel,
+  .brand-sublabel {
+    display: none;
+  }
+
+  .brand-name {
+    font-size: 0.92rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-inner {
+    gap: 10px;
+  }
+
+  .header-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .theme-toggle-btn,
+  .mobile-menu-btn {
+    height: 36px;
+    padding: 0 10px;
+    font-size: 0.76rem;
+  }
+
+  .credibility-grid,
+  .process-timeline-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .credibility-cell,
+  .credibility-cell:not(:first-child),
+  .process-stage-col,
+  .process-stage-col:not(:first-child) {
+    padding: 20px 0;
+    border-right: none;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .credibility-cell:first-child,
+  .process-stage-col:first-child {
+    border-top: none;
+  }
+
   .surface-card,
-  .form-panel,
+  .case-card-body,
   .leadership-card,
-  .insight-list-row {
-    padding: 18px;
+  .ent-modal-dialog {
+    padding: 22px;
+  }
+
+  .spec-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .spec-val {
+    text-align: left;
+  }
+
+  .hero-actions .btn-primary,
+  .hero-actions .btn-outline-light,
+  .hero-actions .btn-secondary {
+    width: 100%;
   }
 }

@@ -15,6 +15,7 @@ export const microserviceVersions: MicroserviceVersion[] = [
     id: '02-dashboard-cms',
     name: 'Service 02: Dashboard Studio & Go BFF',
     version: 'v1.45.0',
+    version: 'v1.46.0',
     serviceFolder: 'services/02-dashboard-cms',
     badge: 'Latest',
     stack: 'Vue 3 • Vite • Pinia • Go Gin (8085)',
@@ -75,6 +76,36 @@ export const microserviceVersions: MicroserviceVersion[] = [
 
 export const changelogReleases: ChangelogRelease[] = [
   {
+    version: 'v1.46.0',
+    service: '02-dashboard-cms',
+    serviceName: 'Service 02: Dashboard Studio & Go BFF',
+    releaseDate: '16 November 2026',
+    title: 'Transformasi Template Enterprise Corporate & Service Suite (Architectural Advisory & Premium Corporate Editorial)',
+    summary: 'Membangun ulang pengalaman visual, arsitektur informasi 16 rute, sistem tipografi editorial (Lora & Plus Jakarta Sans self-hosted), aset fotografi & diagram topologi SVG, serta integrasi penuh Universal Visual CMS pada template perusahaan B2B (templates/enterprise).',
+    badge: 'Latest',
+    author: 'HeroCMS Dev / AI Agent',
+    items: [
+      {
+        id: 'c-02dash-14600-1',
+        type: 'feature',
+        scope: '12-Section Architectural Advisory Homepage & Editorial Design System',
+        description: 'Menerapkan 12 bagian beranda terstruktur (Utility Bar, Sticky Navigation yang meramping saat scroll, Immersive Full-Bleed Hero, Credibility Strip, Asymmetric Company Positioning, Interactive Capability Architecture Rows dengan pratinjau cetak biru SVG, Midnight Featured Case Study, Case Study Index, Asymmetric Industry Tiles, 4-Stage Engagement Timeline, Insights Preview, dan Dark Consultation CTA).'
+      },
+      {
+        id: 'c-02dash-14600-2',
+        type: 'feature',
+        scope: '16-Route Multi-Page B2B Architecture & Honest Sample Disclosure',
+        description: 'Menambahkan rute /company, /company/leadership (dengan modal profil aksesibel), /industries/:slug (IndustryDetailPage.vue), /case-studies, /privacy, dan /terms (TermsPage.vue), lengkap dengan diagram arsitektur SVG per layanan/studi kasus, daftar isi esai teknis, dan pelabelan transparan skenario referensi tanpa klaim SLA/klien palsu.'
+      },
+      {
+        id: 'c-02dash-14600-3',
+        type: 'improvement',
+        scope: 'Self-Hosted Variable Fonts, PWA Precache & Visual CMS Runtime Sync',
+        description: 'Menyematkan font variabel Lora dan Plus Jakarta Sans secara lokal tanpa dependensi CDN, memperbarui cmsStore.ts dan adapter.ts untuk sinkronisasi dokumen Visual CMS langsung, serta memverifikasi responsivitas di 8 ukuran viewport.'
+      }
+    ]
+  },
+  {
     version: 'v1.45.0',
     service: '02-dashboard-cms',
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
@@ -82,6 +113,7 @@ export const changelogReleases: ChangelogRelease[] = [
     title: 'Penyempurnaan Template Toko E-Commerce (Phase 04B & Phase 05: Katalog Multi-Facet, Galeri Produk & Konsistensi Multi-Tenant)',
     summary: 'Meningkatkan template toko online independen (templates/toko) dengan galeri detail produk interaktif, cerita material & FAQ jujur, katalog 14 produk berserta paginasi bernomor, sidebar & drawer filter mobile, penjagaan pemilihan varian saat quick-add, wishlist persisten per tenant, serta integrasi penuh skema Visual CMS dan branding multi-tenant.',
     badge: 'Latest',
+    badge: 'Stable',
     author: 'HeroCMS Dev / AI Agent',
     items: [
       {
