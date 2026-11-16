@@ -27,7 +27,8 @@ function walkStats(dir) {
   return { fileCount, totalBytes };
 }
 
-const shouldBuild = process.argv.includes('--build');
+const shouldBuildAll = process.argv.includes('--build');
+const shouldBuildMissing = process.argv.includes('--build-missing');
 const entries = [];
 
 for (const dirName of fs.readdirSync(templatesRoot).sort()) {
@@ -35,7 +36,11 @@ for (const dirName of fs.readdirSync(templatesRoot).sort()) {
   const manifestPath = path.join(tplDir, 'template.json');
   if (!fs.existsSync(manifestPath)) continue;
 
-  if (shouldBuild) {
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
+  const distDir = path.join(tplDir, manifest.distDir || 'dist');
+  const entryFile = path.join(distDir, manifest.entryPoint || 'index.html');
+
+  if (shouldBuildAll || (shouldBuildMissing && !fs.existsSync(entryFile))) {
     if (!fs.existsSync(path.join(tplDir, 'node_modules'))) {
       console.log(`[templates] Installing dependencies in ${dirName}...`);
       execSync('npm install', { cwd: tplDir, stdio: 'inherit' });
@@ -44,9 +49,7 @@ for (const dirName of fs.readdirSync(templatesRoot).sort()) {
     execSync('npm run build', { cwd: tplDir, stdio: 'inherit' });
   }
 
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
-  const distDir = path.join(tplDir, manifest.distDir || 'dist');
-  const distReady = fs.existsSync(path.join(distDir, manifest.entryPoint || 'index.html'));
+  const distReady = fs.existsSync(entryFile);
   const stats = walkStats(distDir);
 
   entries.push({

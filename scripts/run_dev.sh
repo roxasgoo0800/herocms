@@ -112,6 +112,11 @@ if ! command -v go >/dev/null 2>&1; then
     exit 1
 fi
 
+if ! command -v node >/dev/null 2>&1; then
+    echo -e "${CLR_RED}❌ Error: 'node' tidak ditemukan di PATH sistem.${CLR_RESET}"
+    exit 1
+fi
+
 if ! command -v npm >/dev/null 2>&1; then
     echo -e "${CLR_RED}❌ Error: 'npm' tidak ditemukan di PATH sistem.${CLR_RESET}"
     exit 1
@@ -145,6 +150,28 @@ fi
 if [ ! -d "$DIR_DASHBOARD/node_modules" ]; then
     echo -e "${CLR_YELLOW}📦 node_modules belum terpasang di 02-dashboard-cms. Menjalankan npm install...${CLR_RESET}"
     (cd "$DIR_DASHBOARD" && npm install)
+fi
+
+# Pastikan aset preview template (templates/*/dist) sudah ter-build
+if [ -d "$REPO_ROOT/templates" ] && [ -f "$REPO_ROOT/scripts/build-templates.mjs" ]; then
+    MISSING_TEMPLATE_DIST=false
+    if [ ! -f "$REPO_ROOT/templates/registry.json" ]; then
+        MISSING_TEMPLATE_DIST=true
+    else
+        for manifest in "$REPO_ROOT"/templates/*/template.json; do
+            [ -f "$manifest" ] || continue
+            tpl_dir="$(dirname "$manifest")"
+            if [ ! -f "$tpl_dir/dist/index.html" ]; then
+                MISSING_TEMPLATE_DIST=true
+                break
+            fi
+        done
+    fi
+
+    if [ "$MISSING_TEMPLATE_DIST" = true ]; then
+        echo -e "${CLR_YELLOW}🧩 Aset preview template belum ter-build. Menjalankan build-templates.mjs --build-missing...${CLR_RESET}"
+        node "$REPO_ROOT/scripts/build-templates.mjs" --build-missing
+    fi
 fi
 
 # Bersihkan port dari proses sebelumnya jika ada
