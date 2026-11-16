@@ -1,0 +1,13 @@
+{
+  "type": "service-pillars",
+  "label": "Pilar Layanan & Garansi Toko",
+  "category": "marketing",
+  "description": "Tiga pilar operasional toko: pengiriman berbasis berat nyata, garansi tukar varian, dan konfirmasi langsung ke bengkel.",
+  "capabilities": ["design", "layout", "responsive", "advanced", "hide", "lock"],
+  "defaultContent": {
+    "showPillars": true
+  },
+  "fields": [
+    { "key": "showPillars", "label": "Tampilkan Pilar Layanan", "type": "boolean" }
+  ]
+}

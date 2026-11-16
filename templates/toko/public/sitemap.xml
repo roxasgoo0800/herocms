@@ -5,6 +5,7 @@
   <url><loc>/category/</loc></url>
   <url><loc>/search/</loc></url>
   <url><loc>/product/</loc></url>
+  <url><loc>/wishlist/</loc></url>
   <url><loc>/cart/</loc></url>
   <url><loc>/checkout/</loc></url>
   <url><loc>/order-confirmation/</loc></url>
@@ -12,4 +13,6 @@
   <url><loc>/contact/</loc></url>
   <url><loc>/shipping-policy/</loc></url>
   <url><loc>/return-policy/</loc></url>
+  <url><loc>/privacy-policy/</loc></url>
+  <url><loc>/terms/</loc></url>
 </urlset>

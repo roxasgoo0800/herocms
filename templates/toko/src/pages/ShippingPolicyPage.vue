@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { formatRupiah } from '../data/products';
-import { DEFAULT_BUSINESS_INFO, SHIPPING_ZONES } from '../data/storefront';
+import { SHIPPING_ZONES } from '../data/storefront';
 import { useStoreCmsStore } from '../stores/storeCmsStore';
 import BreadcrumbsNav from '../components/BreadcrumbsNav.vue';
 
@@ -9,7 +9,7 @@ const cms = useStoreCmsStore();
 
 <template>
   <section class="section-block" data-cms-id="section_shipping_policy">
-    <div class="container">
+    <div class="container container--reading">
       <BreadcrumbsNav
         :items="[
           { label: 'Beranda', to: '/' },
@@ -20,7 +20,7 @@ const cms = useStoreCmsStore();
       <div class="prose-policy">
         <div>
           <span class="store-kicker">Pengemasan &amp; Logistik</span>
-          <h1 class="store-section-title" style="margin-top: 4px;">Kebijakan Pengiriman {{ cms.siteConfig.siteName }}</h1>
+          <h1 class="store-section-title" style="margin-top: 4px;">Kebijakan Pengiriman {{ cms.brandName }}</h1>
           <p class="lead-copy" style="margin-top: 10px;">
             Seluruh pesanan dikirim langsung dari bengkel kami di {{ cms.contactInfo.city }} menggunakan pembulatan berat aktual per 1 kilogram agar perhitungan ongkos kirim adil dan transparan.
           </p>
@@ -29,10 +29,10 @@ const cms = useStoreCmsStore();
         <div class="summary-box" style="display: grid; gap: 10px;">
           <h2 class="store-sub-title">Jadwal Pengemasan Harian</h2>
           <p class="body-copy">
-            <strong>Batas Konfirmasi Hari Sama:</strong> Pesanan yang dikonfirmasi dan diselesaikan pembayarannya sebelum pukul {{ DEFAULT_BUSINESS_INFO.dispatchCutoff }} pada hari kerja (Senin hingga Sabtu) diproses serta diserahkan ke pihak ekspedisi di hari yang sama.
+            <strong>Batas Konfirmasi Hari Sama:</strong> Pesanan yang dikonfirmasi dan diselesaikan pembayarannya sebelum pukul {{ cms.businessSettings.dispatchCutoff }} pada hari kerja ({{ cms.contactInfo.operatingHours }}) diproses serta diserahkan ke pihak ekspedisi di hari yang sama.
           </p>
           <p class="body-copy">
-            <strong>Gratis Ongkir Pulau Jawa:</strong> Otomatis berlaku di keranjang dan checkout untuk pengiriman reguler wilayah Pulau Jawa dan Jabodetabek dengan subtotal produk minimal {{ formatRupiah(DEFAULT_BUSINESS_INFO.freeShippingThreshold) }}.
+            <strong>Gratis Ongkir Pulau Jawa:</strong> Otomatis berlaku di keranjang dan checkout untuk pengiriman reguler wilayah Pulau Jawa dan Jabodetabek dengan subtotal produk minimal {{ formatRupiah(cms.businessSettings.freeShippingThreshold) }}.
           </p>
         </div>
 
@@ -68,6 +68,7 @@ const cms = useStoreCmsStore();
           <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px;">
             <RouterLink to="/catalog/" class="btn-primary">Belanja Katalog</RouterLink>
             <RouterLink to="/return-policy/" class="btn-secondary">Lihat Kebijakan Pengembalian</RouterLink>
+            <RouterLink to="/terms/" class="btn-secondary">Syarat &amp; Ketentuan</RouterLink>
           </div>
         </div>
       </div>

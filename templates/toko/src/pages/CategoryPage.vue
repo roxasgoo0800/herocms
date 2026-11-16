@@ -73,9 +73,9 @@ function countByCategory(catId: StoreCategoryId): number {
             v-for="cat in cms.categories"
             :key="cat.id"
             :to="`/category/${cat.id}/`"
-            class="chip-btn"
+            class="chip-btn pagination-num-btn"
             style="display: inline-flex; align-items: center; text-decoration: none;"
-            :aria-pressed="cat.id === activeCategory.id ? 'true' : 'false'"
+            :aria-current="cat.id === activeCategory.id ? 'page' : undefined"
           >
             {{ cat.title }} ({{ countByCategory(cat.id) }})
           </RouterLink>

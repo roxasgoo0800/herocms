@@ -257,19 +257,30 @@ function tagElementChildren(sec: HTMLElement, compId: string, compType: string):
   const badgeEl = sec.querySelector('.store-kicker, .kicker-line, .mono-tag, .level-tag');
   if (badgeEl && !badgeEl.hasAttribute('data-cms-child')) {
     badgeEl.setAttribute('data-cms-child', `${compId}_badge`);
-    badgeEl.setAttribute('data-cms-field', 'content.badge');
+    badgeEl.setAttribute(
+      'data-cms-field',
+      compType === 'product-categories' || compType === 'product-grid' || compType === 'promo-banner'
+        ? 'content.kicker'
+        : 'content.badge'
+    );
   }
 
   const hEl = sec.querySelector('h1, h2');
   if (hEl && !hEl.hasAttribute('data-cms-child')) {
     hEl.setAttribute('data-cms-child', `${compId}_heading`);
-    hEl.setAttribute('data-cms-field', compType === 'hero' ? 'content.title' : 'content.title');
+    hEl.setAttribute('data-cms-field', compType === 'product-card' ? 'content.name' : 'content.title');
   }
 
   const pEl = sec.querySelector('.lead-copy, p');
   if (pEl && !pEl.hasAttribute('data-cms-child')) {
     pEl.setAttribute('data-cms-child', `${compId}_text`);
-    pEl.setAttribute('data-cms-field', 'content.description');
+    const descField =
+      compType === 'product-categories' || compType === 'product-grid'
+        ? 'content.subtitle'
+        : compType === 'product-card'
+          ? 'content.summary'
+          : 'content.description';
+    pEl.setAttribute('data-cms-field', descField);
   }
 
   const btn1 = sec.querySelector('.btn-primary');
@@ -278,10 +289,12 @@ function tagElementChildren(sec: HTMLElement, compId: string, compType: string):
     btn1.setAttribute('data-cms-field', compType === 'hero' ? 'content.primaryCtaLabel' : 'content.ctaLabel');
   }
 
-  const btn2 = sec.querySelector('.btn-secondary');
-  if (btn2 && !btn2.hasAttribute('data-cms-child')) {
-    btn2.setAttribute('data-cms-child', `${compId}_btn2`);
-    btn2.setAttribute('data-cms-field', 'content.secondaryCtaLabel');
+  if (compType === 'hero') {
+    const btn2 = sec.querySelector('.btn-secondary');
+    if (btn2 && !btn2.hasAttribute('data-cms-child')) {
+      btn2.setAttribute('data-cms-child', `${compId}_btn2`);
+      btn2.setAttribute('data-cms-field', 'content.secondaryCtaLabel');
+    }
   }
 }
 
@@ -312,7 +325,10 @@ function tagStaticDomFallback(): void {
         section_about_hero: 'Tentang Bengkel',
         section_about_workshops: 'Mitra Pengrajin',
         section_shipping_policy: 'Kebijakan Pengiriman',
-        section_return_policy: 'Kebijakan Pengembalian'
+        section_return_policy: 'Kebijakan Pengembalian',
+        section_wishlist: 'Daftar Favorit',
+        section_privacy_policy: 'Kebijakan Privasi',
+        section_terms: 'Syarat & Ketentuan'
       };
       el.setAttribute('data-cms-label', labelMap[id] || id);
     }
@@ -324,6 +340,7 @@ function tagStaticDomFallback(): void {
       else if (id === 'section_categories' || id === 'section_category_hero') el.setAttribute('data-cms-type', 'product-categories');
       else if (id === 'section_spotlight' || id === 'section_product_detail') el.setAttribute('data-cms-type', 'product-card');
       else if (id === 'section_craft_story') el.setAttribute('data-cms-type', 'promo-banner');
+      else if (id === 'section_service_pillars') el.setAttribute('data-cms-type', 'service-pillars');
       else if (id === 'section_contact') el.setAttribute('data-cms-type', 'contact');
       else el.setAttribute('data-cms-type', 'product-grid');
     }
@@ -380,25 +397,69 @@ function tagBaseDomElements(page: CmsPageData): void {
   }
 }
 
+function hexLumApprox(hex: string): number {
+  const clean = hex.trim().replace(/^#/, '');
+  const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean.slice(0, 6);
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return 0.5;
+  const n = parseInt(full, 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(c => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
 function applyDesignTokens(tokens: Record<string, any> | undefined): void {
   if (!tokens) return;
   const root = document.documentElement;
-  if (tokens.accentColor && /^#[0-9a-fA-F]{3,8}$/.test(tokens.accentColor)) {
-    root.style.setProperty('--accent', tokens.accentColor);
-    root.style.setProperty('--accent-text-light', tokens.accentColor);
-  }
   if (tokens.themeMode === 'dark' || tokens.themeMode === 'light') {
     root.setAttribute('data-theme', tokens.themeMode);
   }
+  const activeMode = root.getAttribute('data-theme') || 'light';
+
+  if (tokens.accentColor && /^#[0-9a-fA-F]{3,8}$/.test(tokens.accentColor)) {
+    root.style.setProperty('--accent', tokens.accentColor);
+    if (typeof window.__HEROCMS_ON_DOC_SYNC__ !== 'function') {
+      root.style.setProperty('--accent-text-light', tokens.accentColor);
+    }
+  }
+
   if (tokens.backgroundColor && /^#[0-9a-fA-F]{3,8}$/.test(tokens.backgroundColor)) {
-    root.style.setProperty('--bg-canvas', tokens.backgroundColor);
+    const lum = hexLumApprox(tokens.backgroundColor);
+    const fitsMode = activeMode === 'dark' ? lum < 0.25 : lum > 0.35;
+    if (fitsMode) {
+      root.style.setProperty('--bg-canvas', tokens.backgroundColor);
+    } else {
+      root.style.removeProperty('--bg-canvas');
+    }
+  } else {
+    root.style.removeProperty('--bg-canvas');
   }
+
   if (tokens.surfaceColor && /^#[0-9a-fA-F]{3,8}$/.test(tokens.surfaceColor)) {
-    root.style.setProperty('--bg-surface', tokens.surfaceColor);
+    const lum = hexLumApprox(tokens.surfaceColor);
+    const fitsMode = activeMode === 'dark' ? lum < 0.28 : lum > 0.35;
+    if (fitsMode) {
+      root.style.setProperty('--bg-surface', tokens.surfaceColor);
+    } else {
+      root.style.removeProperty('--bg-surface');
+    }
+  } else {
+    root.style.removeProperty('--bg-surface');
   }
+
   if (tokens.textColor && /^#[0-9a-fA-F]{3,8}$/.test(tokens.textColor)) {
-    root.style.setProperty('--text-primary', tokens.textColor);
+    const lum = hexLumApprox(tokens.textColor);
+    const fitsMode = activeMode === 'dark' ? lum > 0.45 : lum < 0.35;
+    if (fitsMode) {
+      root.style.setProperty('--text-primary', tokens.textColor);
+    } else {
+      root.style.removeProperty('--text-primary');
+    }
+  } else {
+    root.style.removeProperty('--text-primary');
   }
+
   if (tokens.bodyFont) {
     root.style.setProperty('--font-sans', `'${tokens.bodyFont}', -apple-system, BlinkMacSystemFont, sans-serif`);
   }

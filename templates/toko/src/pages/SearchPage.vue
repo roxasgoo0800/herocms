@@ -67,13 +67,13 @@ const searchResults = computed(() => {
         </form>
 
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
-          <span class="body-copy" style="font-size: 0.82rem;">Saran populer:</span>
+          <span class="body-copy" style="font-size: 0.85rem;">Saran populer:</span>
           <button
             v-for="kw in suggestedKeywords"
             :key="kw"
             type="button"
             class="chip-btn"
-            style="min-height: 36px; font-size: 0.8rem;"
+            style="min-height: 44px; font-size: 0.84rem;"
             @click="runSearch(kw)"
           >
             {{ kw }}
@@ -81,13 +81,13 @@ const searchResults = computed(() => {
         </div>
 
         <div v-if="cart.recentSearches.length > 0" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
-          <span class="body-copy" style="font-size: 0.82rem;">Terakhir dicari:</span>
+          <span class="body-copy" style="font-size: 0.85rem;">Terakhir dicari:</span>
           <button
             v-for="term in cart.recentSearches"
             :key="`hist-${term}`"
             type="button"
             class="chip-btn"
-            style="min-height: 36px; font-size: 0.8rem;"
+            style="min-height: 44px; font-size: 0.84rem;"
             @click="runSearch(term)"
           >
             {{ term }}
@@ -95,7 +95,7 @@ const searchResults = computed(() => {
           <button
             type="button"
             class="btn-ghost"
-            style="min-height: 36px; font-size: 0.78rem; color: var(--text-muted);"
+            style="min-height: 44px; font-size: 0.84rem; color: var(--text-muted);"
             @click="cart.clearSearchHistory"
           >
             Hapus

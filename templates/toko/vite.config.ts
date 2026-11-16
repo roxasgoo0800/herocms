@@ -38,7 +38,10 @@ export default defineConfig({
           /^\/payment\//,
           /^\/healthz$/,
           /^\/oauth\//,
-          /^\/webhooks?\//
+          /^\/webhooks?\//,
+          /^\/preview\//,
+          /^\/admin\//,
+          /^\/session\//
         ],
         globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,webp,svg,json,woff2}'],
         runtimeCaching: [

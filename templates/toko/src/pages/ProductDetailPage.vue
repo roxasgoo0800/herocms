@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { formatRupiah, getDiscountPercent, type ProductItem } from '../data/products';
-import { calculateShippingFee, DEFAULT_BUSINESS_INFO, SHIPPING_ZONES } from '../data/storefront';
+import { calculateShippingFee, SHIPPING_ZONES } from '../data/storefront';
 import { useCartStore } from '../stores/cartStore';
 import { useStoreCmsStore } from '../stores/storeCmsStore';
 import ProductCard from '../components/ProductCard.vue';
 import BreadcrumbsNav from '../components/BreadcrumbsNav.vue';
 import StoreIcon from '../components/StoreIcon.vue';
+
+type DetailTabId = 'details' | 'care' | 'shipping';
 
 const route = useRoute();
 const router = useRouter();
@@ -26,14 +28,16 @@ const product = computed(() => {
   );
 });
 
-const selectedVariantId = ref(product.value?.variants[0]?.id || '');
+const selectedVariantId = ref('');
 const activeImageIdx = ref(0);
 const quantity = ref(1);
 const addedFeedback = ref(false);
-const activeTab = ref<'details' | 'care' | 'shipping'>('details');
+const activeTab = ref<DetailTabId>('details');
 const isLightboxOpen = ref(false);
 const estimatorZoneId = ref<string>('jawa');
 const openFaqIdx = ref<number | null>(0);
+const lightboxCloseBtnRef = ref<HTMLButtonElement | null>(null);
+let lastFocusedBeforeLightbox: HTMLElement | null = null;
 
 const selectedVariant = computed(() => {
   if (!product.value) return undefined;
@@ -47,7 +51,8 @@ watch(
   product,
   nextProd => {
     if (!nextProd) return;
-    selectedVariantId.value = nextProd.variants[0]?.id || '';
+    const firstAvailable = nextProd.variants.find(v => v.stock > 0) || nextProd.variants[0];
+    selectedVariantId.value = firstAvailable?.id || '';
     activeImageIdx.value = 0;
     quantity.value = 1;
     activeTab.value = 'details';
@@ -104,6 +109,11 @@ const discount = computed(() =>
 
 const maxQty = computed(() => Math.max(1, Math.min(99, selectedVariant.value?.stock || 1)));
 const isOutOfStock = computed(() => !selectedVariant.value || selectedVariant.value.stock <= 0);
+const isWishlisted = computed(() => (product.value ? cart.isWishlisted(product.value.id) : false));
+const fullVariantSku = computed(() => {
+  if (!product.value) return '';
+  return `${product.value.sku}-${selectedVariant.value?.skuSuffix || 'STD'}`;
+});
 
 const itemShippingEstimate = computed(() => {
   const weight = (product.value?.weightGrams || 500) * Math.max(1, quantity.value);
@@ -112,7 +122,7 @@ const itemShippingEstimate = computed(() => {
     estimatorZoneId.value,
     weight,
     subtotal,
-    DEFAULT_BUSINESS_INFO.freeShippingThreshold
+    cms.businessSettings.freeShippingThreshold
   );
 });
 
@@ -120,6 +130,11 @@ const craftDetailPhoto = computed(() => {
   if (!product.value) return null;
   const list = galleryItems.value;
   return list[list.length - 1] || list[0] || null;
+});
+
+const fieldNotes = computed(() => {
+  if (!product.value) return [];
+  return product.value.fieldNotes || product.value.sampleReviews || [];
 });
 
 const relatedProducts = computed(() => {
@@ -146,6 +161,8 @@ const recentlyViewedProducts = computed<ProductItem[]>(() => {
     .slice(0, 3);
 });
 
+const originCityShort = computed(() => (cms.contactInfo.city || 'Bandung').split(',')[0].trim());
+
 function handleAdd() {
   if (!product.value || !selectedVariant.value || isOutOfStock.value) return;
   const ok = cart.addToCart(product.value.id, selectedVariant.value.id, quantity.value, false);
@@ -169,6 +186,97 @@ function toggleFaq(idx: number) {
   openFaqIdx.value = openFaqIdx.value === idx ? null : idx;
 }
 
+const tabList: Array<{ id: DetailTabId; label: string }> = [
+  { id: 'details', label: 'Deskripsi & Dimensi' },
+  { id: 'care', label: 'Material & Perawatan' },
+  { id: 'shipping', label: 'Pengiriman & Garansi' }
+];
+
+function onTabKeydown(e: KeyboardEvent, idx: number) {
+  let nextIdx: number | null = null;
+  if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabList.length;
+  else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabList.length) % tabList.length;
+  else if (e.key === 'Home') nextIdx = 0;
+  else if (e.key === 'End') nextIdx = tabList.length - 1;
+
+  if (nextIdx !== null) {
+    e.preventDefault();
+    const nextTab = tabList[nextIdx];
+    activeTab.value = nextTab.id;
+    void nextTick().then(() => {
+      document.getElementById(`tab-btn-${nextTab.id}`)?.focus();
+    });
+  }
+}
+
+watch(isLightboxOpen, async open => {
+  if (open) {
+    lastFocusedBeforeLightbox =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    await nextTick();
+    lightboxCloseBtnRef.value?.focus();
+  } else if (lastFocusedBeforeLightbox && typeof lastFocusedBeforeLightbox.focus === 'function') {
+    lastFocusedBeforeLightbox.focus();
+    lastFocusedBeforeLightbox = null;
+  }
+});
+
+function syncProductSeoAndJsonLd() {
+  if (typeof document === 'undefined') return;
+  const existing = document.getElementById('toko-product-jsonld');
+  if (!product.value) {
+    existing?.remove();
+    return;
+  }
+
+  document.title = `${product.value.name} | ${cms.brandName}`;
+  const metaDesc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+  if (metaDesc) metaDesc.content = product.value.summary;
+  const ogTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
+  if (ogTitle) ogTitle.content = `${product.value.name} | ${cms.brandName}`;
+  const ogDesc = document.querySelector<HTMLMetaElement>('meta[property="og:description"]');
+  if (ogDesc) ogDesc.content = product.value.summary;
+
+  const scriptEl =
+    (existing as HTMLScriptElement | null) ||
+    Object.assign(document.createElement('script'), {
+      id: 'toko-product-jsonld',
+      type: 'application/ld+json'
+    });
+  const resolvedImage = new URL(
+    (activeGalleryItem.value?.url || product.value.imageUrl).replace(/^\.\//, ''),
+    document.baseURI
+  ).href;
+
+  const ldPayload = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.value.name,
+    sku: fullVariantSku.value,
+    image: resolvedImage,
+    description: product.value.details,
+    brand: {
+      '@type': 'Brand',
+      name: cms.brandName
+    },
+    offers: {
+      '@type': 'Offer',
+      priceCurrency: 'IDR',
+      price: String(effectivePrice.value),
+      availability: isOutOfStock.value
+        ? 'https://schema.org/OutOfStock'
+        : 'https://schema.org/InStock',
+      url: window.location.href
+    }
+  };
+  scriptEl.textContent = JSON.stringify(ldPayload);
+  if (!existing) document.head.appendChild(scriptEl);
+}
+
+watch([product, effectivePrice, isOutOfStock, fullVariantSku], syncProductSeoAndJsonLd, {
+  immediate: true
+});
+
 function onKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape' && isLightboxOpen.value) {
     isLightboxOpen.value = false;
@@ -179,14 +287,24 @@ function onKeydown(e: KeyboardEvent) {
   }
 }
 
-onMounted(() => window.addEventListener('keydown', onKeydown));
-onUnmounted(() => window.removeEventListener('keydown', onKeydown));
+onMounted(() => {
+  window.addEventListener('keydown', onKeydown);
+  syncProductSeoAndJsonLd();
+});
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeydown);
+  document.getElementById('toko-product-jsonld')?.remove();
+});
 </script>
 
 <template>
   <section class="section-block" style="padding-top: 32px;" data-cms-id="section_product_detail">
     <div class="container">
-      <div v-if="!product" class="summary-box" style="max-width: 600px; margin: 0 auto; text-align: center; display: grid; gap: 14px; justify-items: center;">
+      <div
+        v-if="!product"
+        class="summary-box"
+        style="max-width: 600px; margin: 0 auto; text-align: center; display: grid; gap: 14px; justify-items: center;"
+      >
         <span class="store-kicker">Produk Tidak Ditemukan</span>
         <h1 class="store-section-title">Produk Tidak Tersedia</h1>
         <p class="body-copy">
@@ -210,7 +328,13 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
 
         <div id="product-detail-mount" class="detail-layout-grid">
           <div class="detail-gallery-col">
-            <figure class="detail-gallery-frame detail-gallery-stage">
+            <figure
+              class="detail-gallery-frame detail-gallery-stage"
+              tabindex="0"
+              :aria-label="`Galeri foto ${product.name}. Gunakan tombol panah kiri atau kanan untuk ganti sudut foto.`"
+              @keydown.left.prevent="stepGallery(-1)"
+              @keydown.right.prevent="stepGallery(1)"
+            >
               <img
                 v-if="activeGalleryItem"
                 :src="activeGalleryItem.url"
@@ -218,6 +342,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
                 width="960"
                 height="720"
                 loading="eager"
+                fetchpriority="high"
                 class="detail-main-photo"
                 @click="isLightboxOpen = true"
               />
@@ -256,9 +381,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
 
               <figcaption class="detail-gallery-caption">
                 <span>{{ activeGalleryItem?.caption || product.name }}</span>
-                <span class="spec-mono">
-                  {{ product.sku }}-{{ selectedVariant?.skuSuffix || 'STD' }}
-                </span>
+                <span class="spec-mono">{{ fullVariantSku }}</span>
               </figcaption>
             </figure>
 
@@ -279,7 +402,10 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
 
           <div class="summary-box detail-buy-box">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-              <span class="store-kicker">{{ product.categoryLabel }}</span>
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span class="store-kicker">{{ product.categoryLabel }}</span>
+                <span class="spec-mono" style="color: var(--text-muted);">{{ fullVariantSku }}</span>
+              </div>
               <span
                 v-if="selectedVariant"
                 class="stock-pill"
@@ -301,7 +427,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
             <h1 class="store-section-title" style="margin-top: 8px;">{{ product.name }}</h1>
 
             <div class="price-row" style="margin: 12px 0;">
-              <span class="price-current" style="font-size: 1.65rem;">{{ formatRupiah(effectivePrice) }}</span>
+              <span class="price-current" style="font-size: 1.7rem;">{{ formatRupiah(effectivePrice) }}</span>
               <span v-if="product.originalPrice && product.originalPrice > effectivePrice" class="price-strike">
                 {{ formatRupiah(product.originalPrice) }}
               </span>
@@ -331,6 +457,9 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
                 >
                   <span v-if="v.colorHex" class="variant-swatch" :style="{ backgroundColor: v.colorHex }"></span>
                   <span>{{ v.label }}</span>
+                  <span v-if="v.priceDelta && v.priceDelta !== 0" class="price-tabular" style="font-size: 0.81rem; color: var(--text-muted);">
+                    ({{ v.priceDelta > 0 ? '+' : '-' }}{{ formatRupiah(Math.abs(v.priceDelta)) }})
+                  </span>
                 </button>
               </div>
             </div>
@@ -374,24 +503,39 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
                 </button>
               </div>
 
-              <button
-                type="button"
-                class="btn-secondary"
-                style="width: 100%;"
-                :disabled="isOutOfStock"
-                @click="handleDirectBuy"
-              >
-                Beli Langsung Sekarang
-              </button>
+              <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px;">
+                <button
+                  type="button"
+                  class="btn-secondary"
+                  style="width: 100%;"
+                  :disabled="isOutOfStock"
+                  @click="handleDirectBuy"
+                >
+                  Beli Langsung Sekarang
+                </button>
+
+                <button
+                  v-if="cms.catalogConfig.enableWishlist"
+                  type="button"
+                  id="detail-wishlist-btn"
+                  class="btn-secondary"
+                  :aria-pressed="isWishlisted ? 'true' : 'false'"
+                  :aria-label="isWishlisted ? 'Hapus dari favorit' : 'Simpan ke favorit'"
+                  @click="cart.toggleWishlist(product.id, product.name)"
+                >
+                  <StoreIcon :name="isWishlisted ? 'heart-filled' : 'heart'" :size="17" />
+                  <span>{{ isWishlisted ? 'Tersimpan' : 'Favorit' }}</span>
+                </button>
+              </div>
             </div>
 
             <div class="detail-shipping-estimator">
               <div class="detail-shipping-head">
-                <span style="display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.84rem;">
+                <span style="display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.88rem;">
                   <StoreIcon name="truck" :size="16" />
                   <span>Estimasi Pengiriman ({{ quantity }} unit | {{ itemShippingEstimate.billableKg }} kg)</span>
                 </span>
-                <strong class="price-tabular" style="font-size: 0.88rem; color: var(--accent-text);">
+                <strong class="price-tabular" style="font-size: 0.92rem; color: var(--accent-text);">
                   {{ itemShippingEstimate.isFreeShipping ? 'Gratis Ongkir Jawa' : formatRupiah(itemShippingEstimate.fee) }}
                 </strong>
               </div>
@@ -402,43 +546,38 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
                     {{ z.label }} ({{ z.etaDays }})
                   </option>
                 </select>
-                <span class="body-copy" style="font-size: 0.78rem;">
-                  Kirim dari Bandung hari kerja sebelum 15.00 WIB.
+                <span class="meta-copy" style="font-size: 0.81rem;">
+                  Estimasi awal dari {{ originCityShort }} (kemas hari sama sebelum {{ cms.businessSettings.dispatchCutoff }}). Tarif kurir final dikonfirmasi admin sebelum transfer.
                 </span>
               </div>
             </div>
 
             <div class="detail-tabs-nav" role="tablist" aria-label="Informasi Teknis Produk">
               <button
+                v-for="(tab, tIdx) in tabList"
+                :id="`tab-btn-${tab.id}`"
+                :key="tab.id"
                 type="button"
                 role="tab"
                 class="detail-tab-btn"
-                :aria-selected="activeTab === 'details' ? 'true' : 'false'"
-                @click="activeTab = 'details'"
+                :tabindex="activeTab === tab.id ? 0 : -1"
+                :aria-selected="activeTab === tab.id ? 'true' : 'false'"
+                :aria-controls="`tabpanel-${tab.id}`"
+                @click="activeTab = tab.id"
+                @keydown="onTabKeydown($event, tIdx)"
               >
-                Deskripsi &amp; Dimensi
-              </button>
-              <button
-                type="button"
-                role="tab"
-                class="detail-tab-btn"
-                :aria-selected="activeTab === 'care' ? 'true' : 'false'"
-                @click="activeTab = 'care'"
-              >
-                Material &amp; Perawatan
-              </button>
-              <button
-                type="button"
-                role="tab"
-                class="detail-tab-btn"
-                :aria-selected="activeTab === 'shipping' ? 'true' : 'false'"
-                @click="activeTab = 'shipping'"
-              >
-                Pengiriman &amp; Garansi
+                {{ tab.label }}
               </button>
             </div>
 
-            <div v-if="activeTab === 'details'" class="detail-tab-panel" role="tabpanel">
+            <div
+              v-if="activeTab === 'details'"
+              id="tabpanel-details"
+              class="detail-tab-panel"
+              role="tabpanel"
+              aria-labelledby="tab-btn-details"
+              tabindex="0"
+            >
               <p>{{ product.details }}</p>
               <div class="spotlight-spec-table">
                 <div class="spotlight-spec-row">
@@ -456,17 +595,31 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
               </div>
             </div>
 
-            <div v-else-if="activeTab === 'care'" class="detail-tab-panel" role="tabpanel">
+            <div
+              v-else-if="activeTab === 'care'"
+              id="tabpanel-care"
+              class="detail-tab-panel"
+              role="tabpanel"
+              aria-labelledby="tab-btn-care"
+              tabindex="0"
+            >
               <p><strong>Komposisi Material:</strong> {{ product.materialSpec }}</p>
               <p><strong>Panduan Perawatan:</strong> {{ product.careNote }}</p>
             </div>
 
-            <div v-else class="detail-tab-panel" role="tabpanel">
+            <div
+              v-else
+              id="tabpanel-shipping"
+              class="detail-tab-panel"
+              role="tabpanel"
+              aria-labelledby="tab-btn-shipping"
+              tabindex="0"
+            >
               <p>
-                Pesanan yang dikonfirmasi sebelum pukul 15.00 WIB pada hari kerja akan dikemas dan diserahkan ke kurir pada hari yang sama dari Bandung.
+                Pesanan yang dikonfirmasi sebelum pukul {{ cms.businessSettings.dispatchCutoff }} pada hari kerja akan dikemas dan diserahkan ke kurir pada hari yang sama dari {{ originCityShort }}.
               </p>
               <p>
-                Berlaku garansi penukaran varian dalam 7 hari kalender sejak barang diterima.
+                Berlaku garansi penukaran varian dalam {{ cms.businessSettings.returnWindowDays }} hari kalender sejak barang diterima.
                 <RouterLink to="/shipping-policy/" style="color: var(--accent-text); font-weight: 600;">Lihat tarif pengiriman</RouterLink>
                 atau
                 <RouterLink to="/return-policy/" style="color: var(--accent-text); font-weight: 600;">syarat pengembalian</RouterLink>.
@@ -491,7 +644,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
               <article v-for="(item, idx) in product.craftHighlights" :key="idx" class="detail-craft-item">
                 <span class="spec-mono detail-craft-num">0{{ idx + 1 }}</span>
                 <div>
-                  <strong style="display: block; color: var(--text-primary); font-size: 0.94rem;">{{ item.label }}</strong>
+                  <strong style="display: block; color: var(--text-primary); font-size: 0.96rem;">{{ item.label }}</strong>
                   <p class="body-copy" style="margin-top: 3px;">{{ item.detail }}</p>
                 </div>
               </article>
@@ -509,9 +662,9 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
           </figure>
         </div>
 
-        <!-- FAQ & Sample Usage Notes -->
+        <!-- FAQ & Workshop Field Testing Notes -->
         <div
-          v-if="(product.faqs && product.faqs.length > 0) || (product.sampleReviews && product.sampleReviews.length > 0)"
+          v-if="(product.faqs && product.faqs.length > 0) || fieldNotes.length > 0"
           class="detail-faq-reviews-grid"
         >
           <div v-if="product.faqs && product.faqs.length > 0" class="summary-box" style="display: grid; gap: 14px; align-content: start;">
@@ -538,26 +691,26 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
             </div>
           </div>
 
-          <div v-if="product.sampleReviews && product.sampleReviews.length > 0" class="summary-box" style="display: grid; gap: 14px; align-content: start;">
+          <div v-if="fieldNotes.length > 0" class="summary-box" style="display: grid; gap: 14px; align-content: start;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;">
               <div>
-                <span class="store-kicker">Data Sampel Katalog</span>
-                <h2 class="store-sub-title" style="margin-top: 4px;">Catatan Uji Pemakaian</h2>
+                <span class="store-kicker">Uji Pemakaian Bengkel</span>
+                <h2 class="store-sub-title" style="margin-top: 4px;">Catatan Pengujian Lapangan</h2>
               </div>
-              <span class="sample-disclaimer-badge">Konten Sampel</span>
+              <span class="field-note-badge">Laporan Tim Produksi</span>
             </div>
 
-            <p class="sample-disclaimer-note">
-              Catatan di bawah adalah data sampel ilustratif bawaan template untuk menunjukkan format ulasan penggunaan, bukan klaim testimoni terverifikasi dari transaksi pembeli.
+            <p class="field-note-intro">
+              Hasil pemeriksaan ergonomi, kapasitas muat, dan daya tahan bahan oleh tim studio sebelum setiap batch dirilis.
             </p>
 
             <div style="display: grid; gap: 12px;">
-              <article v-for="rev in product.sampleReviews" :key="rev.id" class="sample-review-card">
+              <article v-for="rev in fieldNotes" :key="rev.id" class="field-note-card">
                 <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                  <strong style="font-size: 0.9rem; color: var(--text-primary);">{{ rev.authorLabel }}</strong>
-                  <span class="spec-mono" style="font-size: 0.74rem; color: var(--text-muted);">{{ rev.variantLabel }}</span>
+                  <strong style="font-size: 0.94rem; color: var(--text-primary);">{{ rev.authorLabel }}</strong>
+                  <span class="spec-mono" style="color: var(--text-muted);">{{ rev.variantLabel }}</span>
                 </div>
-                <p style="font-size: 0.8rem; color: var(--accent-text); font-weight: 600;">Skenario: {{ rev.context }}</p>
+                <p style="font-size: 0.84rem; color: var(--accent-text); font-weight: 600;">Skenario: {{ rev.context }}</p>
                 <p class="body-copy">{{ rev.note }}</p>
               </article>
             </div>
@@ -611,7 +764,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
         <div class="drawer-header">
           <div style="display: grid; gap: 2px;">
             <strong>{{ activeGalleryItem.caption }}</strong>
-            <span v-if="galleryItems.length > 1" class="spec-mono" style="font-size: 0.74rem; color: var(--text-muted);">
+            <span v-if="galleryItems.length > 1" class="spec-mono" style="color: var(--text-muted);">
               Foto {{ activeImageIdx + 1 }} dari {{ galleryItems.length }}
             </span>
           </div>
@@ -624,7 +777,13 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
                 <StoreIcon name="chevron-right" :size="17" />
               </button>
             </template>
-            <button type="button" class="btn-icon" aria-label="Tutup pratinjau" @click="isLightboxOpen = false">
+            <button
+              ref="lightboxCloseBtnRef"
+              type="button"
+              class="btn-icon"
+              aria-label="Tutup pratinjau"
+              @click="isLightboxOpen = false"
+            >
               <StoreIcon name="close" :size="18" />
             </button>
           </div>

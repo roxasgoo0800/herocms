@@ -4,10 +4,10 @@ import { useRouter } from 'vue-router';
 import { formatRupiah } from '../data/products';
 import {
   calculateShippingFee,
-  DEFAULT_BUSINESS_INFO,
   PAYMENT_METHODS,
   SHIPPING_ZONES
 } from '../data/storefront';
+import { submitOrderDraft } from '../services/orderSubmission';
 import { useCartStore } from '../stores/cartStore';
 import { useStoreCmsStore } from '../stores/storeCmsStore';
 import BreadcrumbsNav from '../components/BreadcrumbsNav.vue';
@@ -28,13 +28,14 @@ const orderNotes = ref('');
 
 const fieldErrors = ref<Record<string, string>>({});
 const formBannerError = ref('');
+const isSubmitting = ref(false);
 
 const shippingCalc = computed(() =>
   calculateShippingFee(
     shippingRegion.value,
     cart.totalWeightGrams,
     cart.subtotal,
-    DEFAULT_BUSINESS_INFO.freeShippingThreshold
+    cms.businessSettings.freeShippingThreshold
   )
 );
 
@@ -87,14 +88,7 @@ function clearFieldError(key: string) {
   }
 }
 
-function generateOrderRef(): string {
-  const d = new Date();
-  const datePart = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-  const randPart = String(Math.floor(1000 + Math.random() * 9000));
-  return `KRL-${datePart}-${randPart}`;
-}
-
-function handleSubmit() {
+async function handleSubmit() {
   formBannerError.value = '';
 
   if (cart.detailedItems.length === 0) {
@@ -111,63 +105,33 @@ function handleSubmit() {
     return;
   }
 
-  const orderRef = generateOrderRef();
-  const waNumber = (cms.contactInfo.whatsappNumber || '6281234567890').replace(/[^0-9]/g, '');
-  const name = buyerName.value.trim();
-  const phone = buyerPhone.value.trim();
-  const address = buyerAddress.value.trim();
-  const zip = postalCode.value.trim();
-  const notes = orderNotes.value.trim();
+  isSubmitting.value = true;
+  try {
+    const result = await submitOrderDraft({
+      brandName: cms.brandName,
+      whatsappNumber: cms.contactInfo.whatsappNumber || '6281234567890',
+      buyerName: buyerName.value.trim(),
+      buyerPhone: buyerPhone.value.trim(),
+      buyerEmail: buyerEmail.value.trim() || undefined,
+      buyerAddress: buyerAddress.value.trim(),
+      postalCode: postalCode.value.trim() || undefined,
+      notes: orderNotes.value.trim() || undefined,
+      shippingZone: shippingCalc.value.zone,
+      billableKg: shippingCalc.value.billableKg,
+      shippingFee: shippingCalc.value.fee,
+      isFreeShipping: shippingCalc.value.isFreeShipping,
+      paymentMethodLabel: selectedPayment.value.label,
+      items: cart.detailedItems,
+      subtotal: cart.subtotal,
+      grandTotal: grandTotal.value
+    });
 
-  const lines = [
-    `Halo ${cms.brandName}, saya ingin mengonfirmasi pesanan:`,
-    `No. Referensi: ${orderRef}`,
-    ...cart.detailedItems.map(
-      i => `- ${i.product.name} [${i.product.sku}] (${i.variantLabel}) x${i.quantity} = ${formatRupiah(i.lineTotal)}`
-    ),
-    `Subtotal: ${formatRupiah(cart.subtotal)}`,
-    `Pengiriman (${shippingCalc.value.zone.label}, ${shippingCalc.value.billableKg} kg): ${shippingCalc.value.isFreeShipping ? 'Gratis (Rp 0)' : formatRupiah(shippingCalc.value.fee)}`,
-    `Total Estimasi Bayar: ${formatRupiah(grandTotal.value)}`,
-    `Metode Konfirmasi Bayar: ${selectedPayment.value.label}`,
-    `Penerima: ${name} (${phone})`,
-    `Alamat: ${address}${zip ? ' ' + zip : ''}`,
-    ...(notes ? [`Catatan: ${notes}`] : [])
-  ];
-
-  const messageText = lines.join('\n');
-  const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(messageText)}`;
-
-  cart.saveOrderConfirmation({
-    orderRef,
-    createdAtIso: new Date().toISOString(),
-    buyerName: name,
-    buyerPhone: phone,
-    buyerEmail: buyerEmail.value.trim() || undefined,
-    buyerAddress: address,
-    postalCode: zip || undefined,
-    notes: notes || undefined,
-    shippingZoneLabel: shippingCalc.value.zone.label,
-    shippingEta: shippingCalc.value.zone.etaDays,
-    billableKg: shippingCalc.value.billableKg,
-    paymentMethod: selectedPayment.value.label,
-    items: cart.detailedItems.map(i => ({
-      sku: `${i.product.sku}-${i.variantOption.skuSuffix}`,
-      name: i.product.name,
-      variantLabel: i.variantLabel,
-      quantity: i.quantity,
-      unitPrice: i.unitPrice,
-      lineTotal: i.lineTotal,
-      imageUrl: i.variantOption.imageUrl || i.product.imageUrl
-    })),
-    subtotal: cart.subtotal,
-    shippingFee: shippingCalc.value.fee,
-    grandTotal: grandTotal.value,
-    waUrl,
-    messageText
-  });
-
-  cart.pushToast(`Ringkasan pesanan ${orderRef} siap dikonfirmasi.`, 'success');
-  void router.push('/order-confirmation/');
+    cart.saveOrderConfirmation(result.summary);
+    cart.pushToast(`Ringkasan pesanan ${result.summary.orderRef} siap dikonfirmasi.`, 'success');
+    void router.push('/order-confirmation/');
+  } finally {
+    isSubmitting.value = false;
+  }
 }
 </script>
 
@@ -212,7 +176,7 @@ function handleSubmit() {
           <div style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px;">
             <div>
               <h2 class="store-sub-title" style="margin-bottom: 4px;">1. Identitas Penerima</h2>
-              <p class="body-copy" style="font-size: 0.85rem;">Pastikan nomor WhatsApp aktif untuk menerima nomor resi dan konfirmasi stok.</p>
+              <p class="meta-copy">Pastikan nomor WhatsApp aktif untuk menerima nomor resi dan konfirmasi stok.</p>
             </div>
 
             <div class="two-col-equal" style="gap: 14px;">
@@ -228,9 +192,13 @@ function handleSubmit() {
                   placeholder="Nama penerima paket"
                   autocomplete="name"
                   required
+                  :aria-invalid="Boolean(fieldErrors.buyerName)"
+                  :aria-describedby="fieldErrors.buyerName ? 'err-buyerName' : undefined"
                   @input="clearFieldError('buyerName')"
                 />
-                <p v-if="fieldErrors.buyerName" class="field-error-text">{{ fieldErrors.buyerName }}</p>
+                <p v-if="fieldErrors.buyerName" id="err-buyerName" class="field-error-text" role="alert">
+                  {{ fieldErrors.buyerName }}
+                </p>
               </div>
 
               <div>
@@ -245,9 +213,13 @@ function handleSubmit() {
                   placeholder="0812xxxxxxxx"
                   autocomplete="tel"
                   required
+                  :aria-invalid="Boolean(fieldErrors.buyerPhone)"
+                  :aria-describedby="fieldErrors.buyerPhone ? 'err-buyerPhone' : undefined"
                   @input="clearFieldError('buyerPhone')"
                 />
-                <p v-if="fieldErrors.buyerPhone" class="field-error-text">{{ fieldErrors.buyerPhone }}</p>
+                <p v-if="fieldErrors.buyerPhone" id="err-buyerPhone" class="field-error-text" role="alert">
+                  {{ fieldErrors.buyerPhone }}
+                </p>
               </div>
             </div>
 
@@ -262,9 +234,13 @@ function handleSubmit() {
                 style="width: 100%;"
                 placeholder="nama@domain.com"
                 autocomplete="email"
+                :aria-invalid="Boolean(fieldErrors.buyerEmail)"
+                :aria-describedby="fieldErrors.buyerEmail ? 'err-buyerEmail' : undefined"
                 @input="clearFieldError('buyerEmail')"
               />
-              <p v-if="fieldErrors.buyerEmail" class="field-error-text">{{ fieldErrors.buyerEmail }}</p>
+              <p v-if="fieldErrors.buyerEmail" id="err-buyerEmail" class="field-error-text" role="alert">
+                {{ fieldErrors.buyerEmail }}
+              </p>
             </div>
 
             <div style="padding-top: 10px; border-top: 1px solid var(--border-subtle);">
@@ -278,7 +254,7 @@ function handleSubmit() {
                       {{ z.label }} - {{ formatRupiah(z.baseRateFirstKg) }}/kg
                     </option>
                   </select>
-                  <p class="body-copy" style="font-size: 0.78rem; margin-top: 5px;">
+                  <p class="meta-copy" style="font-size: 0.81rem; margin-top: 5px;">
                     Estimasi tiba {{ shippingCalc.zone.etaDays }} | {{ shippingCalc.zone.courierNote }}
                   </p>
                 </div>
@@ -296,9 +272,13 @@ function handleSubmit() {
                     style="width: 100%;"
                     placeholder="Contoh: 40114"
                     autocomplete="postal-code"
+                    :aria-invalid="Boolean(fieldErrors.postalCode)"
+                    :aria-describedby="fieldErrors.postalCode ? 'err-postalCode' : undefined"
                     @input="clearFieldError('postalCode')"
                   />
-                  <p v-if="fieldErrors.postalCode" class="field-error-text">{{ fieldErrors.postalCode }}</p>
+                  <p v-if="fieldErrors.postalCode" id="err-postalCode" class="field-error-text" role="alert">
+                    {{ fieldErrors.postalCode }}
+                  </p>
                 </div>
               </div>
 
@@ -312,9 +292,13 @@ function handleSubmit() {
                   placeholder="Nama jalan, nomor rumah/kantor, RT/RW, kelurahan, kecamatan, dan kota..."
                   autocomplete="street-address"
                   required
+                  :aria-invalid="Boolean(fieldErrors.buyerAddress)"
+                  :aria-describedby="fieldErrors.buyerAddress ? 'err-buyerAddress' : undefined"
                   @input="clearFieldError('buyerAddress')"
                 ></textarea>
-                <p v-if="fieldErrors.buyerAddress" class="field-error-text">{{ fieldErrors.buyerAddress }}</p>
+                <p v-if="fieldErrors.buyerAddress" id="err-buyerAddress" class="field-error-text" role="alert">
+                  {{ fieldErrors.buyerAddress }}
+                </p>
               </div>
 
               <div>
@@ -350,8 +334,8 @@ function handleSubmit() {
                     style="margin-top: 3px; accent-color: var(--accent);"
                   />
                   <div>
-                    <strong style="display: block; font-size: 0.9rem; color: var(--text-primary);">{{ method.label }}</strong>
-                    <span class="body-copy" style="font-size: 0.81rem;">{{ method.instruction }}</span>
+                    <strong style="display: block; font-size: 0.94rem; color: var(--text-primary);">{{ method.label }}</strong>
+                    <span class="meta-copy" style="font-size: 0.84rem;">{{ method.instruction }}</span>
                   </div>
                 </label>
               </div>
@@ -359,8 +343,11 @@ function handleSubmit() {
 
             <div class="form-feedback-box" style="background: var(--bg-cream);" role="note">
               <StoreIcon name="info" :size="18" />
-              <div style="font-size: 0.83rem; color: var(--text-secondary);">
-                <strong>Transparansi Transaksi:</strong> Sistem ini membuat ringkasan order resmi untuk dikirim ke WhatsApp admin bengkel. Tidak ada penagihan kartu otomatis atau klaim pembayaran lunas sebelum Anda mentransfer dan dikonfirmasi admin.
+              <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                <strong>Transparansi Transaksi:</strong> Mode frontend saat ini menyusun ringkasan order lokal untuk dikonfirmasi via WhatsApp admin (belum terhubung payment gateway otomatis). Tidak ada pemotongan kartu atau klaim pembayaran lunas sebelum Anda mentransfer dan diverifikasi admin. Lihat
+                <RouterLink to="/privacy-policy/" style="color: var(--accent-text); font-weight: 600;">Kebijakan Privasi</RouterLink>
+                dan
+                <RouterLink to="/terms/" style="color: var(--accent-text); font-weight: 600;">Syarat &amp; Ketentuan</RouterLink>.
               </div>
             </div>
 
@@ -378,7 +365,7 @@ function handleSubmit() {
               type="submit"
               class="btn-primary"
               style="width: 100%;"
-              :disabled="cart.detailedItems.length === 0"
+              :disabled="cart.detailedItems.length === 0 || isSubmitting"
             >
               <span>Buat Ringkasan Order &amp; Lanjut Konfirmasi</span>
               <StoreIcon name="arrow-right" :size="16" />
@@ -386,7 +373,7 @@ function handleSubmit() {
           </div>
         </form>
 
-        <aside id="checkout-summary-mount" class="summary-box" style="display: grid; gap: 12px;">
+        <aside id="checkout-summary-mount" class="summary-box summary-box--sticky" style="display: grid; gap: 12px;">
           <template v-if="cart.detailedItems.length === 0">
             <h2 class="store-sub-title">Keranjang Masih Kosong</h2>
             <p class="body-copy">Tambahkan produk terlebih dahulu sebelum mengisi formulir checkout.</p>
@@ -407,10 +394,10 @@ function handleSubmit() {
                   style="width: 52px; height: 40px; object-fit: cover; border-radius: var(--radius-sm);"
                 />
                 <div style="min-width: 0;">
-                  <strong style="display: block; font-size: 0.86rem; color: var(--text-primary);">{{ i.product.name }}</strong>
-                  <span class="body-copy" style="font-size: 0.78rem;">{{ i.variantLabel }} x{{ i.quantity }}</span>
+                  <strong style="display: block; font-size: 0.9rem; color: var(--text-primary);">{{ i.product.name }}</strong>
+                  <span class="meta-copy" style="font-size: 0.81rem;">{{ i.variantLabel }} x{{ i.quantity }}</span>
                 </div>
-                <strong class="price-tabular" style="font-size: 0.88rem;">{{ formatRupiah(i.lineTotal) }}</strong>
+                <strong class="price-tabular" style="font-size: 0.92rem;">{{ formatRupiah(i.lineTotal) }}</strong>
               </div>
             </div>
 
@@ -435,7 +422,7 @@ function handleSubmit() {
               </div>
             </div>
 
-            <RouterLink to="/cart/" class="footer-link" style="font-size: 0.84rem; font-weight: 600;">
+            <RouterLink to="/cart/" class="footer-link" style="font-weight: 600;">
               Ubah Item atau Kuantitas di Keranjang
             </RouterLink>
           </template>

@@ -7,7 +7,7 @@
   "priceText": "Gratis dalam Kuota",
   "isPro": false,
   "isFeatured": true,
-  "version": "2.1.0",
+  "version": "2.2.0",
   "status": "ready",
   "framework": "Vue 3 + TypeScript + Pinia + Vue Router + PWA",
   "projectPath": "templates/toko",
@@ -22,11 +22,11 @@
   "isMultiPage": true,
   "tags": ["Vue 3", "PWA", "Toko Online", "E-Commerce", "Keranjang Belanja", "WhatsApp Checkout", "Native CSS"],
   "features": [
-    "9 Produk Terkurasi dalam 4 Lini Kategori dengan Galeri Multi-Foto & Stok Varian",
-    "Pencarian Lanjutan, Filter Kategori & Harga, Pengurutan, dan Laci Keranjang Mini",
+    "14 Produk Terkurasi dalam 4 Lini Kategori dengan Galeri Multi-Foto & Stok Varian",
+    "Pencarian Lanjutan, Filter Kategori & Harga, Daftar Favorit (Wishlist), Pengurutan, dan Laci Keranjang Mini",
     "Kalkulasi Ongkos Kirim Berbasis Berat Aktual per 1 kg dan Gratis Ongkir Jawa",
     "Checkout Tervalidasi dengan Ringkasan Konfirmasi Order & Format WhatsApp Otomatis",
-    "12+ Rute Lengkap (Kategori, Tentang Bengkel, Kontak, Kebijakan Pengiriman & Retur) + Offline PWA"
+    "15+ Rute Lengkap (Kategori, Wishlist, Tentang Bengkel, Kontak, Kebijakan Pengiriman, Retur, Privasi & Ketentuan) + Offline PWA"
   ],
   "pages": [
     { "id": "page_home", "title": "Beranda Toko", "path": "/" },
@@ -34,13 +34,16 @@
     { "id": "page_category", "title": "Kategori Produk", "path": "/category/" },
     { "id": "page_search", "title": "Pencarian Produk", "path": "/search/" },
     { "id": "page_product", "title": "Detail Produk", "path": "/product/" },
+    { "id": "page_wishlist", "title": "Daftar Favorit", "path": "/wishlist/" },
     { "id": "page_cart", "title": "Keranjang Belanja", "path": "/cart/" },
     { "id": "page_checkout", "title": "Checkout", "path": "/checkout/" },
     { "id": "page_order_confirmation", "title": "Konfirmasi Pesanan", "path": "/order-confirmation/" },
     { "id": "page_about", "title": "Tentang Bengkel", "path": "/about/" },
     { "id": "page_contact", "title": "Hubungi Kami", "path": "/contact/" },
     { "id": "page_shipping_policy", "title": "Kebijakan Pengiriman", "path": "/shipping-policy/" },
-    { "id": "page_return_policy", "title": "Kebijakan Pengembalian", "path": "/return-policy/" }
+    { "id": "page_return_policy", "title": "Kebijakan Pengembalian", "path": "/return-policy/" },
+    { "id": "page_privacy_policy", "title": "Kebijakan Privasi", "path": "/privacy-policy/" },
+    { "id": "page_terms", "title": "Syarat & Ketentuan", "path": "/terms/" }
   ],
   "lighthouse": {
     "measured": false,
@@ -66,6 +69,9 @@
     { "key": "storeAddress", "label": "Alamat Bengkel / Toko", "type": "textarea" },
     { "key": "storeEmail", "label": "Email Layanan Pelanggan", "type": "text" },
     { "key": "operatingHours", "label": "Jam Operasional", "type": "text" },
-    { "key": "announcementText", "label": "Teks Pita Pengumuman Atas", "type": "text" }
+    { "key": "announcementText", "label": "Teks Pita Pengumuman Atas", "type": "text" },
+    { "key": "dispatchCutoff", "label": "Batas Jam Kemas Hari Sama", "type": "text" },
+    { "key": "freeShippingThreshold", "label": "Minimal Gratis Ongkir Jawa (Rp)", "type": "number" },
+    { "key": "returnWindowDays", "label": "Batas Hari Penukaran Varian", "type": "number" }
   ]
 }

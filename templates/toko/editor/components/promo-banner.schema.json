@@ -10,7 +10,23 @@
     "description": "Kami bekerja langsung dengan empat mitra pengrajin independen di Jawa Barat dan Aceh Tengah tanpa stok berlebih atau perantara.",
     "ctaLabel": "Kenali Bengkel Kami",
     "ctaUrl": "/about/",
-    "imageUrl": "./images/detail-alas-meja-roll.jpg"
+    "imageUrl": "./images/detail-alas-meja-roll.jpg",
+    "captionLabel": "PROSES PENGERJAAN MANUAL",
+    "captionMeta": "4 Mitra Pengrajin Lokal",
+    "highlights": [
+      {
+        "title": "Kanvas Katun Waxed 16oz",
+        "detail": "Menolak percikan hujan harian dan membentuk patina karakter pemakaian yang lebih lentur."
+      },
+      {
+        "title": "Kulit Samak Nabati 2,2mm",
+        "detail": "Penyamakan nabati tanpa pelapis plastik sintetis, dengan tepian digosok lilin lebah."
+      },
+      {
+        "title": "Kemas & Tarif Ongkir Terukur",
+        "detail": "Berat gram aktual per produk dihitung otomatis pada estimasi pengiriman ke seluruh Indonesia."
+      }
+    ]
   },
   "fields": [
     { "key": "kicker", "label": "Kicker", "type": "text" },
@@ -18,6 +34,17 @@
     { "key": "description", "label": "Narasi Singkat", "type": "textarea" },
     { "key": "ctaLabel", "label": "Label Tombol", "type": "text" },
     { "key": "ctaUrl", "label": "Tautan Tombol", "type": "text" },
-    { "key": "imageUrl", "label": "Foto Kampanye", "type": "image" }
+    { "key": "imageUrl", "label": "Foto Kampanye", "type": "image" },
+    { "key": "captionLabel", "label": "Label Keterangan Foto", "type": "text" },
+    { "key": "captionMeta", "label": "Sub-Keterangan Foto", "type": "text" },
+    {
+      "key": "highlights",
+      "label": "Poin Standar Material",
+      "type": "repeater",
+      "itemFields": [
+        { "key": "title", "label": "Judul Poin", "type": "text" },
+        { "key": "detail", "label": "Penjelasan", "type": "textarea" }
+      ]
+    }
   ]
 }

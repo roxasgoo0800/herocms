@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { formatRupiah } from '../data/products';
-import { calculateShippingFee, DEFAULT_BUSINESS_INFO, SHIPPING_ZONES } from '../data/storefront';
+import { calculateShippingFee, SHIPPING_ZONES } from '../data/storefront';
 import { useCartStore } from '../stores/cartStore';
+import { useStoreCmsStore } from '../stores/storeCmsStore';
 import BreadcrumbsNav from '../components/BreadcrumbsNav.vue';
 import StoreIcon from '../components/StoreIcon.vue';
 
 const cart = useCartStore();
+const cms = useStoreCmsStore();
 const previewZoneId = ref<string>('jawa');
 const confirmClear = ref(false);
 
@@ -15,14 +17,16 @@ const shippingPreview = computed(() =>
     previewZoneId.value,
     cart.totalWeightGrams,
     cart.subtotal,
-    DEFAULT_BUSINESS_INFO.freeShippingThreshold
+    cms.businessSettings.freeShippingThreshold
   )
 );
 
 const grandTotalPreview = computed(() => cart.subtotal + (cart.detailedItems.length > 0 ? shippingPreview.value.fee : 0));
-const freeShippingProgressPct = computed(() =>
-  Math.min(100, Math.round((cart.subtotal / DEFAULT_BUSINESS_INFO.freeShippingThreshold) * 100))
-);
+const freeShippingProgressPct = computed(() => {
+  const threshold = cms.businessSettings.freeShippingThreshold;
+  if (threshold <= 0) return 100;
+  return Math.min(100, Math.round((cart.subtotal / threshold) * 100));
+});
 
 function handleClearCart() {
   if (!confirmClear.value) {
@@ -56,10 +60,15 @@ function handleClearCart() {
           >
             <StoreIcon name="bag" :size="30" />
             <h2 class="store-sub-title">Keranjang Belanja Anda Kosong</h2>
-            <p class="body-copy" style="max-width: 46ch;">
+            <p class="body-copy" style="max-width: 48ch;">
               Jelajahi koleksi tas kanvas, busana linen, perangkat meja kerja, dan kopi Gayo kami untuk memulai pesanan.
             </p>
-            <RouterLink to="/catalog/" class="btn-primary">Telusuri Katalog Produk</RouterLink>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
+              <RouterLink to="/catalog/" class="btn-primary">Telusuri Katalog Produk</RouterLink>
+              <RouterLink v-if="cart.wishlistIds.length > 0" to="/wishlist/" class="btn-secondary">
+                Lihat Favorit ({{ cart.wishlistIds.length }})
+              </RouterLink>
+            </div>
           </div>
 
           <article
@@ -84,16 +93,16 @@ function handleClearCart() {
                 <span class="spec-mono" style="color: var(--text-muted);">
                   {{ entry.product.sku }}-{{ entry.variantOption.skuSuffix }}
                 </span>
-                <span class="body-copy" style="font-size: 0.84rem;">
+                <span class="meta-copy">
                   Satuan: <strong class="price-tabular">{{ formatRupiah(entry.unitPrice) }}</strong>
                 </span>
-                <span class="body-copy price-tabular" style="font-size: 0.8rem;">
+                <span class="meta-copy price-tabular">
                   {{ (entry.product.weightGrams * entry.quantity / 1000).toFixed(2) }} kg total
                 </span>
               </div>
 
               <div v-if="entry.product.variants.length > 1" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px;">
-                <label :for="`cart-var-${entry.productId}-${entry.variantId}`" class="body-copy" style="font-size: 0.8rem;">
+                <label :for="`cart-var-${entry.productId}-${entry.variantId}`" class="meta-copy">
                   Varian:
                 </label>
                 <span
@@ -106,7 +115,7 @@ function handleClearCart() {
                   :id="`cart-var-${entry.productId}-${entry.variantId}`"
                   :value="entry.variantId"
                   class="select-field"
-                  style="min-height: 36px; padding: 4px 10px; font-size: 0.82rem;"
+                  style="min-height: 40px; padding: 6px 10px; font-size: 0.85rem;"
                   @change="cart.updateItemVariant(entry.productId, entry.variantId, ($event.target as HTMLSelectElement).value)"
                 >
                   <option
@@ -119,11 +128,11 @@ function handleClearCart() {
                   </option>
                 </select>
               </div>
-              <p v-else class="body-copy" style="font-size: 0.82rem;">Varian: {{ entry.variantLabel }}</p>
+              <p v-else class="meta-copy">Varian: {{ entry.variantLabel }}</p>
             </div>
 
             <div class="cart-row-controls">
-              <strong class="price-current price-tabular" style="font-size: 1.05rem;">
+              <strong class="price-current price-tabular" style="font-size: 1.08rem;">
                 {{ formatRupiah(entry.lineTotal) }}
               </strong>
 
@@ -163,7 +172,7 @@ function handleClearCart() {
           </article>
         </div>
 
-        <aside id="cart-summary-mount" class="summary-box" style="display: grid; gap: 14px;">
+        <aside id="cart-summary-mount" class="summary-box summary-box--sticky" style="display: grid; gap: 14px;">
           <h2 class="store-sub-title">Ringkasan Belanja</h2>
 
           <template v-if="cart.detailedItems.length === 0">
@@ -171,13 +180,16 @@ function handleClearCart() {
           </template>
 
           <template v-else>
-            <div style="padding: 12px; border-radius: var(--radius-md); background: var(--bg-cream); border: 1px solid var(--border-subtle); font-size: 0.84rem; display: grid; gap: 8px;">
+            <div
+              v-if="cms.businessSettings.freeShippingThreshold > 0"
+              style="padding: 12px; border-radius: var(--radius-md); background: var(--bg-cream); border: 1px solid var(--border-subtle); font-size: 0.85rem; display: grid; gap: 8px;"
+            >
               <div>
                 <template v-if="shippingPreview.isFreeShipping">
                   <strong style="color: var(--sage);">Gratis ongkir reguler Pulau Jawa aktif.</strong>
                 </template>
                 <template v-else-if="previewZoneId === 'jawa'">
-                  Tambah <strong>{{ formatRupiah(shippingPreview.remainingForFree) }}</strong> lagi untuk gratis ongkir Pulau Jawa (min. {{ formatRupiah(DEFAULT_BUSINESS_INFO.freeShippingThreshold) }}).
+                  Tambah <strong>{{ formatRupiah(shippingPreview.remainingForFree) }}</strong> lagi untuk gratis ongkir Pulau Jawa (min. {{ formatRupiah(cms.businessSettings.freeShippingThreshold) }}).
                 </template>
                 <template v-else>
                   Tarif pengiriman {{ shippingPreview.zone.label }} dihitung per 1 kg ({{ shippingPreview.billableKg }} kg).
@@ -185,6 +197,11 @@ function handleClearCart() {
               </div>
               <div
                 v-if="previewZoneId === 'jawa'"
+                role="progressbar"
+                :aria-valuenow="freeShippingProgressPct"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-label="Progres gratis ongkir Pulau Jawa"
                 style="height: 6px; border-radius: 999px; background: var(--border-subtle); overflow: hidden;"
               >
                 <div
@@ -231,6 +248,10 @@ function handleClearCart() {
                 <span class="price-tabular">{{ formatRupiah(grandTotalPreview) }}</span>
               </div>
             </div>
+
+            <p class="meta-copy" style="font-size: 0.81rem;">
+              Ongkos kirim adalah estimasi awal berbasis berat dan zona. Tarif aktual kurir dikonfirmasi admin sebelum pembayaran.
+            </p>
 
             <div style="display: grid; gap: 10px; margin-top: 4px;">
               <RouterLink to="/checkout/" class="btn-primary">Lanjut ke Checkout</RouterLink>

@@ -11,9 +11,24 @@ const cart = useCartStore();
 
 const activeHomeCategory = ref<'all' | StoreCategoryId>('all');
 
-const spotlightProduct = computed(() => cms.products[0]);
-const spotlightVariantId = ref(spotlightProduct.value?.variants[0]?.id || '');
+const spotlightMeta = computed(() => cms.spotlightContent);
+const spotlightProduct = computed(() => spotlightMeta.value?.product || cms.products[0]);
+const spotlightVariantId = ref('');
 const spotlightCustomImgUrl = ref('');
+
+watch(
+  spotlightProduct,
+  nextProd => {
+    if (!nextProd) return;
+    const exists = nextProd.variants.find(v => v.id === spotlightVariantId.value && v.stock > 0);
+    if (!exists) {
+      const firstAvail = nextProd.variants.find(v => v.stock > 0) || nextProd.variants[0];
+      spotlightVariantId.value = firstAvail?.id || '';
+    }
+    spotlightCustomImgUrl.value = '';
+  },
+  { immediate: true }
+);
 
 const activeSpotlightVariant = computed(
   () =>
@@ -71,11 +86,23 @@ function isInternal(url: string): boolean {
   >
     <div class="container hero-editorial-grid">
       <div class="hero-copy-col">
-        <span class="store-kicker">{{ cms.heroContent.badge }}</span>
-        <h1 class="store-display-title" data-config="roleOrHeadline">
+        <span class="store-kicker" data-cms-child="section_hero_badge" data-cms-field="content.badge">
+          {{ cms.heroContent.badge }}
+        </span>
+        <h1
+          class="store-display-title"
+          data-config="roleOrHeadline"
+          data-cms-child="section_hero_heading"
+          data-cms-field="content.title"
+        >
           {{ cms.heroContent.title }}
         </h1>
-        <p class="lead-copy" data-config="bioIntro">
+        <p
+          class="lead-copy"
+          data-config="bioIntro"
+          data-cms-child="section_hero_text"
+          data-cms-field="content.description"
+        >
           {{ cms.heroContent.description }}
         </p>
 
@@ -84,11 +111,19 @@ function isInternal(url: string): boolean {
             v-if="isInternal(cms.heroContent.primaryCtaUrl)"
             :to="cms.heroContent.primaryCtaUrl"
             class="btn-primary"
+            data-cms-child="section_hero_btn1"
+            data-cms-field="content.primaryCtaLabel"
           >
             <span>{{ cms.heroContent.primaryCtaLabel }}</span>
             <StoreIcon name="arrow-right" :size="16" />
           </RouterLink>
-          <a v-else :href="cms.heroContent.primaryCtaUrl" class="btn-primary">
+          <a
+            v-else
+            :href="cms.heroContent.primaryCtaUrl"
+            class="btn-primary"
+            data-cms-child="section_hero_btn1"
+            data-cms-field="content.primaryCtaLabel"
+          >
             {{ cms.heroContent.primaryCtaLabel }}
           </a>
 
@@ -96,9 +131,20 @@ function isInternal(url: string): boolean {
             v-if="cms.heroContent.secondaryCtaLabel && isInternal(cms.heroContent.secondaryCtaUrl)"
             :to="cms.heroContent.secondaryCtaUrl"
             class="btn-secondary"
+            data-cms-child="section_hero_btn2"
+            data-cms-field="content.secondaryCtaLabel"
           >
             {{ cms.heroContent.secondaryCtaLabel }}
           </RouterLink>
+          <a
+            v-else-if="cms.heroContent.secondaryCtaLabel"
+            :href="cms.heroContent.secondaryCtaUrl"
+            class="btn-secondary"
+            data-cms-child="section_hero_btn2"
+            data-cms-field="content.secondaryCtaLabel"
+          >
+            {{ cms.heroContent.secondaryCtaLabel }}
+          </a>
         </div>
 
         <div class="hero-spec-strip">
@@ -108,11 +154,11 @@ function isInternal(url: string): boolean {
           </div>
           <div>
             <span class="spec-cell-label">Kemas Hari Sama</span>
-            <strong>Konfirmasi sebelum 15.00 WIB</strong>
+            <strong>Konfirmasi sebelum {{ cms.businessSettings.dispatchCutoff }}</strong>
           </div>
           <div>
             <span class="spec-cell-label">Garansi Tukar</span>
-            <strong>Tukar varian dalam 7 hari</strong>
+            <strong>Tukar varian dalam {{ cms.businessSettings.returnWindowDays }} hari</strong>
           </div>
         </div>
       </div>
@@ -125,11 +171,18 @@ function isInternal(url: string): boolean {
             width="1360"
             height="759"
             loading="eager"
+            fetchpriority="high"
           />
         </div>
         <figcaption class="lookbook-caption">
-          <span>SERI HARIAN CIHAPIT, BANDUNG</span>
-          <RouterLink to="/product/tas-kanvas-harian/">Lihat Tas Kanvas 14 Inci</RouterLink>
+          <span>{{ cms.heroContent.captionLabel }}</span>
+          <RouterLink
+            v-if="isInternal(cms.heroContent.captionLinkUrl)"
+            :to="cms.heroContent.captionLinkUrl"
+          >
+            {{ cms.heroContent.captionLinkLabel }}
+          </RouterLink>
+          <a v-else :href="cms.heroContent.captionLinkUrl">{{ cms.heroContent.captionLinkLabel }}</a>
         </figcaption>
       </figure>
     </div>
@@ -144,8 +197,25 @@ function isInternal(url: string): boolean {
     <div class="container">
       <div class="section-head-row">
         <div>
-          <span class="store-kicker">{{ cms.categoriesHeader.kicker }}</span>
-          <h2 class="store-section-title" style="margin-top: 6px;">{{ cms.categoriesHeader.title }}</h2>
+          <span class="store-kicker" data-cms-child="section_categories_badge" data-cms-field="content.kicker">
+            {{ cms.categoriesHeader.kicker }}
+          </span>
+          <h2
+            class="store-section-title"
+            style="margin-top: 6px;"
+            data-cms-child="section_categories_heading"
+            data-cms-field="content.title"
+          >
+            {{ cms.categoriesHeader.title }}
+          </h2>
+          <p
+            class="body-copy"
+            style="margin-top: 6px; max-width: 62ch;"
+            data-cms-child="section_categories_text"
+            data-cms-field="content.subtitle"
+          >
+            {{ cms.categoriesHeader.subtitle }}
+          </p>
         </div>
         <RouterLink to="/category/" class="btn-secondary">Lihat Semua Kategori</RouterLink>
       </div>
@@ -209,17 +279,36 @@ function isInternal(url: string): boolean {
 
         <div class="spotlight-body">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
-            <span class="store-kicker">Sorotan Bengkel | {{ spotlightProduct.sku }}</span>
-            <span v-if="activeSpotlightVariant" class="stock-pill stock-pill-in">
-              Stok {{ activeSpotlightVariant.stock }} unit
+            <span class="store-kicker">{{ spotlightMeta?.kicker || `Sorotan Bengkel | ${spotlightProduct.sku}` }}</span>
+            <span
+              v-if="activeSpotlightVariant"
+              class="stock-pill"
+              :class="activeSpotlightVariant.stock <= 0 ? 'stock-pill-out' : 'stock-pill-in'"
+            >
+              {{ activeSpotlightVariant.stock > 0 ? `Stok ${activeSpotlightVariant.stock} unit` : 'Stok Habis' }}
             </span>
           </div>
-          <h2 class="store-section-title">{{ spotlightProduct.name }}</h2>
-          <p class="body-copy">{{ spotlightProduct.details }}</p>
+          <h2
+            class="store-section-title"
+            data-cms-child="section_spotlight_heading"
+            data-cms-field="content.name"
+          >
+            {{ spotlightProduct.name }}
+          </h2>
+          <p
+            class="body-copy"
+            data-cms-child="section_spotlight_text"
+            data-cms-field="content.summary"
+          >
+            {{ spotlightProduct.details }}
+          </p>
 
           <div class="price-row">
-            <span class="price-current" style="font-size: 1.45rem;">{{ formatRupiah(spotlightPrice) }}</span>
-            <span v-if="spotlightProduct.originalPrice" class="price-strike">
+            <span class="price-current" style="font-size: 1.5rem;">{{ formatRupiah(spotlightPrice) }}</span>
+            <span
+              v-if="spotlightProduct.originalPrice && spotlightProduct.originalPrice > spotlightPrice"
+              class="price-strike"
+            >
               {{ formatRupiah(spotlightProduct.originalPrice) }}
             </span>
             <span
@@ -264,13 +353,29 @@ function isInternal(url: string): boolean {
           </div>
 
           <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-            <button type="button" class="btn-primary" @click="addSpotlightToCart">
+            <button
+              type="button"
+              class="btn-primary"
+              :disabled="!activeSpotlightVariant || activeSpotlightVariant.stock <= 0"
+              @click="addSpotlightToCart"
+            >
               <StoreIcon name="bag" :size="16" />
               <span>Tambah ke Keranjang</span>
             </button>
-            <RouterLink :to="`/product/${spotlightProduct.slug}/`" class="btn-secondary">
-              Lihat Detail Lengkap
+            <RouterLink
+              v-if="isInternal(spotlightMeta?.productUrl || `/product/${spotlightProduct.slug}/`)"
+              :to="spotlightMeta?.productUrl || `/product/${spotlightProduct.slug}/`"
+              class="btn-secondary"
+            >
+              {{ spotlightMeta?.ctaLabel || 'Lihat Detail Lengkap' }}
             </RouterLink>
+            <a
+              v-else
+              :href="spotlightMeta?.productUrl"
+              class="btn-secondary"
+            >
+              {{ spotlightMeta?.ctaLabel || 'Lihat Detail Lengkap' }}
+            </a>
           </div>
         </div>
       </div>
@@ -287,9 +392,23 @@ function isInternal(url: string): boolean {
     <div class="container">
       <div class="section-head-row">
         <div>
-          <span class="store-kicker">{{ cms.featuredSectionHeader.kicker }}</span>
-          <h2 class="store-section-title" style="margin-top: 6px;">{{ cms.featuredSectionHeader.title }}</h2>
-          <p class="body-copy" style="margin-top: 6px; max-width: 62ch;">
+          <span class="store-kicker" data-cms-child="section_featured_products_badge" data-cms-field="content.kicker">
+            {{ cms.featuredSectionHeader.kicker }}
+          </span>
+          <h2
+            class="store-section-title"
+            style="margin-top: 6px;"
+            data-cms-child="section_featured_products_heading"
+            data-cms-field="content.title"
+          >
+            {{ cms.featuredSectionHeader.title }}
+          </h2>
+          <p
+            class="body-copy"
+            style="margin-top: 6px; max-width: 64ch;"
+            data-cms-child="section_featured_products_text"
+            data-cms-field="content.subtitle"
+          >
             {{ cms.featuredSectionHeader.subtitle }}
           </p>
         </div>
@@ -315,7 +434,7 @@ function isInternal(url: string): boolean {
           :aria-pressed="activeHomeCategory === cat.id ? 'true' : 'false'"
           @click="activeHomeCategory = cat.id"
         >
-          {{ cat.title }}
+          {{ cat.title }} ({{ categoryProductCount(cat.id) }})
         </button>
       </div>
 
@@ -339,51 +458,48 @@ function isInternal(url: string): boolean {
             alt="Gulungan kulit samak nabati ketebalan 2,2mm dan pengerjaan tepi manual bengkel Bandung"
             width="960"
             height="720"
-            loading="eager"
+            loading="lazy"
           />
         </div>
         <figcaption class="lookbook-caption" style="background: #141210; border-top-color: rgba(250, 247, 242, 0.14); color: var(--text-muted-on-contrast);">
-          <span>PROSES PENGERJAAN MANUAL</span>
-          <span>4 Mitra Pengrajin Lokal</span>
+          <span>{{ cms.promoContent.captionLabel }}</span>
+          <span>{{ cms.promoContent.captionMeta }}</span>
         </figcaption>
       </figure>
 
       <div>
-        <span class="store-kicker" style="color: var(--accent-text-dark);">
+        <span
+          class="store-kicker"
+          style="color: var(--accent-text-dark);"
+          data-cms-child="section_craft_story_badge"
+          data-cms-field="content.kicker"
+        >
           {{ cms.promoContent.kicker }}
         </span>
-        <h2 class="store-section-title" style="color: var(--text-on-contrast); margin-top: 8px;">
+        <h2
+          class="store-section-title"
+          style="color: var(--text-on-contrast); margin-top: 8px;"
+          data-cms-child="section_craft_story_heading"
+          data-cms-field="content.title"
+        >
           {{ cms.promoContent.title }}
         </h2>
-        <p class="lead-copy" style="color: var(--text-muted-on-contrast); margin-top: 14px;">
+        <p
+          class="lead-copy"
+          style="color: var(--text-muted-on-contrast); margin-top: 14px;"
+          data-cms-child="section_craft_story_text"
+          data-cms-field="content.description"
+        >
           {{ cms.promoContent.description }}
         </p>
 
         <div class="craft-spec-list">
-          <div class="craft-spec-item">
-            <span class="craft-index-num">01</span>
+          <div v-for="(item, idx) in cms.promoContent.highlights" :key="idx" class="craft-spec-item">
+            <span class="craft-index-num">{{ String(idx + 1).padStart(2, '0') }}</span>
             <div>
-              <strong style="display: block; color: var(--text-on-contrast);">Kanvas Katun Waxed 16oz</strong>
-              <span style="font-size: 0.88rem; color: var(--text-muted-on-contrast);">
-                Menolak percikan hujan harian dan membentuk patina karakter pemakaian yang lebih lentur.
-              </span>
-            </div>
-          </div>
-          <div class="craft-spec-item">
-            <span class="craft-index-num">02</span>
-            <div>
-              <strong style="display: block; color: var(--text-on-contrast);">Kulit Samak Nabati 2,2mm</strong>
-              <span style="font-size: 0.88rem; color: var(--text-muted-on-contrast);">
-                Penyamakan nabati tanpa pelapis plastik sintetis, dengan tepian digosok lilin lebah.
-              </span>
-            </div>
-          </div>
-          <div class="craft-spec-item">
-            <span class="craft-index-num">03</span>
-            <div>
-              <strong style="display: block; color: var(--text-on-contrast);">Kemas &amp; Tarif Ongkir Terukur</strong>
-              <span style="font-size: 0.88rem; color: var(--text-muted-on-contrast);">
-                Berat gram aktual per produk dihitung otomatis pada estimasi pengiriman ke seluruh Indonesia.
+              <strong style="display: block; color: var(--text-on-contrast);">{{ item.title }}</strong>
+              <span style="font-size: 0.9rem; color: var(--text-muted-on-contrast);">
+                {{ item.detail }}
               </span>
             </div>
           </div>
@@ -394,9 +510,20 @@ function isInternal(url: string): boolean {
             v-if="isInternal(cms.promoContent.ctaUrl)"
             :to="cms.promoContent.ctaUrl"
             class="btn-primary"
+            data-cms-child="section_craft_story_btn1"
+            data-cms-field="content.ctaLabel"
           >
             {{ cms.promoContent.ctaLabel }}
           </RouterLink>
+          <a
+            v-else
+            :href="cms.promoContent.ctaUrl"
+            class="btn-primary"
+            data-cms-child="section_craft_story_btn1"
+            data-cms-field="content.ctaLabel"
+          >
+            {{ cms.promoContent.ctaLabel }}
+          </a>
           <RouterLink to="/catalog/" class="btn-contrast-outline">Lihat Seluruh Koleksi</RouterLink>
         </div>
       </div>
@@ -405,19 +532,22 @@ function isInternal(url: string): boolean {
 
   <!-- Band 6: Service Guarantees & Direct Consultation Callout -->
   <section
-    v-if="cms.isSectionVisible(['section_service_pillars'], ['contact'])"
+    v-if="cms.servicePillarsVisible || cms.isSectionVisible(['section_contact', 'contact_main'], ['contact'])"
     class="section-block"
-    data-cms-id="section_service_pillars"
   >
     <div class="container" style="display: grid; gap: 36px;">
-      <div class="pillars-grid">
+      <div
+        v-if="cms.servicePillarsVisible"
+        class="pillars-grid"
+        data-cms-id="section_service_pillars"
+      >
         <article class="pillar-card">
           <div class="pillar-icon-box">
             <StoreIcon name="truck" :size="20" />
           </div>
           <h3 class="product-title">Pengiriman Berbasis Berat Nyata</h3>
           <p class="body-copy">
-            Tarif pengiriman dihitung sesuai berat aktual keranjang dan wilayah tujuan, dengan batas kemas hari sama pukul 15.00 WIB.
+            Tarif pengiriman dihitung sesuai berat aktual keranjang dan wilayah tujuan, dengan batas kemas hari sama pukul {{ cms.businessSettings.dispatchCutoff }}<template v-if="cms.businessSettings.freeShippingThreshold > 0"> serta gratis ongkir Jawa minimal {{ formatRupiah(cms.businessSettings.freeShippingThreshold) }}</template>.
           </p>
           <RouterLink to="/shipping-policy/" class="footer-link" style="font-weight: 700; color: var(--accent-text);">
             Baca Kebijakan Pengiriman
@@ -428,9 +558,9 @@ function isInternal(url: string): boolean {
           <div class="pillar-icon-box">
             <StoreIcon name="shield" :size="20" />
           </div>
-          <h3 class="product-title">Garansi Tukar Varian 7 Hari</h3>
+          <h3 class="product-title">Garansi Tukar Varian {{ cms.businessSettings.returnWindowDays }} Hari</h3>
           <p class="body-copy">
-            Ukuran kemeja kurang pas atau warna tas ingin ditukar? Ajukan penukaran dalam 7 hari selama label dan kemasan masih utuh.
+            Ukuran kemeja kurang pas atau warna tas ingin ditukar? Ajukan penukaran dalam {{ cms.businessSettings.returnWindowDays }} hari selama label dan kemasan masih utuh.
           </p>
           <RouterLink to="/return-policy/" class="footer-link" style="font-weight: 700; color: var(--accent-text);">
             Baca Kebijakan Pengembalian
@@ -443,7 +573,7 @@ function isInternal(url: string): boolean {
           </div>
           <h3 class="product-title">Konfirmasi Langsung ke Bengkel</h3>
           <p class="body-copy">
-            Pesanan diverifikasi langsung oleh tim bengkel Cihapit Bandung untuk memastikan stok batch dan pilihan metode bayar.
+            Pesanan diverifikasi langsung oleh tim toko di {{ cms.contactInfo.city }} untuk memastikan stok batch dan pilihan metode bayar.
           </p>
           <RouterLink to="/contact/" class="footer-link" style="font-weight: 700; color: var(--accent-text);">
             Hubungi Tim Bengkel
@@ -457,10 +587,24 @@ function isInternal(url: string): boolean {
         style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; background: var(--bg-cream);"
         data-cms-id="section_contact"
       >
-        <div style="max-width: 62ch;">
+        <div style="max-width: 64ch;">
           <span class="store-kicker">Layanan Pelanggan &amp; Pesanan Khusus</span>
-          <h2 class="store-sub-title" style="margin-top: 6px;">{{ cms.contactInfo.title }}</h2>
-          <p class="body-copy" style="margin-top: 6px;">{{ cms.contactInfo.description }}</p>
+          <h2
+            class="store-sub-title"
+            style="margin-top: 6px;"
+            data-cms-child="section_contact_heading"
+            data-cms-field="content.title"
+          >
+            {{ cms.contactInfo.title }}
+          </h2>
+          <p
+            class="body-copy"
+            style="margin-top: 6px;"
+            data-cms-child="section_contact_text"
+            data-cms-field="content.description"
+          >
+            {{ cms.contactInfo.description }}
+          </p>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 10px;">
           <RouterLink to="/contact/" class="btn-primary">Kirim Pesan atau Konsultasi</RouterLink>

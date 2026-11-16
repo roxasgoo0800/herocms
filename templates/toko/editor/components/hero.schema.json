@@ -13,7 +13,10 @@
     "secondaryCtaLabel": "Cerita Bengkel",
     "secondaryCtaUrl": "/about/",
     "imageUrl": "./images/hero-campaign.jpg",
-    "imageAlt": "Perlengkapan kerja harian tas kanvas waxed dan alas meja kulit KaryaLoka Goods"
+    "imageAlt": "Perlengkapan kerja harian tas kanvas waxed dan alas meja kulit KaryaLoka Goods",
+    "captionLabel": "SERI HARIAN CIHAPIT, BANDUNG",
+    "captionLinkLabel": "Lihat Tas Kanvas 14 Inci",
+    "captionLinkUrl": "/product/tas-kanvas-harian/"
   },
   "fields": [
     { "key": "badge", "label": "Label Kicker Atas", "type": "text" },
@@ -24,6 +27,9 @@
     { "key": "secondaryCtaLabel", "label": "Teks Tombol Sekunder", "type": "text" },
     { "key": "secondaryCtaUrl", "label": "Tautan Tombol Sekunder", "type": "text" },
     { "key": "imageUrl", "label": "Foto Utama Hero", "type": "image" },
-    { "key": "imageAlt", "label": "Teks Alt Foto", "type": "text" }
+    { "key": "imageAlt", "label": "Teks Alt Foto", "type": "text" },
+    { "key": "captionLabel", "label": "Teks Keterangan Foto", "type": "text" },
+    { "key": "captionLinkLabel", "label": "Label Tautan Foto", "type": "text" },
+    { "key": "captionLinkUrl", "label": "Tautan Foto", "type": "text" }
   ]
 }

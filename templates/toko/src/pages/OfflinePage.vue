@@ -7,7 +7,7 @@ const cms = useStoreCmsStore();
 
 <template>
   <section class="section-block">
-    <div class="container">
+    <div class="container container--reading">
       <article class="summary-box" style="max-width: 680px; margin: 0 auto; display: grid; gap: 16px;">
         <span class="stock-pill stock-pill-low" style="justify-self: start;">
           <StoreIcon name="wifi-off" :size="15" />

@@ -33,6 +33,7 @@ const selectedVariantId = ref<string | null>(null);
 const variantPickerOpen = ref(false);
 const needsVariantNotice = ref(false);
 const firstVariantBtnRef = ref<HTMLButtonElement[] | null>(null);
+const quickAddBtnRef = ref<HTMLButtonElement | null>(null);
 
 const inStockVariants = computed(() => getProductInStockVariants(props.product));
 const mustChooseVariant = computed(() => requiresExplicitVariantSelection(props.product));
@@ -53,6 +54,11 @@ const discount = computed(() => getDiscountPercent(displayPrice.value, props.pro
 const primaryImage = computed(() => activeVariant.value?.imageUrl || props.product.imageUrl);
 const showHoverImage = computed(() => !activeVariant.value && Boolean(secondaryImage.value));
 const swatchVariants = computed(() => props.product.variants.filter(v => v.colorHex).slice(0, 4));
+const nonSwatchSummary = computed(() => {
+  if (swatchVariants.value.length > 0 || props.product.variants.length <= 1) return '';
+  const labels = props.product.variants.map(v => v.label.replace(/\s*\([^)]*\)/g, '').trim());
+  return `${props.product.variants.length} varian: ${labels.slice(0, 3).join(', ')}`;
+});
 const wishlisted = computed(() => cart.isWishlisted(props.product.id));
 
 const availabilityText = computed(() => {
@@ -105,6 +111,13 @@ function confirmVariantAndAdd(v: ProductVariantOption) {
   addSelectedToCart(v);
 }
 
+function closeVariantPicker() {
+  if (!variantPickerOpen.value) return;
+  variantPickerOpen.value = false;
+  needsVariantNotice.value = false;
+  void nextTick().then(() => quickAddBtnRef.value?.focus());
+}
+
 function handleToggleWishlist() {
   cart.toggleWishlist(props.product.id, props.product.name);
 }
@@ -114,7 +127,7 @@ function handleToggleWishlist() {
   <article
     class="product-card fade-in-up"
     :class="{ 'is-out-of-stock': totalStock <= 0 }"
-    @keydown.escape="variantPickerOpen = false; needsVariantNotice = false"
+    @keydown.escape="closeVariantPicker"
   >
     <div class="product-thumb-wrapper">
       <RouterLink
@@ -208,6 +221,9 @@ function handleToggleWishlist() {
         ></button>
         <span v-if="activeVariant" class="swatch-selected-label">{{ activeVariant.label }}</span>
       </div>
+      <div v-else-if="nonSwatchSummary" class="product-swatch-preview">
+        <span class="variant-hint-text">{{ nonSwatchSummary }}</span>
+      </div>
 
       <div
         v-if="variantPickerOpen && mustChooseVariant"
@@ -224,7 +240,7 @@ function handleToggleWishlist() {
             type="button"
             class="card-variant-close"
             aria-label="Tutup pemilih varian"
-            @click="variantPickerOpen = false; needsVariantNotice = false"
+            @click="closeVariantPicker"
           >
             <StoreIcon name="close" :size="14" />
           </button>
@@ -258,6 +274,7 @@ function handleToggleWishlist() {
           Detail
         </RouterLink>
         <button
+          ref="quickAddBtnRef"
           type="button"
           class="btn-primary"
           data-add-cart

@@ -34,6 +34,9 @@ export interface TokoSiteConfig {
   storeAddress?: string;
   storeEmail?: string;
   operatingHours?: string;
+  dispatchCutoff?: string;
+  freeShippingThreshold?: number;
+  returnWindowDays?: number;
   announcementText?: string;
   footerCopyright?: string;
   pwa?: SitePwaConfig;

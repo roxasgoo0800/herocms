@@ -141,7 +141,14 @@ export const useStoreCmsStore = defineStore('toko-cms', () => {
     const pages = cmsDocument.value?.pages || [];
     for (const page of pages) {
       for (const comp of page.components || []) {
-        if (matchIds.includes(comp.id) || matchTypes.includes(comp.type)) {
+        if (matchIds.includes(comp.id)) {
+          return comp;
+        }
+      }
+    }
+    for (const page of pages) {
+      for (const comp of page.components || []) {
+        if (matchTypes.includes(comp.type)) {
           return comp;
         }
       }
@@ -167,15 +174,38 @@ export const useStoreCmsStore = defineStore('toko-cms', () => {
   const navComponent = computed(() => findComp(['store_header', 'nav_main'], ['navbar', 'business-navbar']));
   const heroComponent = computed(() => findComp(['section_hero', 'hero_main'], ['hero']));
   const categoriesComponent = computed(() => findComp(['section_categories', 'categories_main'], ['product-categories']));
+  const spotlightComponent = computed(() => findComp(['section_spotlight'], ['product-card']));
   const gridComponent = computed(() => findComp(['section_featured_products', 'catalog_grid', 'product_grid'], ['product-grid']));
   const promoComponent = computed(() => findComp(['section_promo_banner', 'section_craft_story', 'promo_main'], ['promo-banner']));
+  const servicePillarsComponent = computed(() => findComp(['section_service_pillars'], ['service-pillars']));
   const contactComponent = computed(() => findComp(['section_contact', 'contact_main'], ['contact']));
   const footerComponent = computed(() => findComp(['store_footer', 'footer_main'], ['footer']));
+
+  const businessSettings = computed(() => {
+    const gs = cmsDocument.value?.globalSettings || {};
+    const thresholdRaw = gs.freeShippingThreshold ?? siteConfig.value.freeShippingThreshold;
+    const parsedThreshold = Number(thresholdRaw);
+    const returnRaw = gs.returnWindowDays ?? siteConfig.value.returnWindowDays;
+    const parsedReturn = Number(returnRaw);
+    return {
+      dispatchCutoff: String(
+        gs.dispatchCutoff || siteConfig.value.dispatchCutoff || DEFAULT_BUSINESS_INFO.dispatchCutoff
+      ),
+      freeShippingThreshold:
+        Number.isFinite(parsedThreshold) && parsedThreshold >= 0
+          ? parsedThreshold
+          : DEFAULT_BUSINESS_INFO.freeShippingThreshold,
+      returnWindowDays:
+        Number.isInteger(parsedReturn) && parsedReturn >= 1
+          ? parsedReturn
+          : DEFAULT_BUSINESS_INFO.returnWindowDays
+    };
+  });
 
   const announcementInfo = computed(() => {
     const a = announcementComponent.value?.content || {};
     const cityRaw = (siteConfig.value.storeCity || DEFAULT_CONFIG.storeCity || 'Bandung').split(',')[0].trim();
-    const defaultAnnouncement = `Pengemasan hari yang sama untuk pesanan terkonfirmasi sebelum pukul ${DEFAULT_BUSINESS_INFO.dispatchCutoff} dari ${cityRaw}.`;
+    const defaultAnnouncement = `Pengemasan hari yang sama untuk pesanan terkonfirmasi sebelum pukul ${businessSettings.value.dispatchCutoff} dari ${cityRaw}.`;
     return {
       text: String(
         a.announcementText ||
@@ -220,7 +250,10 @@ export const useStoreCmsStore = defineStore('toko-cms', () => {
       imageAlt: String(
         c.imageAlt ||
           `Perlengkapan kerja harian tas kanvas waxed, alas meja kulit samak nabati, dan kemeja linen ${brandName.value}`
-      )
+      ),
+      captionLabel: String(c.captionLabel || 'SERI HARIAN CIHAPIT, BANDUNG'),
+      captionLinkLabel: String(c.captionLinkLabel || 'Lihat Tas Kanvas 14 Inci'),
+      captionLinkUrl: String(c.captionLinkUrl || '/product/tas-kanvas-harian/')
     };
   });
 
@@ -262,14 +295,27 @@ export const useStoreCmsStore = defineStore('toko-cms', () => {
       return STORE_PRODUCTS.map(p => ({ ...p, brand: p.brand || tenant }));
     }
 
-    const mapped = STORE_PRODUCTS.map((base, idx) => {
-      const ov = rawProds.find((item: any) => item?.id === base.id || item?.sku === base.sku) || rawProds[idx];
-      if (!ov) return { ...base, brand: base.brand || tenant };
+    const mapped: ProductItem[] = [];
+    for (const base of STORE_PRODUCTS) {
+      const ov = rawProds.find(
+        (item: any) =>
+          item &&
+          (item.id === base.id ||
+            (item.sku && item.sku === base.sku) ||
+            (item.slug && item.slug === base.slug))
+      );
+      if (!ov) {
+        mapped.push({ ...base, brand: base.brand || tenant });
+        continue;
+      }
+      if (ov.isHidden === true) continue;
+
       const nextPrice = parseNumericPrice(ov.price, base.price);
-      const nextOriginal =
-        ov.originalPrice !== undefined
-          ? parseNumericPrice(ov.originalPrice, base.originalPrice || 0)
-          : base.originalPrice;
+      let nextOriginal = base.originalPrice;
+      if (ov.originalPrice !== undefined) {
+        const parsedOrig = parseNumericPrice(ov.originalPrice, 0);
+        nextOriginal = parsedOrig > nextPrice ? parsedOrig : undefined;
+      }
       const nextImgUrl = String(ov.imageUrl || ov.image || base.imageUrl);
       const nextGallery =
         Array.isArray(ov.gallery) && ov.gallery.length > 0
@@ -278,7 +324,7 @@ export const useStoreCmsStore = defineStore('toko-cms', () => {
             ? [{ ...base.gallery[0], url: nextImgUrl }, ...base.gallery.slice(1)]
             : base.gallery;
       const nextCat = validCategorySet.has(ov.category) ? (ov.category as StoreCategoryId) : base.category;
-      return {
+      mapped.push({
         ...base,
         name: String(ov.name || ov.title || base.name),
         sku: String(ov.sku || base.sku),
@@ -286,8 +332,9 @@ export const useStoreCmsStore = defineStore('toko-cms', () => {
         details: String(ov.details || ov.summary || base.details),
         category: nextCat,
         categoryLabel: String(ov.categoryLabel || base.categoryLabel),
+        badgeLabel: ov.badgeLabel !== undefined ? String(ov.badgeLabel) : base.badgeLabel,
         price: nextPrice,
-        originalPrice: nextOriginal && nextOriginal > nextPrice ? nextOriginal : base.originalPrice,
+        originalPrice: nextOriginal,
         imageUrl: nextImgUrl,
         imageAlt: String(ov.imageAlt || ov.name || base.imageAlt),
         gallery: nextGallery,
@@ -296,27 +343,35 @@ export const useStoreCmsStore = defineStore('toko-cms', () => {
         leadTimeNote: ov.leadTimeNote ? String(ov.leadTimeNote) : base.leadTimeNote,
         variants: Array.isArray(ov.variants) && ov.variants.length > 0 ? ov.variants : base.variants,
         brand: String(ov.brand || base.brand || tenant)
-      };
-    });
+      });
+    }
 
     // Support extra products added dynamically via CMS beyond the seeded catalog
-    const existingKeys = new Set(STORE_PRODUCTS.flatMap(p => [p.id, p.sku]));
+    const existingKeys = new Set(STORE_PRODUCTS.flatMap(p => [p.id, p.sku, p.slug]));
     rawProds.forEach((ov: any, idx: number) => {
-      if (!ov || !ov.id || existingKeys.has(String(ov.id)) || existingKeys.has(String(ov.sku || ''))) {
+      if (
+        !ov ||
+        ov.isHidden === true ||
+        (!ov.id && !ov.name && !ov.title) ||
+        existingKeys.has(String(ov.id || '')) ||
+        existingKeys.has(String(ov.sku || '')) ||
+        existingKeys.has(String(ov.slug || ''))
+      ) {
         return;
       }
-      if (idx < STORE_PRODUCTS.length && !ov.isCustomItem) return;
       const price = parseNumericPrice(ov.price, 150000);
       const orig = parseNumericPrice(ov.originalPrice, 0);
       const img = String(ov.imageUrl || ov.image || './images/prod-tas-kanvas.jpg');
       const cat: StoreCategoryId = validCategorySet.has(ov.category) ? ov.category : 'kerja';
+      const fallbackId = String(ov.id || `cms-prod-${idx + 1}`);
       mapped.push({
-        id: String(ov.id),
-        slug: String(ov.slug || ov.id).toLowerCase().replace(/[^a-z0-9-]+/g, '-'),
+        id: fallbackId,
+        slug: String(ov.slug || fallbackId).toLowerCase().replace(/[^a-z0-9-]+/g, '-'),
         sku: String(ov.sku || `CMS-${idx + 1}`),
         name: String(ov.name || ov.title || 'Produk Baru'),
         category: cat,
         categoryLabel: String(ov.categoryLabel || 'Kurasi Toko'),
+        badgeLabel: ov.badgeLabel ? String(ov.badgeLabel) : undefined,
         price,
         originalPrice: orig > price ? orig : undefined,
         readyToShip: typeof ov.readyToShip === 'boolean' ? ov.readyToShip : true,
@@ -350,6 +405,48 @@ export const useStoreCmsStore = defineStore('toko-cms', () => {
     });
 
     return mapped;
+  });
+
+  const spotlightContent = computed(() => {
+    const c = spotlightComponent.value?.content || {};
+    const urlSlugMatch =
+      typeof c.productUrl === 'string'
+        ? c.productUrl.match(/\/product\/([^/]+)/)?.[1]?.toLowerCase()
+        : undefined;
+    const baseProduct =
+      products.value.find(
+        p =>
+          (c.productId && p.id === String(c.productId)) ||
+          (urlSlugMatch && (p.slug.toLowerCase() === urlSlugMatch || p.id.toLowerCase() === urlSlugMatch))
+      ) || products.value[0];
+    if (!baseProduct) return null;
+
+    const nextPrice = parseNumericPrice(c.price, baseProduct.price);
+    let nextOriginal = baseProduct.originalPrice;
+    if (c.originalPrice !== undefined) {
+      const parsedOrig = parseNumericPrice(c.originalPrice, 0);
+      nextOriginal = parsedOrig > nextPrice ? parsedOrig : undefined;
+    }
+    const nextImg = String(c.imageUrl || baseProduct.imageUrl);
+    const nextGallery =
+      nextImg !== baseProduct.imageUrl && baseProduct.gallery.length > 0
+        ? [{ ...baseProduct.gallery[0], url: nextImg }, ...baseProduct.gallery.slice(1)]
+        : baseProduct.gallery;
+
+    return {
+      product: {
+        ...baseProduct,
+        name: String(c.name || baseProduct.name),
+        details: String(c.summary || baseProduct.details),
+        price: nextPrice,
+        originalPrice: nextOriginal,
+        imageUrl: nextImg,
+        gallery: nextGallery
+      },
+      kicker: String(c.kicker || `Sorotan Bengkel | ${baseProduct.sku}`),
+      productUrl: String(c.productUrl || `/product/${baseProduct.slug}/`),
+      ctaLabel: String(c.ctaLabel || 'Lihat Detail Lengkap')
+    };
   });
 
   const featuredSectionHeader = computed(() => {
@@ -392,6 +489,28 @@ export const useStoreCmsStore = defineStore('toko-cms', () => {
 
   const promoContent = computed(() => {
     const c = promoComponent.value?.content || {};
+    const defaultHighlights = [
+      {
+        title: 'Kanvas Katun Waxed 16oz',
+        detail: 'Menolak percikan hujan harian dan membentuk patina karakter pemakaian yang lebih lentur.'
+      },
+      {
+        title: 'Kulit Samak Nabati 2,2mm',
+        detail: 'Penyamakan nabati tanpa pelapis plastik sintetis, dengan tepian digosok lilin lebah.'
+      },
+      {
+        title: 'Kemas & Tarif Ongkir Terukur',
+        detail: 'Berat gram aktual per produk dihitung otomatis pada estimasi pengiriman ke seluruh Indonesia.'
+      }
+    ];
+    const highlights = Array.isArray(c.highlights) && c.highlights.length > 0
+      ? c.highlights
+          .filter((h: any) => h && (h.title || h.label))
+          .map((h: any) => ({
+            title: String(h.title || h.label),
+            detail: String(h.detail || h.description || '')
+          }))
+      : defaultHighlights;
     return {
       kicker: String(c.kicker || 'BENGKEL & STANDAR MATERIAL'),
       title: String(c.title || 'Dirancang untuk Pemakaian Harian Bertahun-Tahun'),
@@ -401,8 +520,23 @@ export const useStoreCmsStore = defineStore('toko-cms', () => {
       ),
       ctaLabel: String(c.ctaLabel || 'Kenali Bengkel Kami'),
       ctaUrl: String(c.ctaUrl || '/about/'),
-      imageUrl: String(c.imageUrl || './images/detail-alas-meja-roll.jpg')
+      imageUrl: String(c.imageUrl || './images/detail-alas-meja-roll.jpg'),
+      captionLabel: String(c.captionLabel || 'PROSES PENGERJAAN MANUAL'),
+      captionMeta: String(c.captionMeta || '4 Mitra Pengrajin Lokal'),
+      highlights
     };
+  });
+
+  const servicePillarsVisible = computed(() => {
+    const comp = servicePillarsComponent.value;
+    if (!comp) return true;
+    if (comp.isVisible === false) return false;
+    const r = comp.responsive;
+    if (!r) return true;
+    if (activeEditorDevice.value === 'desktop' && r.hideOnDesktop) return false;
+    if (activeEditorDevice.value === 'tablet' && r.hideOnTablet) return false;
+    if (activeEditorDevice.value === 'mobile' && r.hideOnMobile) return false;
+    return true;
   });
 
   const contactInfo = computed(() => {
@@ -505,6 +639,10 @@ export const useStoreCmsStore = defineStore('toko-cms', () => {
       if (gs.storeEmail) patch.storeEmail = String(gs.storeEmail);
       if (gs.operatingHours) patch.operatingHours = String(gs.operatingHours);
       if (gs.announcementText) patch.announcementText = String(gs.announcementText);
+      if (gs.dispatchCutoff) patch.dispatchCutoff = String(gs.dispatchCutoff);
+      if (gs.freeShippingThreshold !== undefined) patch.freeShippingThreshold = Number(gs.freeShippingThreshold);
+      if (gs.returnWindowDays !== undefined) patch.returnWindowDays = Number(gs.returnWindowDays);
+      if (gs.footerCopyright) patch.footerCopyright = String(gs.footerCopyright);
     }
     const nav = findComp(['store_header', 'nav_main'], ['navbar', 'business-navbar']);
     if (nav?.content?.brandName) patch.siteName = String(nav.content.brandName);
@@ -570,7 +708,12 @@ export const useStoreCmsStore = defineStore('toko-cms', () => {
       const data = event.data;
       if (!data || typeof data !== 'object') return;
       if (data.type === 'herocms:preview-config' && data.payload) {
-        applyConfig(data.payload as Partial<TokoSiteConfig>);
+        const raw = data.payload as Partial<TokoSiteConfig> & { brandName?: string };
+        const normalized: Partial<TokoSiteConfig> = { ...raw };
+        if (!normalized.siteName && typeof raw.brandName === 'string' && raw.brandName.trim()) {
+          normalized.siteName = raw.brandName.trim();
+        }
+        applyConfig(normalized);
       }
     });
 
@@ -600,17 +743,20 @@ export const useStoreCmsStore = defineStore('toko-cms', () => {
     brandName,
     brandMark,
     isDarkTheme,
+    businessSettings,
     announcementInfo,
     navLinks,
     navCta,
     heroContent,
     categoriesHeader,
     categories,
+    spotlightContent,
     products,
     featuredSectionHeader,
     catalogHeader,
     catalogConfig,
     promoContent,
+    servicePillarsVisible,
     contactInfo,
     footerInfo,
     isSectionVisible,

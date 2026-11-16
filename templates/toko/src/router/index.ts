@@ -123,7 +123,37 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../pages/ReturnPolicyPage.vue'),
     meta: {
       title: 'Kebijakan Pengembalian',
-      description: 'Garansi penukaran varian 7 hari, syarat barang utuh, dan prosedur pengajuan klaim cacat produksi.'
+      description: 'Garansi penukaran varian {returnDays} hari, syarat barang utuh, dan prosedur pengajuan klaim cacat produksi.'
+    }
+  },
+  {
+    path: '/wishlist/',
+    alias: '/wishlist',
+    name: 'wishlist',
+    component: () => import('../pages/WishlistPage.vue'),
+    meta: {
+      title: 'Daftar Favorit',
+      description: 'Daftar produk pilihan yang Anda simpan di perangkat untuk dibandingkan dan ditambahkan ke keranjang {brand}.'
+    }
+  },
+  {
+    path: '/privacy-policy/',
+    alias: ['/privacy-policy', '/privacy', '/privacy/'],
+    name: 'privacy-policy',
+    component: () => import('../pages/PrivacyPolicyPage.vue'),
+    meta: {
+      title: 'Kebijakan Privasi',
+      description: 'Penjelasan transparan mengenai penyimpanan lokal keranjang, wishlist, dan pemrosesan data konfirmasi pesanan {brand}.'
+    }
+  },
+  {
+    path: '/terms/',
+    alias: ['/terms', '/terms-conditions', '/terms-conditions/', '/terms-and-conditions', '/terms-and-conditions/'],
+    name: 'terms',
+    component: () => import('../pages/TermsPage.vue'),
+    meta: {
+      title: 'Syarat & Ketentuan',
+      description: 'Ketentuan pemesanan batch, verifikasi pembayaran manual, pengiriman berbasis berat, dan penukaran varian di {brand}.'
     }
   },
   {
@@ -160,15 +190,20 @@ router.afterEach(to => {
   const brand = window.__HEROCMS_SITE_CONFIG__?.siteName || 'KaryaLoka Goods';
   const pageTitle = (to.meta?.title as string) || 'Toko Online';
   const descTemplate = (to.meta?.description as string) || '';
-  const desc = descTemplate.replace(/\{brand\}/g, brand);
+  const desc = descTemplate.replace(/\{brand\}/g, brand).replace(/\{returnDays\}/g, '7');
   document.title = `${pageTitle} | ${brand}`;
 
   const metaDesc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
   if (metaDesc && desc) metaDesc.content = desc;
 
+  const ogTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
+  if (ogTitle) ogTitle.content = `${pageTitle} | ${brand}`;
+  const ogDesc = document.querySelector<HTMLMetaElement>('meta[property="og:description"]');
+  if (ogDesc && desc) ogDesc.content = desc;
+
   const syncSeo = (window as any).__HEROCMS_SYNC_SEO__;
   if (typeof syncSeo === 'function') {
-    syncSeo(pageTitle, descTemplate);
+    syncSeo(pageTitle, descTemplate.replace(/\{returnDays\}/g, '7'));
   }
 
   const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');

@@ -1,6 +1,6 @@
 <template>
   <section class="section-block">
-    <div class="container">
+    <div class="container container--reading">
       <article class="summary-box" style="max-width: 560px; margin: 0 auto; text-align: center; display: grid; gap: 14px; justify-items: center;">
         <span class="store-kicker">404 | Halaman Tidak Ditemukan</span>
         <h1 class="store-section-title">Rute Toko Tidak Tersedia</h1>

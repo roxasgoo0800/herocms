@@ -204,16 +204,19 @@ export const useCartStore = defineStore('toko-cart', () => {
     const requestedQty = Math.max(1, Math.floor(qty));
     const maxAllowed = Math.min(99, variant.stock);
 
+    let wasCapped = false;
     if (existing) {
       const nextQty = Math.min(maxAllowed, existing.quantity + requestedQty);
       if (nextQty === existing.quantity && existing.quantity >= maxAllowed) {
         pushToast(`Batas stok varian ${variant.label} (${maxAllowed} unit) sudah tercapai.`, 'warning');
         return false;
       }
+      wasCapped = existing.quantity + requestedQty > maxAllowed;
       existing.variantId = variant.id;
       existing.variantLabel = variant.label;
       existing.quantity = nextQty;
     } else {
+      wasCapped = requestedQty > maxAllowed;
       entries.value.push({
         productId: product.id,
         variantId: variant.id,
@@ -223,7 +226,14 @@ export const useCartStore = defineStore('toko-cart', () => {
     }
 
     persistCart();
-    pushToast(`${product.name} (${variant.label}) masuk ke keranjang.`, 'success');
+    if (wasCapped) {
+      pushToast(
+        `${product.name} (${variant.label}) disesuaikan ke batas stok maksimal (${maxAllowed} unit).`,
+        'warning'
+      );
+    } else {
+      pushToast(`${product.name} (${variant.label}) masuk ke keranjang.`, 'success');
+    }
     if (openDrawer) {
       isMiniCartOpen.value = true;
     }
@@ -343,6 +353,16 @@ export const useCartStore = defineStore('toko-cart', () => {
     return wishlistIds.value.includes(productId);
   }
 
+  function clearWishlist() {
+    wishlistIds.value = [];
+    try {
+      localStorage.removeItem(STORAGE_WISHLIST_KEY);
+    } catch {
+      // ignore
+    }
+    pushToast('Daftar favorit telah dikosongkan.', 'info');
+  }
+
   function setLastCatalogRoute(fullPath: string) {
     if (fullPath && fullPath.startsWith('/catalog')) {
       lastCatalogRoute.value = fullPath;
@@ -423,6 +443,7 @@ export const useCartStore = defineStore('toko-cart', () => {
     recordViewedProduct,
     toggleWishlist,
     isWishlisted,
+    clearWishlist,
     setLastCatalogRoute,
     saveOrderConfirmation,
     openMiniCart: () => { isMiniCartOpen.value = true; },

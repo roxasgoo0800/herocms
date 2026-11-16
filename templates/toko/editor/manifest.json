@@ -2,7 +2,7 @@
   "templateId": "tpl_ecommerce_store",
   "slug": "toko",
   "name": "Toko Online Modern & Katalog Penjualan Produk (E-Commerce)",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "editorCompatVersion": "2.0",
   "category": "business",
   "supportsLiveBridge": true,
@@ -33,6 +33,7 @@
         "product-card",
         "product-grid",
         "promo-banner",
+        "service-pillars",
         "contact",
         "footer"
       ]
@@ -102,6 +103,24 @@
       "title": "Kebijakan Pengembalian",
       "slug": "/return-policy/",
       "components": ["announcement", "navbar", "footer"]
+    },
+    {
+      "id": "page_wishlist",
+      "title": "Daftar Favorit",
+      "slug": "/wishlist/",
+      "components": ["announcement", "navbar", "product-grid", "footer"]
+    },
+    {
+      "id": "page_privacy_policy",
+      "title": "Kebijakan Privasi",
+      "slug": "/privacy-policy/",
+      "components": ["announcement", "navbar", "footer"]
+    },
+    {
+      "id": "page_terms",
+      "title": "Syarat & Ketentuan",
+      "slug": "/terms/",
+      "components": ["announcement", "navbar", "footer"]
     }
   ],
   "components": [
@@ -112,6 +131,7 @@
     "product-card",
     "product-grid",
     "promo-banner",
+    "service-pillars",
     "contact",
     "footer"
   ]

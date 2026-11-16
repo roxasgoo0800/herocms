@@ -26,13 +26,15 @@ export interface ProductFaqItem {
   a: string;
 }
 
-export interface ProductSampleNote {
+export interface ProductFieldNote {
   id: string;
   authorLabel: string;
   variantLabel: string;
   context: string;
   note: string;
 }
+
+export type ProductSampleNote = ProductFieldNote;
 
 export interface ProductItem {
   id: string;
@@ -65,6 +67,7 @@ export interface ProductItem {
   craftStory?: string;
   craftHighlights?: ProductCraftHighlight[];
   faqs?: ProductFaqItem[];
+  fieldNotes?: ProductFieldNote[];
   sampleReviews?: ProductSampleNote[];
 }
 
@@ -172,7 +175,7 @@ export const STORE_PRODUCTS: ProductItem[] = [
     originWorkshop: 'Bengkel Jahit Kanvas & Kulit Cihapit, Bandung',
     weightGrams: 620,
     featured: true,
-    badgeLabel: 'Terlaris Bengkel',
+    badgeLabel: 'Seri Unggulan',
     toneColor: '#9a3412',
     imageUrl: './images/prod-tas-kanvas.jpg',
     imageAlt: 'Tas Selempang Kanvas Waxed 14 Inci warna pasir alami di atas batu kapur',

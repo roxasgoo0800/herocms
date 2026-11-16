@@ -13,6 +13,7 @@
         { "id": "section_spotlight", "type": "product-card" },
         { "id": "section_featured_products", "type": "product-grid" },
         { "id": "section_craft_story", "type": "promo-banner" },
+        { "id": "section_service_pillars", "type": "service-pillars" },
         { "id": "section_contact", "type": "contact" },
         { "id": "store_footer", "type": "footer" }
       ]
@@ -137,6 +138,39 @@
         { "id": "store_announcement", "type": "announcement" },
         { "id": "store_header", "type": "navbar" },
         { "id": "section_return_policy", "type": "promo-banner" },
+        { "id": "store_footer", "type": "footer" }
+      ]
+    },
+    {
+      "id": "page_wishlist",
+      "title": "Daftar Favorit",
+      "slug": "/wishlist/",
+      "components": [
+        { "id": "store_announcement", "type": "announcement" },
+        { "id": "store_header", "type": "navbar" },
+        { "id": "section_wishlist", "type": "product-grid" },
+        { "id": "store_footer", "type": "footer" }
+      ]
+    },
+    {
+      "id": "page_privacy_policy",
+      "title": "Kebijakan Privasi",
+      "slug": "/privacy-policy/",
+      "components": [
+        { "id": "store_announcement", "type": "announcement" },
+        { "id": "store_header", "type": "navbar" },
+        { "id": "section_privacy_policy", "type": "promo-banner" },
+        { "id": "store_footer", "type": "footer" }
+      ]
+    },
+    {
+      "id": "page_terms",
+      "title": "Syarat & Ketentuan",
+      "slug": "/terms/",
+      "components": [
+        { "id": "store_announcement", "type": "announcement" },
+        { "id": "store_header", "type": "navbar" },
+        { "id": "section_terms", "type": "promo-banner" },
         { "id": "store_footer", "type": "footer" }
       ]
     }

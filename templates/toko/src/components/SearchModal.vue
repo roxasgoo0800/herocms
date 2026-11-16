@@ -12,13 +12,20 @@ const cms = useStoreCmsStore();
 
 const query = ref('');
 const inputRef = ref<HTMLInputElement | null>(null);
+let lastFocusedEl: HTMLElement | null = null;
+let navigatingOnClose = false;
 
 watch(
   () => cart.isSearchOpen,
   async open => {
     if (open) {
+      navigatingOnClose = false;
+      lastFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       await nextTick();
       inputRef.value?.focus();
+    } else if (!navigatingOnClose && lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+      lastFocusedEl.focus();
+      lastFocusedEl = null;
     }
   }
 );
@@ -34,6 +41,7 @@ function submitSearch() {
   if (clean) {
     cart.recordSearchTerm(clean);
   }
+  navigatingOnClose = true;
   cart.closeSearch();
   void router.push({ path: '/search/', query: clean ? { q: clean } : undefined });
 }
@@ -42,6 +50,7 @@ function goProduct(slug: string) {
   if (query.value.trim()) {
     cart.recordSearchTerm(query.value.trim());
   }
+  navigatingOnClose = true;
   cart.closeSearch();
   void router.push(`/product/${slug}/`);
 }
@@ -104,7 +113,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
           <button
             type="button"
             class="btn-ghost"
-            style="min-height: 32px; font-size: 0.78rem; color: var(--text-muted);"
+            style="min-height: 44px; font-size: 0.84rem; color: var(--text-muted);"
             @click="cart.clearSearchHistory"
           >
             Hapus Riwayat
@@ -116,7 +125,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
             :key="term"
             type="button"
             class="chip-btn"
-            style="min-height: 36px; font-size: 0.8rem;"
+            style="min-height: 44px; font-size: 0.84rem;"
             @click="query = term"
           >
             {{ term }}
@@ -150,10 +159,10 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
               style="width: 56px; height: 42px; object-fit: cover; border-radius: var(--radius-sm);"
             />
             <div>
-              <strong style="display: block; font-size: 0.9rem; color: var(--text-primary);">{{ item.name }}</strong>
-              <span class="body-copy" style="font-size: 0.78rem;">{{ item.categoryLabel }} | {{ item.sku }}</span>
+              <strong style="display: block; font-size: 0.94rem; color: var(--text-primary);">{{ item.name }}</strong>
+              <span class="body-copy" style="font-size: 0.82rem;">{{ item.categoryLabel }} | {{ item.sku }}</span>
             </div>
-            <strong class="price-tabular" style="font-size: 0.88rem; color: var(--accent-text);">
+            <strong class="price-tabular" style="font-size: 0.9rem; color: var(--accent-text);">
               {{ formatRupiah(item.price) }}
             </strong>
           </button>

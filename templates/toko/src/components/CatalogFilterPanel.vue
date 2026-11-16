@@ -73,7 +73,7 @@ function categoryCountLabel(id: StoreCategoryId): number {
   <div class="catalog-filter-groups">
     <section class="filter-group-block" :aria-labelledby="`${idPrefix}-cat-heading`">
       <h2 :id="`${idPrefix}-cat-heading`" class="filter-group-heading">Kategori Produk</h2>
-      <div class="filter-option-list" role="radiogroup" :aria-labelledby="`${idPrefix}-cat-heading`">
+      <div class="filter-option-list" role="group" :aria-labelledby="`${idPrefix}-cat-heading`">
         <button
           type="button"
           class="filter-option-row"

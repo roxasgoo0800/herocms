@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue';
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useCartStore } from '../stores/cartStore';
 import { useStoreCmsStore } from '../stores/storeCmsStore';
 import { usePwaSupport } from '../pwa/usePwa';
@@ -13,11 +13,24 @@ const cart = useCartStore();
 const cms = useStoreCmsStore();
 const { canInstall, offlineReady, triggerInstall } = usePwaSupport();
 const mobileMenuOpen = ref(false);
+const mobileSearchBtnRef = ref<HTMLButtonElement | null>(null);
+const mobileToggleBtnRef = ref<HTMLButtonElement | null>(null);
 const currentYear = new Date().getFullYear();
 
-function closeDrawer() {
+function closeDrawer(restoreFocus = false) {
+  if (!mobileMenuOpen.value) return;
   mobileMenuOpen.value = false;
+  if (restoreFocus) {
+    void nextTick().then(() => mobileToggleBtnRef.value?.focus());
+  }
 }
+
+watch(mobileMenuOpen, async open => {
+  if (open) {
+    await nextTick();
+    mobileSearchBtnRef.value?.focus();
+  }
+});
 
 function isInternalLink(url: string): boolean {
   return url.startsWith('/');
@@ -25,7 +38,7 @@ function isInternalLink(url: string): boolean {
 
 function onKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape' && mobileMenuOpen.value) {
-    mobileMenuOpen.value = false;
+    closeDrawer(true);
   }
 }
 
@@ -54,7 +67,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
 
   <header class="store-header" data-cms-id="store_header">
     <div class="container header-inner">
-      <RouterLink to="/" class="brand-link" @click="closeDrawer">
+      <RouterLink to="/" class="brand-link" @click="closeDrawer(false)">
         <img
           v-if="cms.siteConfig.logoUrl"
           :src="cms.siteConfig.logoUrl"
@@ -85,6 +98,18 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
           <StoreIcon name="search" :size="17" />
         </button>
 
+        <RouterLink
+          to="/wishlist/"
+          id="header-wishlist-link"
+          class="btn-icon header-utility-btn"
+          aria-label="Buka daftar favorit"
+        >
+          <StoreIcon :name="cart.wishlistIds.length > 0 ? 'heart-filled' : 'heart'" :size="17" />
+          <span v-if="cart.wishlistIds.length > 0" class="header-wishlist-badge">
+            {{ cart.wishlistIds.length }}
+          </span>
+        </RouterLink>
+
         <button
           type="button"
           id="theme-toggle-btn"
@@ -110,12 +135,13 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
         </button>
 
         <button
+          ref="mobileToggleBtnRef"
           type="button"
           id="mobile-menu-toggle"
           class="btn-icon mobile-menu-toggle"
           :aria-expanded="mobileMenuOpen ? 'true' : 'false'"
           aria-controls="mobile-drawer"
-          @click="mobileMenuOpen = !mobileMenuOpen"
+          @click="mobileMenuOpen ? closeDrawer(true) : (mobileMenuOpen = true)"
         >
           <StoreIcon :name="mobileMenuOpen ? 'close' : 'menu'" :size="18" />
           <span>{{ mobileMenuOpen ? 'Tutup' : 'Menu' }}</span>
@@ -127,10 +153,11 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
   <nav id="mobile-drawer" class="mobile-drawer" aria-label="Menu Mobile" :hidden="!mobileMenuOpen">
     <div style="display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 4px;">
       <button
+        ref="mobileSearchBtnRef"
         type="button"
         class="btn-secondary"
         style="justify-content: flex-start;"
-        @click="closeDrawer(); cart.openSearch()"
+        @click="closeDrawer(false); cart.openSearch()"
       >
         <StoreIcon name="search" :size="16" />
         <span>Cari Produk / SKU...</span>
@@ -151,35 +178,47 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
         v-if="isInternalLink(link.url)"
         :to="link.url"
         class="mobile-drawer-link"
-        @click="closeDrawer"
+        @click="closeDrawer(false)"
       >
         <span>{{ link.label }}</span>
         <StoreIcon name="chevron-right" :size="16" />
       </RouterLink>
-      <a v-else :href="link.url" class="mobile-drawer-link" @click="closeDrawer">
+      <a v-else :href="link.url" class="mobile-drawer-link" @click="closeDrawer(false)">
         <span>{{ link.label }}</span>
       </a>
     </template>
 
-    <RouterLink to="/cart/" class="mobile-drawer-link" @click="closeDrawer">
+    <RouterLink to="/wishlist/" class="mobile-drawer-link" @click="closeDrawer(false)">
+      <span>Daftar Favorit ({{ cart.wishlistIds.length }})</span>
+      <StoreIcon name="chevron-right" :size="16" />
+    </RouterLink>
+    <RouterLink to="/cart/" class="mobile-drawer-link" @click="closeDrawer(false)">
       <span>Keranjang Belanja ({{ cart.totalQty }})</span>
       <StoreIcon name="chevron-right" :size="16" />
     </RouterLink>
-    <RouterLink to="/checkout/" class="mobile-drawer-link" @click="closeDrawer">
+    <RouterLink to="/checkout/" class="mobile-drawer-link" @click="closeDrawer(false)">
       <span>Checkout &amp; Pengiriman</span>
       <StoreIcon name="chevron-right" :size="16" />
     </RouterLink>
-    <RouterLink to="/shipping-policy/" class="mobile-drawer-link" @click="closeDrawer">
+    <RouterLink to="/shipping-policy/" class="mobile-drawer-link" @click="closeDrawer(false)">
       <span>Kebijakan Pengiriman</span>
       <StoreIcon name="chevron-right" :size="16" />
     </RouterLink>
-    <RouterLink to="/return-policy/" class="mobile-drawer-link" @click="closeDrawer">
+    <RouterLink to="/return-policy/" class="mobile-drawer-link" @click="closeDrawer(false)">
       <span>Kebijakan Pengembalian</span>
+      <StoreIcon name="chevron-right" :size="16" />
+    </RouterLink>
+    <RouterLink to="/privacy-policy/" class="mobile-drawer-link" @click="closeDrawer(false)">
+      <span>Kebijakan Privasi</span>
+      <StoreIcon name="chevron-right" :size="16" />
+    </RouterLink>
+    <RouterLink to="/terms/" class="mobile-drawer-link" @click="closeDrawer(false)">
+      <span>Syarat &amp; Ketentuan</span>
       <StoreIcon name="chevron-right" :size="16" />
     </RouterLink>
   </nav>
 
-  <main id="main-content">
+  <main id="main-content" class="store-main" tabindex="-1">
     <slot />
   </main>
 
@@ -204,7 +243,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
           <p class="body-copy">
             {{ cms.contactInfo.address }}, <span data-config="storeCity">{{ cms.contactInfo.city }}</span>.
           </p>
-          <p class="body-copy" style="font-size: 0.84rem;">
+          <p class="meta-copy">
             {{ cms.contactInfo.operatingHours }}
           </p>
         </div>
@@ -216,6 +255,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
               <RouterLink :to="`/category/${cat.id}/`" class="footer-link">{{ cat.title }}</RouterLink>
             </li>
             <li><RouterLink to="/catalog/" class="footer-link">Semua Produk</RouterLink></li>
+            <li><RouterLink to="/wishlist/" class="footer-link">Daftar Favorit ({{ cart.wishlistIds.length }})</RouterLink></li>
           </ul>
         </div>
 
@@ -226,6 +266,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
             <li><RouterLink to="/contact/" class="footer-link">Hubungi Kami</RouterLink></li>
             <li><RouterLink to="/shipping-policy/" class="footer-link">Kebijakan Pengiriman</RouterLink></li>
             <li><RouterLink to="/return-policy/" class="footer-link">Kebijakan Pengembalian</RouterLink></li>
+            <li><RouterLink to="/privacy-policy/" class="footer-link">Kebijakan Privasi</RouterLink></li>
+            <li><RouterLink to="/terms/" class="footer-link">Syarat &amp; Ketentuan</RouterLink></li>
             <li><RouterLink to="/offline/" class="footer-link">Akses Katalog Offline</RouterLink></li>
           </ul>
         </div>
@@ -251,7 +293,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
 
       <div class="footer-bottom">
         <span>
-          &copy; <span id="footer-year">{{ currentYear }}</span>
+          &copy; <span id="footer-year">{{ currentYear }}</span>{{ ' ' }}
           <span data-config="footerCopyright">{{ cms.footerInfo.copyright }}</span>
         </span>
         <div class="footer-payment-tags" aria-label="Metode konfirmasi pembayaran tersedia">

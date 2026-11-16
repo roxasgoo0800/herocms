@@ -25,7 +25,7 @@ const router = useRouter();
 const cart = useCartStore();
 const cms = useStoreCmsStore();
 
-const validCategories = ['all', 'tas', 'pakaian', 'kerja', 'kuliner'];
+const validCategories = computed(() => ['all', ...cms.categories.map(c => c.id)]);
 const validAvailability: AvailabilityFilter[] = ['all', 'in-stock', 'out-of-stock'];
 const validSorts: SortOption[] = ['recommended', 'newest', 'price-asc', 'price-desc', 'discount'];
 
@@ -58,7 +58,7 @@ function parseFromQuery(query: LocationQuery) {
 
   return {
     q: typeof query.q === 'string' ? query.q : '',
-    category: validCategories.includes(qCat) ? qCat : 'all',
+    category: validCategories.value.includes(qCat) ? qCat : 'all',
     minPrice: sanitizePriceString(query.minPrice),
     maxPrice: sanitizePriceString(query.maxPrice),
     availability: validAvailability.includes(qAvail as AvailabilityFilter)
@@ -565,7 +565,7 @@ onUnmounted(() => {
             </span>
           </button>
 
-          <div v-if="cms.catalogConfig.enableSort" class="catalog-select-wrap">
+          <div v-if="cms.catalogConfig.enableSort" class="catalog-select-wrap catalog-sort-wrap">
             <label for="catalog-sort" class="skip-link">Urutkan produk</label>
             <select
               id="catalog-sort"
@@ -598,7 +598,7 @@ onUnmounted(() => {
       </div>
 
       <div v-if="activeFilterChips.length > 0" class="active-filters-strip" aria-label="Ringkasan filter aktif">
-        <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">Filter Aktif:</span>
+        <span style="font-size: 0.84rem; font-weight: 700; color: var(--text-muted);">Filter Aktif:</span>
         <button
           v-for="chip in activeFilterChips"
           :key="chip.key"
@@ -708,7 +708,7 @@ onUnmounted(() => {
                   type="button"
                   class="chip-btn pagination-num-btn"
                   :aria-current="currentPage === p ? 'page' : undefined"
-                  :aria-pressed="currentPage === p ? 'true' : 'false'"
+                  :aria-label="`Halaman ${p}`"
                   @click="goToPage(p)"
                 >
                   {{ p }}

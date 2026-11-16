@@ -82,7 +82,7 @@ const workshopProcess = [
           <span class="store-kicker">Profil Bengkel &amp; Prinsip Produksi</span>
           <h1 class="store-display-title">Barang Harian yang Dibangun dari Material Jujur</h1>
           <p class="lead-copy">
-            {{ cms.siteConfig.siteName }} beroperasi dari bengkel kecil di Cihapit, Bandung. Kami bekerja langsung bersama penjahit kanvas, perajin kulit nabati, penenun linen, dan penyangrai kopi untuk menghasilkan barang harian yang tahan bertahun-tahun tanpa produksi massal berlebih.
+            {{ cms.brandName }} beroperasi dari bengkel kami di {{ cms.contactInfo.address }}, {{ cms.contactInfo.city }}. Kami bekerja langsung bersama penjahit kanvas, perajin kulit nabati, penenun linen, dan penyangrai kopi untuk menghasilkan barang harian yang tahan bertahun-tahun tanpa produksi massal berlebih.
           </p>
           <p class="body-copy">
             Setiap produk hanya dibuat dalam batch kecil dengan penomoran SKU yang jelas, rincian berat gram aktual, serta pemeriksaan jahitan satu per satu sebelum dikirimkan kepada pembeli.

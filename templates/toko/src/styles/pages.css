@@ -36,19 +36,19 @@
 
 .spec-cell-label {
   display: block;
-  font-size: 0.71rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
   margin-bottom: 4px;
 }
 
 .hero-spec-strip strong {
-  font-size: 0.9rem;
+  font-size: 0.94rem;
   color: var(--text-primary);
   display: block;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .lookbook-frame {
@@ -79,9 +79,9 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   color: var(--text-muted);
   border-top: 1px solid var(--border-subtle);
 }
@@ -96,7 +96,7 @@
 .category-visual-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
+  gap: 20px;
 }
 
 .category-visual-card {
@@ -126,7 +126,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--transition-media);
 }
 
 .category-visual-card:hover .category-img-wrap img {
@@ -134,30 +134,32 @@
 }
 
 .category-card-meta {
-  padding: 15px 16px;
-  display: grid;
-  gap: 5px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
 }
 
 .category-card-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   color: var(--text-muted);
 }
 
 .category-card-meta h3 {
   font-family: var(--font-serif);
-  font-size: 1.04rem;
+  font-size: 1.08rem;
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .category-card-meta p {
-  font-size: 0.83rem;
+  font-size: var(--text-sm);
   color: var(--text-muted);
-  line-height: 1.48;
+  line-height: 1.5;
 }
 
 /* Asymmetric Flagship Spotlight */
@@ -378,11 +380,11 @@
 
 .detail-tab-btn {
   min-height: 44px;
-  padding: 0 10px;
+  padding: 0 12px;
   border: none;
   border-bottom: 2px solid transparent;
   background: transparent;
-  font-size: 0.83rem;
+  font-size: var(--text-sm);
   font-weight: 600;
   white-space: nowrap;
   color: var(--text-muted);
@@ -398,7 +400,8 @@
   padding: 16px 0 4px;
   display: grid;
   gap: 10px;
-  font-size: 0.9rem;
+  font-size: var(--text-base);
+  line-height: 1.62;
   color: var(--text-secondary);
 }
 
@@ -503,13 +506,13 @@
 
 /* Phase 04B: Editorial Category Material Line & Spotlight Gallery Strip */
 .category-card-material {
-  margin-top: 6px;
-  padding-top: 8px;
+  margin-top: auto;
+  padding-top: 10px;
   border-top: 1px solid var(--border-subtle);
-  font-size: 0.74rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   color: var(--accent-text);
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .spotlight-media-col {
@@ -632,13 +635,12 @@
   left: 12px;
   padding: 4px 10px;
   border-radius: var(--radius-sm);
-  background: var(--bg-nav);
+  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: var(--text-xs);
   font-weight: 700;
-  backdrop-filter: blur(8px);
 }
 
 .gallery-nav-btn {
@@ -647,8 +649,7 @@
   transform: translateY(-50%);
   min-width: 44px;
   min-height: 44px;
-  background: var(--bg-nav);
-  backdrop-filter: blur(8px);
+  background: var(--bg-surface);
   border: 1px solid var(--border-strong);
 }
 
@@ -670,7 +671,7 @@
   margin-top: 14px;
   border-top: 1px solid var(--border-subtle);
   border-bottom: 1px solid var(--border-subtle);
-  font-size: 0.83rem;
+  font-size: var(--text-sm);
   color: var(--text-secondary);
 }
 
@@ -761,7 +762,7 @@
   background: transparent;
   color: var(--text-primary);
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: var(--text-base);
   text-align: left;
   display: flex;
   align-items: center;
@@ -778,30 +779,26 @@
   padding: 0 0 14px;
 }
 
-.sample-disclaimer-badge {
+.field-note-badge {
   display: inline-flex;
   align-items: center;
   padding: 4px 10px;
   border-radius: var(--radius-sm);
   background: var(--bg-cream);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
-  font-size: 0.74rem;
+  font-size: var(--text-xs);
   font-weight: 700;
 }
 
-.sample-disclaimer-note {
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: var(--bg-cream);
-  border: 1px dashed var(--border-strong);
-  font-size: 0.8rem;
+.field-note-intro {
+  font-size: var(--text-sm);
   color: var(--text-muted);
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
-.sample-review-card {
-  padding: 14px;
+.field-note-card {
+  padding: 16px;
   border-radius: var(--radius-md);
   background: var(--bg-canvas);
   border: 1px solid var(--border-subtle);
@@ -945,13 +942,19 @@
 
 .catalog-layout-grid {
   display: grid;
-  grid-template-columns: 276px minmax(0, 1fr);
+  grid-template-columns: 264px minmax(0, 1fr);
   gap: 28px;
   align-items: start;
 }
 
 .catalog-layout-grid.is-sidebar-collapsed {
   grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1260px) {
+  .catalog-layout-grid.is-sidebar-collapsed .catalog-product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .catalog-sidebar {
@@ -1120,9 +1123,15 @@
 }
 
 .pagination-num-btn {
-  min-width: 42px;
-  min-height: 42px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0 12px;
+}
+
+.pagination-num-btn[aria-current="page"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
 }
 
 .filter-drawer-backdrop {

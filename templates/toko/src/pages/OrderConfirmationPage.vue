@@ -106,8 +106,8 @@ function clearCartAfterDispatch() {
               >
                 <img :src="item.imageUrl" :alt="item.name" style="width: 60px; height: 46px; object-fit: cover; border-radius: var(--radius-sm);" />
                 <div>
-                  <strong style="display: block; font-size: 0.92rem;">{{ item.name }}</strong>
-                  <span class="body-copy" style="font-size: 0.8rem;">
+                  <strong style="display: block; font-size: 0.96rem;">{{ item.name }}</strong>
+                  <span class="body-copy" style="font-size: 0.84rem;">
                     {{ item.variantLabel }} | <span class="spec-mono">{{ item.sku }}</span> | {{ item.quantity }} x {{ formatRupiah(item.unitPrice) }}
                   </span>
                 </div>
@@ -131,7 +131,7 @@ function clearCartAfterDispatch() {
             </div>
           </div>
 
-          <aside class="summary-box" style="display: grid; gap: 14px; align-content: start;">
+          <aside class="summary-box summary-box--sticky" style="display: grid; gap: 14px; align-content: start;">
             <h2 class="store-sub-title">Data Pengiriman &amp; Teks WhatsApp</h2>
             <div class="spotlight-spec-table" style="margin: 0;">
               <div class="spotlight-spec-row">
@@ -157,7 +157,7 @@ function clearCartAfterDispatch() {
             </div>
 
             <pre
-              style="white-space: pre-wrap; padding: 12px; border-radius: var(--radius-md); background: var(--bg-cream); border: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 0.78rem; margin: 0; line-height: 1.5;"
+              style="white-space: pre-wrap; padding: 12px; border-radius: var(--radius-md); background: var(--bg-cream); border: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 0.84rem; margin: 0; line-height: 1.5;"
             >{{ order.messageText }}</pre>
 
             <div style="display: flex; flex-wrap: wrap; gap: 10px;">

@@ -12,26 +12,62 @@ const senderName = ref('');
 const senderContact = ref('');
 const topic = ref('Pertanyaan Produk & Stok');
 const message = ref('');
+const fieldErrors = ref<Record<string, string>>({});
 const formError = ref('');
 const preparedMessage = ref<{ waUrl: string; mailtoUrl: string; previewText: string } | null>(null);
 
 const cleanWaNumber = computed(() => cms.contactInfo.whatsappNumber.replace(/[^0-9]/g, '') || '6281234567890');
 
+function clearFieldError(key: string) {
+  if (fieldErrors.value[key]) {
+    const next = { ...fieldErrors.value };
+    delete next[key];
+    fieldErrors.value = next;
+  }
+}
+
+function validateContactForm(): boolean {
+  const errs: Record<string, string> = {};
+  const name = senderName.value.trim();
+  const contact = senderContact.value.trim();
+  const body = message.value.trim();
+
+  if (name.length < 2) {
+    errs['contact-name'] = 'Nama lengkap minimal 2 karakter.';
+  }
+  const phoneDigits = contact.replace(/[^0-9]/g, '');
+  const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+  const isValidPhone = /^(08|628)[0-9]{7,12}$/.test(phoneDigits);
+  if (!isValidEmail && !isValidPhone) {
+    errs['contact-reply'] = 'Masukkan nomor WhatsApp aktif (08.../628...) atau alamat email yang valid.';
+  }
+  if (body.length < 10) {
+    errs['contact-message'] = 'Tuliskan isi pesan minimal 10 karakter agar tim kami dapat membantu dengan tepat.';
+  }
+
+  fieldErrors.value = errs;
+  return Object.keys(errs).length === 0;
+}
+
 function handleContactSubmit() {
   formError.value = '';
   preparedMessage.value = null;
+
+  if (!validateContactForm()) {
+    formError.value = 'Mohon periksa kolom yang ditandai sebelum menyiapkan pesan Anda.';
+    const firstKey = Object.keys(fieldErrors.value)[0];
+    if (firstKey) {
+      document.getElementById(firstKey)?.focus();
+    }
+    return;
+  }
 
   const name = senderName.value.trim();
   const contact = senderContact.value.trim();
   const body = message.value.trim();
 
-  if (name.length < 2 || contact.length < 5 || body.length < 10) {
-    formError.value = 'Mohon lengkapi nama Anda, kontak (WhatsApp atau email), serta isi pesan minimal 10 karakter.';
-    return;
-  }
-
   const previewText = [
-    `Halo ${cms.siteConfig.siteName},`,
+    `Halo ${cms.brandName},`,
     `Nama: ${name}`,
     `Kontak: ${contact}`,
     `Topik: ${topic.value}`,
@@ -115,17 +151,45 @@ function handleContactSubmit() {
           </div>
         </div>
 
-        <form class="summary-box" novalidate style="display: grid; gap: 14px;" @submit.prevent="handleContactSubmit">
+        <form id="contact-form" class="summary-box" novalidate style="display: grid; gap: 14px;" @submit.prevent="handleContactSubmit">
           <h2 class="store-sub-title">Kirim Pesan atau Konsultasi</h2>
 
           <div>
             <label for="contact-name" class="field-label">Nama Lengkap *</label>
-            <input id="contact-name" v-model="senderName" type="text" class="input-field" style="width: 100%;" placeholder="Nama Anda" required />
+            <input
+              id="contact-name"
+              v-model="senderName"
+              type="text"
+              class="input-field"
+              style="width: 100%;"
+              placeholder="Nama Anda"
+              required
+              :aria-invalid="Boolean(fieldErrors['contact-name'])"
+              :aria-describedby="fieldErrors['contact-name'] ? 'err-contact-name' : undefined"
+              @input="clearFieldError('contact-name')"
+            />
+            <p v-if="fieldErrors['contact-name']" id="err-contact-name" class="field-error-text" role="alert">
+              {{ fieldErrors['contact-name'] }}
+            </p>
           </div>
 
           <div>
             <label for="contact-reply" class="field-label">Nomor WhatsApp atau Email Balasan *</label>
-            <input id="contact-reply" v-model="senderContact" type="text" class="input-field" style="width: 100%;" placeholder="0812... atau nama@domain.com" required />
+            <input
+              id="contact-reply"
+              v-model="senderContact"
+              type="text"
+              class="input-field"
+              style="width: 100%;"
+              placeholder="0812... atau nama@domain.com"
+              required
+              :aria-invalid="Boolean(fieldErrors['contact-reply'])"
+              :aria-describedby="fieldErrors['contact-reply'] ? 'err-contact-reply' : undefined"
+              @input="clearFieldError('contact-reply')"
+            />
+            <p v-if="fieldErrors['contact-reply']" id="err-contact-reply" class="field-error-text" role="alert">
+              {{ fieldErrors['contact-reply'] }}
+            </p>
           </div>
 
           <div>
@@ -146,7 +210,13 @@ function handleContactSubmit() {
               class="textarea-field"
               placeholder="Tuliskan nama produk, ukuran atau jumlah yang ingin ditanyakan..."
               required
+              :aria-invalid="Boolean(fieldErrors['contact-message'])"
+              :aria-describedby="fieldErrors['contact-message'] ? 'err-contact-message' : undefined"
+              @input="clearFieldError('contact-message')"
             ></textarea>
+            <p v-if="fieldErrors['contact-message']" id="err-contact-message" class="field-error-text" role="alert">
+              {{ fieldErrors['contact-message'] }}
+            </p>
           </div>
 
           <button type="submit" class="btn-primary">Siapkan Pesan</button>
@@ -158,7 +228,7 @@ function handleContactSubmit() {
 
           <div v-else-if="preparedMessage" class="summary-box" style="background: var(--bg-cream); display: grid; gap: 10px;" role="status">
             <strong>Format Pesan Siap Dikirim</strong>
-            <pre style="white-space: pre-wrap; font-family: var(--font-mono); font-size: 0.78rem; margin: 0;">{{ preparedMessage.previewText }}</pre>
+            <pre style="white-space: pre-wrap; font-family: var(--font-mono); font-size: 0.81rem; margin: 0;">{{ preparedMessage.previewText }}</pre>
             <div style="display: flex; flex-wrap: wrap; gap: 10px;">
               <a :href="preparedMessage.waUrl" target="_blank" rel="noopener noreferrer" class="btn-primary">
                 <StoreIcon name="whatsapp" :size="16" />
