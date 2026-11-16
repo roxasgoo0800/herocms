@@ -17,6 +17,7 @@ type TemplateSeedParams struct {
 	AccentColor  string            `json:"accent_color"`
 	CustomHTML   string            `json:"custom_html,omitempty"`
 	Pages        map[string]string `json:"pages,omitempty"`
+	Files        map[string]string `json:"files,omitempty"`
 }
 
 // GenerateWebsiteHTML renders a complete, responsive, modern website based on the chosen template & parameters

@@ -39,6 +39,7 @@ type TenantDeployParams struct {
 	AccentColor  string            `json:"accent_color,omitempty"`
 	CustomHTML   string            `json:"custom_html,omitempty"`
 	Pages        map[string]string `json:"pages,omitempty"`
+	Files        map[string]string `json:"files,omitempty"`
 }
 
 // ContainerSummary holds tenant container overview
@@ -215,6 +216,7 @@ func (p *Provisioner) DeployTenantContainer(ctx context.Context, params TenantDe
 			AccentColor:  params.AccentColor,
 			CustomHTML:   params.CustomHTML,
 			Pages:        params.Pages,
+			Files:        params.Files,
 		})
 	}
 

@@ -6,6 +6,20 @@ Dokumen ini memuat catatan riwayat perubahan versi (*Changelog*) dan buku catata
 
 ## 📑 1. Daftar Riwayat Rilis (Release Ledger)
 
+### [03-orchestrator-v1.3.0] - 16 November 2026
+**Tipe Rilis**: Feature & Safety Enhancement (Independent Template Bundle Deployment & Atomic Backup/Rollback)  
+**Status**: Production Ready & Stable  
+**PIC Tim**: Platform Engineering Team
+
+#### 🌟 Ringkasan Rilis
+1. **Dukungan Deployment Multi-File Proyek Template Independen (`storage.SeedTenantWebsite` & `docker.Provisioner`)**:
+   - Menambahkan field `Files map[string]string` pada `TemplateSeedParams`, `TenantDeployParams`, dan `DeployRequest` untuk menulis seluruh artefak build (`dist/`, HTML, CSS, JS, JSON, dan aset base64) ke root web kontainer `public/` secara konsisten dengan preview.
+   - Menerapkan sanitasi path relatif (`sanitizeRelativeAssetPath`) untuk mencegah path traversal di tingkat penulisan file kontainer.
+2. **Snapshot Backup Otomatis & Endpoint Rollback (`storage.RestoreBackupWebsite` & `POST /api/v1/containers/:id/rollback`)**:
+   - Membuat salinan otomatis isi `public/` sebelumnya ke `data/.template_backup/latest` sebelum `SeedTenantWebsite` menerapkan template baru, sehingga pengguna dapat melakukan pemulihan (*rollback*) kapan saja.
+
+---
+
 ### [03-orchestrator-v1.2.5] - 14 November 2026
 **Tipe Rilis**: Bugfix & Storage Write-Probe Hardening (`TENANT_STORAGE_BASE` permission check)  
 **Status**: Production Ready & Stable  

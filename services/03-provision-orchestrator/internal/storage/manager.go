@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"encoding/base64"
 	"fmt"
 	"io/fs"
 	"log"
@@ -363,7 +364,7 @@ func (m *Manager) SetMaintenanceHTML(tenantID, subdomain, message, eta string, e
 	return os.WriteFile(indexPath, []byte(defaultHTML), 0644)
 }
 
-// SeedTenantWebsite generates and writes the initial HTML for a tenant website based on chosen template
+// SeedTenantWebsite generates and writes the initial HTML or built independent project files for a tenant website
 func (m *Manager) SeedTenantWebsite(tenantID string, p TemplateSeedParams) error {
 	cleanID, err := SanitizeTenantID(tenantID)
 	if err != nil {
@@ -373,9 +374,54 @@ func (m *Manager) SeedTenantWebsite(tenantID string, p TemplateSeedParams) error
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	publicPath := filepath.Join(m.baseDir, cleanID, "public")
+	tenantRoot := filepath.Join(m.baseDir, cleanID)
+	publicPath := filepath.Join(tenantRoot, "public")
 	if err := os.MkdirAll(publicPath, 0775); err != nil {
 		return fmt.Errorf("failed to ensure public dir: %w", err)
+	}
+
+	// Snapshot existing public files before replacing so rollback is always safe
+	if _, err := os.Stat(filepath.Join(publicPath, "index.html")); err == nil {
+		backupDir := filepath.Join(tenantRoot, "data", ".template_backup", "latest")
+		_ = os.RemoveAll(backupDir)
+		_ = copyDirRecursive(publicPath, backupDir)
+	}
+
+	// Priority 1: Real independent template build files (from templates/<slug>/dist)
+	if len(p.Files) > 0 {
+		// Clean stale built assets in publicPath while keeping uploads/data untouched
+		_ = removeDirContents(publicPath)
+		written := 0
+		for relPath, content := range p.Files {
+			cleanRel, err := sanitizePublicRelPath(relPath)
+			if err != nil {
+				log.Printf("[STORAGE SECURITY] Rejected unsafe file path %q: %v", relPath, err)
+				continue
+			}
+			targetPath := filepath.Join(publicPath, cleanRel)
+			if err := os.MkdirAll(filepath.Dir(targetPath), 0775); err != nil {
+				return fmt.Errorf("failed to create subdir for %s: %w", cleanRel, err)
+			}
+			var rawBytes []byte
+			if strings.HasPrefix(content, "base64:") {
+				decoded, decErr := base64.StdEncoding.DecodeString(strings.TrimPrefix(content, "base64:"))
+				if decErr != nil {
+					return fmt.Errorf("failed to decode base64 asset %s: %w", cleanRel, decErr)
+				}
+				rawBytes = decoded
+			} else {
+				rawBytes = []byte(content)
+			}
+			if err := os.WriteFile(targetPath, rawBytes, 0644); err != nil {
+				return fmt.Errorf("failed to write template file %s: %w", cleanRel, err)
+			}
+			written++
+		}
+		if idxBytes, err := os.ReadFile(filepath.Join(publicPath, "index.html")); err == nil {
+			_ = os.WriteFile(filepath.Join(publicPath, "index.html.live"), idxBytes, 0644)
+		}
+		log.Printf("[STORAGE SEEDED] Independent template '%s' (%d built files) deployed for tenant %s", p.TemplateName, written, cleanID)
+		return nil
 	}
 
 	htmlContent := GenerateWebsiteHTML(p)
@@ -410,6 +456,81 @@ func (m *Manager) SeedTenantWebsite(tenantID string, p TemplateSeedParams) error
 
 	log.Printf("[STORAGE SEEDED] Website template '%s' (category: %s, site: %s, sub-pages: %d) seeded for tenant %s", p.TemplateName, p.Category, p.SiteName, len(p.Pages), cleanID)
 	return nil
+}
+
+// RestoreBackupWebsite rolls back a tenant's public directory to the previous snapshot
+func (m *Manager) RestoreBackupWebsite(tenantID string) error {
+	cleanID, err := SanitizeTenantID(tenantID)
+	if err != nil {
+		return err
+	}
+
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	tenantRoot := filepath.Join(m.baseDir, cleanID)
+	backupDir := filepath.Join(tenantRoot, "data", ".template_backup", "latest")
+	if _, err := os.Stat(backupDir); os.IsNotExist(err) {
+		return fmt.Errorf("no template backup snapshot available for tenant %s", cleanID)
+	}
+
+	publicPath := filepath.Join(tenantRoot, "public")
+	_ = os.MkdirAll(publicPath, 0775)
+	_ = removeDirContents(publicPath)
+	if err := copyDirRecursive(backupDir, publicPath); err != nil {
+		return fmt.Errorf("failed to restore backup snapshot: %w", err)
+	}
+	log.Printf("[STORAGE ROLLBACK] Restored previous website snapshot for tenant %s", cleanID)
+	return nil
+}
+
+func sanitizePublicRelPath(rel string) (string, error) {
+	trimmed := strings.TrimSpace(rel)
+	trimmed = strings.ReplaceAll(trimmed, "\\", "/")
+	trimmed = strings.TrimPrefix(trimmed, "/")
+	if trimmed == "" {
+		return "", fmt.Errorf("empty relative path")
+	}
+	cleaned := filepath.Clean(trimmed)
+	if cleaned == "." || strings.HasPrefix(cleaned, "..") || filepath.IsAbs(cleaned) || strings.Contains(cleaned, ".."+string(filepath.Separator)) {
+		return "", fmt.Errorf("path traversal rejected: %s", rel)
+	}
+	return cleaned, nil
+}
+
+func removeDirContents(dir string) error {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return err
+	}
+	for _, entry := range entries {
+		_ = os.RemoveAll(filepath.Join(dir, entry.Name()))
+	}
+	return nil
+}
+
+func copyDirRecursive(src, dst string) error {
+	return filepath.WalkDir(src, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, relErr := filepath.Rel(src, path)
+		if relErr != nil {
+			return relErr
+		}
+		target := filepath.Join(dst, rel)
+		if d.IsDir() {
+			return os.MkdirAll(target, 0775)
+		}
+		data, readErr := os.ReadFile(path)
+		if readErr != nil {
+			return readErr
+		}
+		if mkErr := os.MkdirAll(filepath.Dir(target), 0775); mkErr != nil {
+			return mkErr
+		}
+		return os.WriteFile(target, data, 0644)
+	})
 }
 
 // SetSiteHTML updates index.html directly for a tenant

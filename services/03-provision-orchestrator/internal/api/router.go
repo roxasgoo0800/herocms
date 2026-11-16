@@ -20,19 +20,20 @@ import (
 
 // DeployRequest defines payload for deploying a tenant container
 type DeployRequest struct {
-	TenantID     string `json:"tenant_id" binding:"required"`
-	SiteID       string `json:"site_id" binding:"required"`
-	Subdomain    string `json:"subdomain" binding:"required"`
-	CustomDomain string `json:"custom_domain,omitempty"`
-	VersionHash  string `json:"version_hash" binding:"required"`
-	SiteName     string `json:"site_name,omitempty"`
-	TemplateName string `json:"template_name,omitempty"`
-	Category     string `json:"category,omitempty"`
+	TenantID     string            `json:"tenant_id" binding:"required"`
+	SiteID       string            `json:"site_id" binding:"required"`
+	Subdomain    string            `json:"subdomain" binding:"required"`
+	CustomDomain string            `json:"custom_domain,omitempty"`
+	VersionHash  string            `json:"version_hash" binding:"required"`
+	SiteName     string            `json:"site_name,omitempty"`
+	TemplateName string            `json:"template_name,omitempty"`
+	Category     string            `json:"category,omitempty"`
 	RoleHeadline string            `json:"role_headline,omitempty"`
 	BioIntro     string            `json:"bio_intro,omitempty"`
 	AccentColor  string            `json:"accent_color,omitempty"`
 	CustomHTML   string            `json:"custom_html,omitempty"`
 	Pages        map[string]string `json:"pages,omitempty"`
+	Files        map[string]string `json:"files,omitempty"`
 }
 
 // StorageProvisionRequest defines payload for storage creation
@@ -136,6 +137,7 @@ func SetupRouter(
 				AccentColor:  req.AccentColor,
 				CustomHTML:   req.CustomHTML,
 				Pages:        req.Pages,
+				Files:        req.Files,
 			})
 			if err != nil {
 				c.JSON(http.StatusInternalServerError, gin.H{
@@ -282,16 +284,17 @@ func SetupRouter(
 		api.POST("/containers/:id/template", func(c *gin.Context) {
 			id := c.Param("id")
 			var req struct {
-				TenantID     string `json:"tenant_id"`
-				Subdomain    string `json:"subdomain"`
-				SiteName     string `json:"site_name"`
-				TemplateName string `json:"template_name"`
-				Category     string `json:"category"`
-				RoleHeadline string `json:"role_headline"`
-				BioIntro     string `json:"bio_intro"`
+				TenantID     string            `json:"tenant_id"`
+				Subdomain    string            `json:"subdomain"`
+				SiteName     string            `json:"site_name"`
+				TemplateName string            `json:"template_name"`
+				Category     string            `json:"category"`
+				RoleHeadline string            `json:"role_headline"`
+				BioIntro     string            `json:"bio_intro"`
 				AccentColor  string            `json:"accent_color"`
 				CustomHTML   string            `json:"custom_html,omitempty"`
 				Pages        map[string]string `json:"pages,omitempty"`
+				Files        map[string]string `json:"files,omitempty"`
 			}
 			if err := c.ShouldBindJSON(&req); err != nil {
 				c.JSON(http.StatusBadRequest, gin.H{"error": err.Error(), "code": "ERR_INVALID_PAYLOAD"})
@@ -313,6 +316,7 @@ func SetupRouter(
 					AccentColor:  req.AccentColor,
 					CustomHTML:   req.CustomHTML,
 					Pages:        req.Pages,
+					Files:        req.Files,
 				}); err != nil {
 					c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error(), "code": "ERR_APPLY_TEMPLATE_FAILED"})
 					return
@@ -343,6 +347,36 @@ func SetupRouter(
 				"tenant_id":     tenantID,
 				"template_name": req.TemplateName,
 				"category":      req.Category,
+			})
+		})
+
+		// Rollback Website Template to Previous Backup Snapshot
+		api.POST("/containers/:id/rollback", func(c *gin.Context) {
+			id := c.Param("id")
+			var req struct {
+				TenantID string `json:"tenant_id"`
+			}
+			_ = c.ShouldBindJSON(&req)
+			tenantID := req.TenantID
+			if tenantID == "" {
+				tenantID = id
+			}
+			if sm == nil {
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "storage manager unavailable"})
+				return
+			}
+			if err := sm.RestoreBackupWebsite(tenantID); err != nil {
+				c.JSON(http.StatusNotFound, gin.H{"error": err.Error(), "code": "ERR_ROLLBACK_UNAVAILABLE"})
+				return
+			}
+			if rm != nil {
+				nowStr := time.Now().Format("15:04:05")
+				_ = rm.PushLog(c.Request.Context(), tenantID, id, fmt.Sprintf("[%s] ↩️ [ROLLBACK] Snapshot website sebelumnya berhasil dipulihkan", nowStr))
+			}
+			c.JSON(http.StatusOK, gin.H{
+				"status":       "rolled_back",
+				"container_id": id,
+				"tenant_id":    tenantID,
 			})
 		})
 

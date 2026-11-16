@@ -82,3 +82,63 @@ func TestStorageManager_ProvisionAndPurge(t *testing.T) {
 		t.Errorf("expected %s to be purged, but it still exists", info.BasePath)
 	}
 }
+
+func TestStorageManager_IndependentTemplateFilesAndRollback(t *testing.T) {
+	tempBase := t.TempDir()
+	sm, err := NewManager(tempBase)
+	if err != nil {
+		t.Fatalf("failed to create storage manager: %v", err)
+	}
+
+	tenantID := "tenant_tpl_test"
+	info, err := sm.ProvisionTenantStorage(tenantID)
+	if err != nil {
+		t.Fatalf("failed to provision storage: %v", err)
+	}
+
+	// Write an initial index.html
+	initialHTML := "<html><body>Original Site</body></html>"
+	if err := sm.SetSiteHTML(tenantID, initialHTML); err != nil {
+		t.Fatalf("failed to set initial html: %v", err)
+	}
+
+	// Seed independent project built files + malicious traversal path
+	err = sm.SeedTenantWebsite(tenantID, TemplateSeedParams{
+		SiteName:     "Enterprise Test",
+		TemplateName: "Enterprise Corporate & Service Suite",
+		Files: map[string]string{
+			"index.html":        "<html><body>Enterprise Home</body></html>",
+			"about/index.html":  "<html><body>About Enterprise</body></html>",
+			"assets/app.css":    "body { color: #111; }",
+			"../outside.txt":    "should be rejected",
+			"../../etc/passwd":  "should be rejected",
+		},
+	})
+	if err != nil {
+		t.Fatalf("failed to seed independent template files: %v", err)
+	}
+
+	// Verify legitimate files exist
+	idxBytes, err := os.ReadFile(filepath.Join(info.PublicPath, "index.html"))
+	if err != nil || string(idxBytes) != "<html><body>Enterprise Home</body></html>" {
+		t.Fatalf("unexpected index.html content: %s (err=%v)", string(idxBytes), err)
+	}
+	aboutBytes, err := os.ReadFile(filepath.Join(info.PublicPath, "about", "index.html"))
+	if err != nil || string(aboutBytes) != "<html><body>About Enterprise</body></html>" {
+		t.Fatalf("unexpected about/index.html content: %s (err=%v)", string(aboutBytes), err)
+	}
+
+	// Verify traversal file was NOT written outside publicPath
+	if _, err := os.Stat(filepath.Join(info.BasePath, "outside.txt")); !os.IsNotExist(err) {
+		t.Fatalf("[SECURITY] path traversal wrote file outside public directory!")
+	}
+
+	// Test rollback restores original HTML
+	if err := sm.RestoreBackupWebsite(tenantID); err != nil {
+		t.Fatalf("rollback failed: %v", err)
+	}
+	restoredBytes, err := os.ReadFile(filepath.Join(info.PublicPath, "index.html"))
+	if err != nil || string(restoredBytes) != initialHTML {
+		t.Fatalf("expected restored html %q, got %q", initialHTML, string(restoredBytes))
+	}
+}
