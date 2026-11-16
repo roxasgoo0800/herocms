@@ -212,12 +212,15 @@ services:
       dockerfile: Dockerfile
     container_name: herocms_dashboard_cms
     restart: unless-stopped
+    volumes:
+      - ./templates:/app/templates:ro
     networks:
       - herocms_internal_net
       - herocms_edge_net
     environment:
       PORT: 8085
       DIST_DIR: /app/dist
+      TEMPLATES_DIR: /app/templates
       GIN_MODE: release
       DB_HOST: postgres
       DB_PORT: 5432

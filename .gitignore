@@ -36,6 +36,7 @@ redpanda_data/
 minio_data/
 n8n_data/
 deploy/traefik/dynamic/tenants.yml
+services/03-provision-orchestrator/data/
 
 # IDE / OS
 .DS_Store
