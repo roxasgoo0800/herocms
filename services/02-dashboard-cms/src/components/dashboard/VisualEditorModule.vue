@@ -118,6 +118,7 @@ const {
   activeContainer,
   isPublishing,
   handlePublishChanges,
+  rollbackContainerTemplate,
   officialTemplates,
   aiPromptInput,
   isGeneratingAI,
@@ -228,6 +229,140 @@ type EditorViewMode = 'design' | 'preview' | 'code';
 const activeTool = ref<ActiveTool>('select');
 const editorViewMode = ref<EditorViewMode>('design');
 const activeLeftTab = ref<'blocks' | 'layers' | 'design' | 'ai'>('blocks');
+
+// Independent Website Project Mode Integration
+const SLUG_MAP: Record<string, string> = {
+  tpl_corporate_multipage: 'enterprise',
+  tpl_ecommerce_store: 'toko',
+  tpl_portfolio_pro: 'portfolio',
+  tpl_blog_editorial: 'editorial',
+  tpl_edu_lms: 'education',
+  tpl_business_catalog: 'umkm',
+  tpl_saas_startup: 'saas-startup',
+  tpl_creative_agency: 'creative-agency'
+};
+
+const independentTemplateMeta = computed(() => {
+  const tc = (activeContainer.value?.themeConfig || {}) as any;
+  const tid = tc.templateId;
+  const tslug = tc.templateSlug;
+  return officialTemplates.value.find(t =>
+    (tid && t.id === tid) ||
+    (tslug && t.slug === tslug) ||
+    (activeContainer.value?.templateName && t.title === activeContainer.value.templateName)
+  ) || null;
+});
+
+const independentTemplateSlug = computed(() => {
+  const tc = (activeContainer.value?.themeConfig || {}) as any;
+  if (tc.templateSlug) return String(tc.templateSlug);
+  if (independentTemplateMeta.value?.slug) return independentTemplateMeta.value.slug;
+  if (tc.templateId && SLUG_MAP[tc.templateId]) return SLUG_MAP[tc.templateId];
+  return '';
+});
+
+const isIndependentProject = computed(() => {
+  const tc = (activeContainer.value?.themeConfig || {}) as any;
+  return tc.templateMode === 'independent-project' && Boolean(independentTemplateSlug.value);
+});
+
+const useIndependentCanvasView = ref(true);
+const independentEditorRoute = ref('/');
+const editorTemplateIframeRef = ref<HTMLIFrameElement | null>(null);
+const isRollingBackTemplate = ref(false);
+
+const independentThemeMode = computed<'light' | 'dark'>({
+  get: () => {
+    const tc = (activeContainer.value?.themeConfig || {}) as any;
+    return tc.siteConfig?.themeMode === 'dark' || tc.themeMode === 'dark' ? 'dark' : 'light';
+  },
+  set: (val) => {
+    if (!activeContainer.value) return;
+    if (!activeContainer.value.themeConfig) activeContainer.value.themeConfig = {};
+    const tc = activeContainer.value.themeConfig as any;
+    tc.themeMode = val;
+    if (!tc.siteConfig) tc.siteConfig = {};
+    tc.siteConfig.themeMode = val;
+  }
+});
+
+const independentPwaConfig = computed(() => {
+  const c = activeContainer.value;
+  const tc = (c?.themeConfig || {}) as any;
+  const raw = (tc.siteConfig?.pwa || {}) as Record<string, any>;
+  const siteName = c?.name || 'HeroCMS App';
+  const shortName = raw.shortName || siteName.split(/\s+/).slice(0, 2).join(' ').slice(0, 14) || 'WebApp';
+  return {
+    enabled: raw.enabled !== false,
+    name: raw.name || siteName,
+    shortName,
+    description: raw.description || c?.bioIntro || `Aplikasi Web Progresif ${siteName}.`,
+    themeColor: raw.themeColor || c?.accentColor || '#2563eb',
+    backgroundColor: raw.backgroundColor || '#ffffff',
+    display: (raw.display || 'standalone') as 'standalone' | 'minimal-ui' | 'browser',
+    startUrl: raw.startUrl || '/',
+    iconUrl: raw.iconUrl || ''
+  };
+});
+
+const updateIndependentPwaField = (patch: Record<string, any>) => {
+  if (!activeContainer.value) return;
+  if (!activeContainer.value.themeConfig) activeContainer.value.themeConfig = {};
+  const tc = activeContainer.value.themeConfig as any;
+  if (!tc.siteConfig) tc.siteConfig = {};
+  tc.siteConfig.pwa = {
+    ...independentPwaConfig.value,
+    ...patch
+  };
+  syncIndependentEditorIframe();
+  triggerAutoSaveDraft();
+};
+
+const getIndependentPreviewUrl = (routePath: string = independentEditorRoute.value): string => {
+  const slug = independentTemplateSlug.value || 'enterprise';
+  let normalized = routePath || '/';
+  if (!normalized.startsWith('/')) normalized = '/' + normalized;
+  if (normalized !== '/' && !normalized.endsWith('/')) normalized += '/';
+  const c = activeContainer.value;
+  const params = new URLSearchParams();
+  if (c?.accentColor) params.set('accent', c.accentColor);
+  params.set('theme', independentThemeMode.value);
+  params.set('herocms_editor', '1');
+  return `/preview/templates/${slug}${normalized}?${params.toString()}`;
+};
+
+const syncIndependentEditorIframe = () => {
+  const c = activeContainer.value;
+  if (!c || !isIndependentProject.value) return;
+  try {
+    editorTemplateIframeRef.value?.contentWindow?.postMessage(
+      {
+        type: 'herocms:preview-config',
+        payload: {
+          siteName: c.name,
+          roleOrHeadline: c.roleOrHeadline,
+          bioIntro: c.bioIntro,
+          accentColor: c.accentColor,
+          themeMode: independentThemeMode.value,
+          pwa: independentPwaConfig.value
+        }
+      },
+      window.location.origin
+    );
+  } catch {
+    // Ignore cross-origin timing guard before iframe finishes mounting
+  }
+};
+
+const handleEditorRollbackTemplate = async () => {
+  if (!activeContainer.value?.id) return;
+  isRollingBackTemplate.value = true;
+  const ok = await rollbackContainerTemplate(activeContainer.value.id);
+  isRollingBackTemplate.value = false;
+  if (ok && editorTemplateIframeRef.value) {
+    editorTemplateIframeRef.value.src = `${getIndependentPreviewUrl(independentEditorRoute.value)}&_rb=${Date.now()}`;
+  }
+};
 const activeRightTab = ref<'layout' | 'appearance'>('layout');
 const isKatalogOpen = ref(false);
 
@@ -1941,16 +2076,41 @@ watch(
 // Watch container metadata and editor viewport to persist last edit position
 watch(
   [
+    () => activeContainer.value?.name,
     () => activeContainer.value?.roleOrHeadline,
     () => activeContainer.value?.bioIntro,
     () => activeContainer.value?.accentColor,
+    independentThemeMode,
     selectedBlockId,
     currentDevice,
     zoom
   ],
   () => {
+    if (isIndependentProject.value && activeContainer.value) {
+      if (!activeContainer.value.themeConfig) activeContainer.value.themeConfig = {};
+      (activeContainer.value.themeConfig as any).siteConfig = {
+        ...((activeContainer.value.themeConfig as any).siteConfig || {}),
+        siteName: activeContainer.value.name,
+        roleOrHeadline: activeContainer.value.roleOrHeadline,
+        bioIntro: activeContainer.value.bioIntro,
+        accentColor: activeContainer.value.accentColor,
+        themeMode: independentThemeMode.value
+      };
+      syncIndependentEditorIframe();
+    }
     triggerAutoSaveDraft();
   }
+);
+
+watch(
+  isIndependentProject,
+  (active) => {
+    if (active) {
+      independentEditorRoute.value = '/';
+      activeLeftTab.value = 'design';
+    }
+  },
+  { immediate: true }
 );
 
 watch(selectedBlockId, () => {
@@ -4833,16 +4993,203 @@ const canvasBlockHandlers = {
 
               <!-- Template Badge -->
               <div class="token-field-box" style="margin-top: 16px;">
-                <label class="token-lbl">Blueprint Terpasang</label>
+                <label class="token-lbl">{{ isIndependentProject ? 'Proyek Website Independen' : 'Blueprint Terpasang' }}</label>
                 <div class="blueprint-badge-box">
                   <div class="blueprint-icon-box">
                     <Layers :size="14" color="#ffffff" />
                   </div>
                   <div class="blueprint-meta">
                     <strong>{{ activeContainer.templateName }}</strong>
-                    <span>Dockerized cgroups runtime</span>
+                    <span>{{ isIndependentProject ? (independentTemplateMeta?.projectPath || 'templates/' + independentTemplateSlug) : 'Dockerized cgroups runtime' }}</span>
                   </div>
                 </div>
+              </div>
+
+              <!-- Independent Project Live Site Config & Route Switcher -->
+              <div v-if="isIndependentProject" class="independent-config-box">
+                <div class="independent-config-field">
+                  <label>Rute Halaman ({{ (independentTemplateMeta?.pages || multiPages).length }} halaman)</label>
+                  <div class="independent-page-pills">
+                    <button
+                      v-for="pg in (independentTemplateMeta?.pages || multiPages)"
+                      :key="pg.path || pg.id"
+                      type="button"
+                      class="independent-page-pill"
+                      :class="{ active: independentEditorRoute === pg.path }"
+                      @click="independentEditorRoute = pg.path || '/'; activePageId = pg.id"
+                    >
+                      {{ pg.title }}
+                    </button>
+                  </div>
+                </div>
+
+                <div class="independent-config-field">
+                  <label>Mode Tampilan Kanvas</label>
+                  <div class="independent-page-pills">
+                    <button
+                      type="button"
+                      class="independent-page-pill"
+                      :class="{ active: useIndependentCanvasView }"
+                      @click="useIndependentCanvasView = true"
+                    >
+                      Proyek Asli (Iframe)
+                    </button>
+                    <button
+                      type="button"
+                      class="independent-page-pill"
+                      :class="{ active: !useIndependentCanvasView }"
+                      @click="useIndependentCanvasView = false"
+                    >
+                      Kanvas Blok
+                    </button>
+                  </div>
+                </div>
+
+                <div class="independent-config-field">
+                  <label>Mode Tema Warna</label>
+                  <div class="independent-page-pills">
+                    <button
+                      type="button"
+                      class="independent-page-pill"
+                      :class="{ active: independentThemeMode === 'light' }"
+                      @click="independentThemeMode = 'light'"
+                    >
+                      Terang (Light)
+                    </button>
+                    <button
+                      type="button"
+                      class="independent-page-pill"
+                      :class="{ active: independentThemeMode === 'dark' }"
+                      @click="independentThemeMode = 'dark'"
+                    >
+                      Gelap (Dark)
+                    </button>
+                  </div>
+                </div>
+
+                <div class="independent-config-field">
+                  <label>Nama Situs / Brand</label>
+                  <input v-model="activeContainer.name" type="text" class="independent-config-input" />
+                </div>
+
+                <div class="independent-config-field">
+                  <label>Headline / Tagline Utama</label>
+                  <input v-model="activeContainer.roleOrHeadline" type="text" class="independent-config-input" />
+                </div>
+
+                <div class="independent-config-field">
+                  <label>Deskripsi Ringkas Situs</label>
+                  <textarea v-model="activeContainer.bioIntro" rows="3" class="independent-config-input"></textarea>
+                </div>
+
+                <!-- PWA Identity Configuration (Saved in siteConfig.pwa -> generated manifest.webmanifest on deploy) -->
+                <div class="independent-config-field" style="padding-top: 8px; border-top: 1px dashed #cbd5e1;">
+                  <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <label style="color: #0f172a; font-weight: 700;">Identitas PWA &amp; Manifest</label>
+                    <label style="display: flex; align-items: center; gap: 6px; font-size: 0.72rem; cursor: pointer;">
+                      <input
+                        type="checkbox"
+                        :checked="independentPwaConfig.enabled"
+                        @change="updateIndependentPwaField({ enabled: ($event.target as HTMLInputElement).checked })"
+                      />
+                      <span>Aktif</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="independent-config-field">
+                  <label>Nama Aplikasi PWA</label>
+                  <input
+                    type="text"
+                    class="independent-config-input"
+                    :value="independentPwaConfig.name"
+                    @input="updateIndependentPwaField({ name: ($event.target as HTMLInputElement).value })"
+                  />
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                  <div class="independent-config-field">
+                    <label>Short Name</label>
+                    <input
+                      type="text"
+                      maxlength="18"
+                      class="independent-config-input"
+                      :value="independentPwaConfig.shortName"
+                      @input="updateIndependentPwaField({ shortName: ($event.target as HTMLInputElement).value })"
+                    />
+                  </div>
+                  <div class="independent-config-field">
+                    <label>Display Mode</label>
+                    <select
+                      class="independent-config-input"
+                      :value="independentPwaConfig.display"
+                      @change="updateIndependentPwaField({ display: ($event.target as HTMLSelectElement).value })"
+                    >
+                      <option value="standalone">Standalone</option>
+                      <option value="minimal-ui">Minimal UI</option>
+                      <option value="browser">Browser</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                  <div class="independent-config-field">
+                    <label>Theme Color PWA</label>
+                    <input
+                      type="color"
+                      class="independent-config-input"
+                      style="height: 34px; padding: 2px 4px;"
+                      :value="independentPwaConfig.themeColor"
+                      @input="updateIndependentPwaField({ themeColor: ($event.target as HTMLInputElement).value })"
+                    />
+                  </div>
+                  <div class="independent-config-field">
+                    <label>Splash Background</label>
+                    <input
+                      type="color"
+                      class="independent-config-input"
+                      style="height: 34px; padding: 2px 4px;"
+                      :value="independentPwaConfig.backgroundColor"
+                      @input="updateIndependentPwaField({ backgroundColor: ($event.target as HTMLInputElement).value })"
+                    />
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                  <div class="independent-config-field">
+                    <label>Start URL</label>
+                    <input
+                      type="text"
+                      class="independent-config-input"
+                      :value="independentPwaConfig.startUrl"
+                      @input="updateIndependentPwaField({ startUrl: ($event.target as HTMLInputElement).value })"
+                    />
+                  </div>
+                  <div class="independent-config-field">
+                    <label>URL Ikon Kustom</label>
+                    <input
+                      type="text"
+                      placeholder="/icons/icon-512.png"
+                      class="independent-config-input"
+                      :value="independentPwaConfig.iconUrl"
+                      @input="updateIndependentPwaField({ iconUrl: ($event.target as HTMLInputElement).value })"
+                    />
+                  </div>
+                </div>
+
+                <div class="independent-honest-note">
+                  Konfigurasi di atas (termasuk Identitas PWA) disinkronkan langsung ke <code>site-config.json</code> &amp; <code>manifest.webmanifest</code> saat klik <strong>Terbitkan</strong>. Tata letak struktural proyek tetap terjaga di <code>{{ independentTemplateMeta?.projectPath || ('templates/' + independentTemplateSlug) }}/src/</code>.
+                </div>
+
+                <button
+                  type="button"
+                  class="independent-rollback-btn"
+                  :disabled="isRollingBackTemplate"
+                  @click="handleEditorRollbackTemplate"
+                >
+                  <RotateCcw :size="13" />
+                  <span>{{ isRollingBackTemplate ? 'Memulihkan Snapshot...' : 'Pulihkan Snapshot Backup Terakhir' }}</span>
+                </button>
               </div>
             </div>
 
@@ -5832,6 +6179,14 @@ const canvasBlockHandlers = {
                 <!-- Sandboxed Pixel-Perfect Live HTML Preview -->
                 <div class="sitemap-artboard-preview-shell">
                   <iframe
+                    v-if="isIndependentProject"
+                    :src="getIndependentPreviewUrl(page.path || '/')"
+                    class="sitemap-preview-iframe"
+                    title="Page Artboard Preview"
+                    sandbox="allow-scripts allow-same-origin allow-forms"
+                  ></iframe>
+                  <iframe
+                    v-else
                     :srcdoc="getCompiledPageHtml(page)"
                     class="sitemap-preview-iframe"
                     title="Page Artboard Preview"
@@ -5894,7 +6249,19 @@ const canvasBlockHandlers = {
                 @dragleave="onSurfaceDragLeave"
                 @drop="onSurfaceDrop"
               >
+                <iframe
+                  v-if="isIndependentProject && (editorViewMode === 'preview' || useIndependentCanvasView)"
+                  ref="editorTemplateIframeRef"
+                  :key="'editor-tpl-' + activeContainer.id + '-' + independentTemplateSlug + '-' + independentEditorRoute"
+                  :src="getIndependentPreviewUrl(independentEditorRoute)"
+                  :title="'Visual Editor Live Project ' + activeContainer.name"
+                  class="independent-editor-iframe"
+                  sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                  @load="syncIndependentEditorIframe"
+                />
+
                 <!-- Loop Over Blocks with Drag & Drop Slots -->
+                <template v-else>
                 <template v-for="(block, bIdx) in pageBlocks" :key="block.id">
                   <!-- Canvas Drag and Drop Slot (Before Block) -->
                   <div
@@ -6008,6 +6375,7 @@ const canvasBlockHandlers = {
                     </span>
                   </div>
                 </div>
+                </template>
               </div>
 
               <!-- RESIZE HANDLES (Canva / Figma Freeform Resizer) -->

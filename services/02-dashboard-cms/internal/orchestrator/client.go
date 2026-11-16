@@ -17,19 +17,20 @@ import (
 
 // DeployPayload represents the payload to deploy/provision a container in Service 03
 type DeployPayload struct {
-	TenantID     string `json:"tenant_id"`
-	SiteID       string `json:"site_id"`
-	Subdomain    string `json:"subdomain"`
-	CustomDomain string `json:"custom_domain,omitempty"`
-	VersionHash  string `json:"version_hash"`
-	SiteName     string `json:"site_name,omitempty"`
-	TemplateName string `json:"template_name,omitempty"`
-	Category     string `json:"category,omitempty"`
-	RoleHeadline string `json:"role_headline,omitempty"`
+	TenantID     string            `json:"tenant_id"`
+	SiteID       string            `json:"site_id"`
+	Subdomain    string            `json:"subdomain"`
+	CustomDomain string            `json:"custom_domain,omitempty"`
+	VersionHash  string            `json:"version_hash"`
+	SiteName     string            `json:"site_name,omitempty"`
+	TemplateName string            `json:"template_name,omitempty"`
+	Category     string            `json:"category,omitempty"`
+	RoleHeadline string            `json:"role_headline,omitempty"`
 	BioIntro     string            `json:"bio_intro,omitempty"`
 	AccentColor  string            `json:"accent_color,omitempty"`
 	CustomHTML   string            `json:"custom_html,omitempty"`
 	Pages        map[string]string `json:"pages,omitempty"`
+	Files        map[string]string `json:"files,omitempty"`
 }
 
 // DeployResponse represents the response from Service 03 deploy endpoint
@@ -458,17 +459,18 @@ func (c *Client) UpdateContainerHTML(ctx context.Context, id, tenantID, html str
 
 // ApplyTemplatePayload defines the parameters for applying/re-seeding a template onto an existing container
 type ApplyTemplatePayload struct {
-	TenantID     string `json:"tenant_id"`
-	SiteID       string `json:"site_id"`
-	Subdomain    string `json:"subdomain"`
-	SiteName     string `json:"site_name"`
-	TemplateName string `json:"template_name"`
-	Category     string `json:"category"`
-	RoleHeadline string `json:"role_headline"`
-	BioIntro     string `json:"bio_intro"`
+	TenantID     string            `json:"tenant_id"`
+	SiteID       string            `json:"site_id"`
+	Subdomain    string            `json:"subdomain"`
+	SiteName     string            `json:"site_name"`
+	TemplateName string            `json:"template_name"`
+	Category     string            `json:"category"`
+	RoleHeadline string            `json:"role_headline"`
+	BioIntro     string            `json:"bio_intro"`
 	AccentColor  string            `json:"accent_color"`
 	CustomHTML   string            `json:"custom_html,omitempty"`
 	Pages        map[string]string `json:"pages,omitempty"`
+	Files        map[string]string `json:"files,omitempty"`
 }
 
 // ApplyTemplate re-seeds and redeploys website template HTML to container storage
@@ -493,6 +495,29 @@ func (c *Client) ApplyTemplate(ctx context.Context, payload ApplyTemplatePayload
 	if resp.StatusCode != http.StatusOK {
 		body, _ := io.ReadAll(resp.Body)
 		return fmt.Errorf("orchestrator apply template failed (HTTP %d): %s", resp.StatusCode, string(body))
+	}
+	return nil
+}
+
+// RollbackTemplate restores the previous backup snapshot for a container's public directory
+func (c *Client) RollbackTemplate(ctx context.Context, siteID, tenantID string) error {
+	path := "/api/v1/containers/" + url.PathEscape(siteID) + "/rollback"
+	pBytes, _ := json.Marshal(map[string]string{"tenant_id": tenantID})
+
+	req, err := c.newRequest(ctx, http.MethodPost, path, bytes.NewReader(pBytes))
+	if err != nil {
+		return err
+	}
+
+	resp, err := c.httpClient.Do(req)
+	if err != nil {
+		return fmt.Errorf("failed to rollback template on orchestrator: %w", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(resp.Body)
+		return fmt.Errorf("orchestrator rollback failed (HTTP %d): %s", resp.StatusCode, string(body))
 	}
 	return nil
 }

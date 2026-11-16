@@ -79,6 +79,27 @@ export const studioApi = {
   getUserState: () => apiFetch('/user/state'),
   saveUserState: (state: any) => apiFetch('/user/state', { method: 'PUT', body: JSON.stringify(state) }),
 
+  // Templates Registry & Independent Project Application
+  getTemplates: () => apiFetch('/templates'),
+  getTemplate: (id: string) => apiFetch(`/templates/${encodeURIComponent(id)}`),
+  applyTemplate: (
+    containerId: string,
+    payload: {
+      templateId: string;
+      siteConfig?: Record<string, any>;
+      themeConfig?: Record<string, any>;
+      confirmed?: boolean;
+    }
+  ) =>
+    apiFetch(`/containers/${encodeURIComponent(containerId)}/apply-template`, {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    }),
+  rollbackTemplate: (containerId: string) =>
+    apiFetch(`/containers/${encodeURIComponent(containerId)}/rollback`, {
+      method: 'POST'
+    }),
+
   // Containers
   getContainers: () => apiFetch('/containers'),
   createContainer: (payload: {
@@ -86,11 +107,14 @@ export const studioApi = {
     subdomain: string;
     category?: string;
     role?: string;
+    templateId?: string;
+    templateSlug?: string;
     templateName?: string;
     accentColor?: string;
     bioIntro?: string;
     customHTML?: string;
     pages?: Record<string, string>;
+    siteConfig?: Record<string, any>;
   }) => apiFetch('/containers', { method: 'POST', body: JSON.stringify(payload) }),
   saveSiteDesign: (id: string, payload: any) =>
     apiFetch(`/containers/${id}/design`, { method: 'PUT', body: JSON.stringify(payload) }),

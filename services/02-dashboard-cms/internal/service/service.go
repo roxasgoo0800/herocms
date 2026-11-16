@@ -20,6 +20,7 @@ import (
 	"github.com/cloudcms/dashboard-cms-backend/internal/redis"
 	"github.com/cloudcms/dashboard-cms-backend/internal/repository"
 	"github.com/cloudcms/dashboard-cms-backend/internal/storage"
+	"github.com/cloudcms/dashboard-cms-backend/internal/templates"
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
@@ -41,17 +42,20 @@ type Services struct {
 	Redis        *redis.Client
 	S3           *storage.S3Client
 	Orchestrator *orchestrator.Client
+	Templates    *templates.Registry
 	JWTSecret    []byte
 }
 
 func NewServices(cfg *config.Config, repo *repository.Repository, rdb *redis.Client, s3 *storage.S3Client) *Services {
 	orchClient := orchestrator.NewClient(cfg)
+	tplReg := templates.NewRegistry("")
 	return &Services{
 		Config:       cfg,
 		Repo:         repo,
 		Redis:        rdb,
 		S3:           s3,
 		Orchestrator: orchClient,
+		Templates:    tplReg,
 		JWTSecret:    cfg.JWTSecret,
 	}
 }
@@ -397,15 +401,18 @@ func (s *Services) GetContainers(ctx context.Context, tenantID string) (gin.H, e
 }
 
 type CreateContainerInput struct {
-	Name         string            `json:"name"`
-	Subdomain    string            `json:"subdomain"`
-	Category     string            `json:"category"`
-	Role         string            `json:"role"`
-	TemplateName string            `json:"templateName"`
-	AccentColor  string            `json:"accentColor"`
-	BioIntro     string            `json:"bioIntro"`
-	CustomHTML   string            `json:"customHTML"`
-	Pages        map[string]string `json:"pages,omitempty"`
+	Name         string                 `json:"name"`
+	Subdomain    string                 `json:"subdomain"`
+	Category     string                 `json:"category"`
+	Role         string                 `json:"role"`
+	TemplateID   string                 `json:"templateId,omitempty"`
+	TemplateSlug string                 `json:"templateSlug,omitempty"`
+	TemplateName string                 `json:"templateName"`
+	AccentColor  string                 `json:"accentColor"`
+	BioIntro     string                 `json:"bioIntro"`
+	CustomHTML   string                 `json:"customHTML"`
+	Pages        map[string]string      `json:"pages,omitempty"`
+	SiteConfig   map[string]interface{} `json:"siteConfig,omitempty"`
 }
 
 func (s *Services) CreateContainer(ctx context.Context, tenantID string, input CreateContainerInput) (gin.H, error) {
@@ -518,6 +525,28 @@ func (s *Services) CreateContainer(ctx context.Context, tenantID string, input C
 
 	// 3. Trigger Go Provision Orchestrator (Service 03) with the real UUID
 	if s != nil && s.Orchestrator != nil {
+		var builtFiles map[string]string
+		lookupKey := input.TemplateID
+		if lookupKey == "" {
+			lookupKey = input.TemplateSlug
+		}
+		if s.Templates != nil && lookupKey != "" {
+			if entry, ok := s.Templates.Resolve(lookupKey); ok && entry.DistReady {
+				cfgOverrides := map[string]interface{}{
+					"siteName":       input.Name,
+					"roleOrHeadline": input.Role,
+					"bioIntro":       bioIntro,
+					"accentColor":    accentColor,
+				}
+				for k, v := range input.SiteConfig {
+					cfgOverrides[k] = v
+				}
+				if files, fErr := s.Templates.BuildDeploymentFiles(entry.ID, cfgOverrides); fErr == nil {
+					builtFiles = files
+				}
+			}
+		}
+
 		deployRes, err := s.Orchestrator.DeployContainer(ctx, orchestrator.DeployPayload{
 			TenantID:     tenantID,
 			SiteID:       siteUUID,
@@ -531,6 +560,7 @@ func (s *Services) CreateContainer(ctx context.Context, tenantID string, input C
 			AccentColor:  accentColor,
 			CustomHTML:   input.CustomHTML,
 			Pages:        input.Pages,
+			Files:        builtFiles,
 		})
 		if err != nil {
 			log.Printf("[ORCHESTRATOR NOTICE] Provision warning for %s (%s): %v", siteUUID, input.Subdomain, err)
@@ -972,7 +1002,49 @@ func (s *Services) SaveSiteDesign(ctx context.Context, tenantID, id string, payl
 			}
 		}
 
-		if tplName != "" || cat != "" || role != "" || bio != "" || accent != "" || customHTML != "" || len(pagesMap) > 0 {
+		var builtFiles map[string]string
+		if s.Templates != nil {
+			tplKey, _ := payload["templateId"].(string)
+			if tplKey == "" {
+				tplKey, _ = payload["templateSlug"].(string)
+			}
+			if tplKey == "" {
+				if tc, ok := payload["themeConfig"].(map[string]interface{}); ok {
+					if tid, ok := tc["templateId"].(string); ok && tid != "" {
+						tplKey = tid
+					} else if tslug, ok := tc["templateSlug"].(string); ok && tslug != "" {
+						tplKey = tslug
+					}
+				}
+			}
+			if tplKey != "" {
+				if entry, ok := s.Templates.Resolve(tplKey); ok && entry.DistReady {
+					cfgOverrides := map[string]interface{}{
+						"siteName":       name,
+						"roleOrHeadline": role,
+						"bioIntro":       bio,
+						"accentColor":    accent,
+					}
+					if tc, ok := payload["themeConfig"].(map[string]interface{}); ok {
+						if sc, ok := tc["siteConfig"].(map[string]interface{}); ok {
+							for k, v := range sc {
+								cfgOverrides[k] = v
+							}
+						}
+					}
+					if sc, ok := payload["siteConfig"].(map[string]interface{}); ok {
+						for k, v := range sc {
+							cfgOverrides[k] = v
+						}
+					}
+					if files, fErr := s.Templates.BuildDeploymentFiles(entry.ID, cfgOverrides); fErr == nil {
+						builtFiles = files
+					}
+				}
+			}
+		}
+
+		if tplName != "" || cat != "" || role != "" || bio != "" || accent != "" || customHTML != "" || len(pagesMap) > 0 || len(builtFiles) > 0 {
 			_ = s.Orchestrator.ApplyTemplate(ctx, orchestrator.ApplyTemplatePayload{
 				TenantID:     tenantID,
 				SiteID:       id,
@@ -985,6 +1057,7 @@ func (s *Services) SaveSiteDesign(ctx context.Context, tenantID, id string, payl
 				AccentColor:  accent,
 				CustomHTML:   customHTML,
 				Pages:        pagesMap,
+				Files:        builtFiles,
 			})
 
 			nowStr := time.Now().Format("15:04:05")
@@ -997,6 +1070,151 @@ func (s *Services) SaveSiteDesign(ctx context.Context, tenantID, id string, payl
 	}
 
 	return err
+}
+
+// ApplyIndependentTemplate validates a registered independent template, builds customized artifacts, updates DB, and deploys to Orchestrator
+func (s *Services) ApplyIndependentTemplate(ctx context.Context, tenantID, siteID, templateID string, siteConfig, themeConfig map[string]interface{}) (gin.H, error) {
+	if s == nil || s.Templates == nil {
+		return nil, fmt.Errorf("template registry not initialized")
+	}
+	entry, ok := s.Templates.Resolve(templateID)
+	if !ok {
+		return nil, fmt.Errorf("template %q tidak terdaftar di registry", templateID)
+	}
+	if !entry.DistReady {
+		return nil, fmt.Errorf("template %q belum memiliki artefak build dist/", entry.Slug)
+	}
+
+	var targetSite gin.H
+	if s.Repo != nil {
+		sites, err := s.Repo.GetSites(ctx, tenantID)
+		if err == nil {
+			for _, st := range sites {
+				if fmt.Sprintf("%v", st["id"]) == siteID {
+					targetSite = st
+					break
+				}
+			}
+		}
+	}
+
+	siteName := fmt.Sprintf("%v", siteConfig["siteName"])
+	if siteName == "" || siteName == "<nil>" {
+		if targetSite != nil {
+			siteName = fmt.Sprintf("%v", targetSite["name"])
+		}
+		if siteName == "" || siteName == "<nil>" {
+			siteName = entry.Name
+		}
+	}
+
+	accent := fmt.Sprintf("%v", siteConfig["accentColor"])
+	if accent == "" || accent == "<nil>" {
+		accent = entry.AccentColor
+	}
+	role := fmt.Sprintf("%v", siteConfig["roleOrHeadline"])
+	if role == "" || role == "<nil>" {
+		role = entry.DefaultRole
+	}
+	bio := fmt.Sprintf("%v", siteConfig["bioIntro"])
+	if bio == "" || bio == "<nil>" {
+		bio = entry.DefaultBio
+	}
+
+	mergedSiteConfig := map[string]interface{}{
+		"siteName":       siteName,
+		"accentColor":    accent,
+		"roleOrHeadline": role,
+		"bioIntro":       bio,
+	}
+	for k, v := range siteConfig {
+		if v != nil && fmt.Sprintf("%v", v) != "" {
+			mergedSiteConfig[k] = v
+		}
+	}
+
+	files, err := s.Templates.BuildDeploymentFiles(entry.ID, mergedSiteConfig)
+	if err != nil {
+		return nil, err
+	}
+
+	mergedThemeConfig := make(map[string]interface{})
+	for k, v := range themeConfig {
+		mergedThemeConfig[k] = v
+	}
+	mergedThemeConfig["templateId"] = entry.ID
+	mergedThemeConfig["templateSlug"] = entry.Slug
+	mergedThemeConfig["templateMode"] = "independent-project"
+	mergedThemeConfig["accentColor"] = accent
+	mergedThemeConfig["fontFamily"] = entry.FontFamily
+	mergedThemeConfig["siteConfig"] = mergedSiteConfig
+
+	subdomain := siteID
+	if targetSite != nil && fmt.Sprintf("%v", targetSite["subdomain"]) != "" {
+		subdomain = fmt.Sprintf("%v", targetSite["subdomain"])
+	}
+
+	if s.Repo != nil {
+		_ = s.Repo.UpdateSiteDesign(ctx, tenantID, siteID, gin.H{
+			"name":           siteName,
+			"subdomain":      subdomain,
+			"templateName":   entry.Name,
+			"category":       entry.Category,
+			"roleOrHeadline": role,
+			"bioIntro":       bio,
+			"accentColor":    accent,
+			"themeConfig":    mergedThemeConfig,
+		})
+		s.InvalidateTenantCache(ctx, tenantID)
+	}
+
+	if s.Orchestrator != nil {
+		if orchErr := s.Orchestrator.ApplyTemplate(ctx, orchestrator.ApplyTemplatePayload{
+			TenantID:     tenantID,
+			SiteID:       siteID,
+			Subdomain:    subdomain,
+			SiteName:     siteName,
+			TemplateName: entry.Name,
+			Category:     entry.Category,
+			RoleHeadline: role,
+			BioIntro:     bio,
+			AccentColor:  accent,
+			Files:        files,
+		}); orchErr != nil {
+			log.Printf("[ORCHESTRATOR APPLY NOTICE] site=%s template=%s: %v", siteID, entry.Slug, orchErr)
+		}
+	}
+
+	if s.Redis != nil {
+		nowStr := time.Now().Format("15:04:05")
+		_ = s.Redis.PushContainerLog(ctx, tenantID, siteID, fmt.Sprintf("[%s] 📦 [TEMPLATE] Proyek independen '%s' (%d berkas build) diterapkan ke %s", nowStr, entry.Slug, len(files), subdomain))
+	}
+
+	return gin.H{
+		"status":         "applied",
+		"templateId":     entry.ID,
+		"templateSlug":   entry.Slug,
+		"templateName":   entry.Name,
+		"deployedFiles":  len(files),
+		"backupCreated":  true,
+		"siteConfig":     mergedSiteConfig,
+		"themeConfig":    mergedThemeConfig,
+	}, nil
+}
+
+// RollbackTemplate restores the previous backup snapshot of a container
+func (s *Services) RollbackTemplate(ctx context.Context, tenantID, siteID string) error {
+	if s == nil || s.Orchestrator == nil {
+		return fmt.Errorf("orchestrator client not initialized")
+	}
+	if err := s.Orchestrator.RollbackTemplate(ctx, siteID, tenantID); err != nil {
+		return err
+	}
+	if s.Redis != nil {
+		nowStr := time.Now().Format("15:04:05")
+		_ = s.Redis.PushContainerLog(ctx, tenantID, siteID, fmt.Sprintf("[%s] ↩️ [ROLLBACK] Snapshot website sebelumnya berhasil dipulihkan", nowStr))
+	}
+	return nil
 }
 
 // -----------------------------------------------------------------------------

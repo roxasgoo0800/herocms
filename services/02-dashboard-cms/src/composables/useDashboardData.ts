@@ -35,6 +35,7 @@ import {
   initialWebhooks
 } from '../data/dashboard-seeds';
 import type { OfficialTemplateItem } from '../data/templates-data';
+import { marketplacePulseMetrics as defaultRegistryMetrics } from '../data/templates-data';
 import { compileTemplateToHTML, compileMultiPageSiteToHTML } from '../utils/templateHtmlCompiler';
 
 const VALID_MENUS: ActiveMenu[] = [
@@ -461,7 +462,7 @@ const newSiteForm = ref({
   subdomain: '',
   category: 'business' as 'portfolio' | 'blog' | 'education' | 'business',
   role: '',
-  accentColor: '#2563eb'
+  accentColor: '#0f172a'
 });
 
 const openCreateModal = (category?: 'portfolio' | 'blog' | 'education' | 'business') => {
@@ -473,7 +474,7 @@ const openCreateModal = (category?: 'portfolio' | 'blog' | 'education' | 'busine
   newSiteForm.value.name = '';
   newSiteForm.value.subdomain = '';
   newSiteForm.value.role = '';
-  newSiteForm.value.accentColor = '#2563eb';
+  newSiteForm.value.accentColor = '#0f172a';
   if (category) newSiteForm.value.category = category;
   isCreateModalOpen.value = true;
 };
@@ -497,7 +498,7 @@ const handleCreateContainer = async () => {
   }
   const tplName = matchedTpl?.title || 'Portofolio Teknis Engineer';
 
-  const chosenAccent = newSiteForm.value.accentColor || matchedTpl?.accentColor || '#2563eb';
+  const chosenAccent = matchedTpl?.accentColor || '#0f172a';
   const clonedBlocks = matchedTpl ? JSON.parse(JSON.stringify(matchedTpl.blocks)) : [];
   if (chosenAccent && Array.isArray(clonedBlocks)) {
     clonedBlocks.forEach((b: any) => {
@@ -767,10 +768,135 @@ const copyToClipboard = (text: string, id: string) => {
   showToast(`Tautan disalin ke clipboard: ${toCopy}`, 'info');
 };
 
-// Official Templates & Blueprint Engine State
+// Official Templates & Independent Registry Engine State
 const officialTemplates = ref<OfficialTemplateItem[]>([...defaultOfficialTemplates]);
+const templateRegistryMetrics = ref<typeof defaultRegistryMetrics>([...defaultRegistryMetrics]);
 
-const applyTemplateToActiveContainer = async (templateId: string, jumpToEditor: boolean = false, customAccentColor?: string): Promise<boolean> => {
+const loadTemplatesRegistry = async (): Promise<void> => {
+  try {
+    const res = await studioApi.getTemplates();
+    const serverTemplates = Array.isArray(res?.templates) ? res.templates : [];
+    if (serverTemplates.length > 0) {
+      const fallbackMap = new Map(defaultOfficialTemplates.map(item => [item.id, item]));
+      const merged: OfficialTemplateItem[] = serverTemplates.map((srv: any) => {
+        const fallback = fallbackMap.get(srv.id);
+        const pagesList = Array.isArray(srv.pages) && srv.pages.length > 0
+          ? srv.pages.map((p: any, idx: number) => {
+              const fbPage = fallback?.pages?.find(fp => fp.path === p.path || fp.id === p.id);
+              return {
+                ...(fbPage || {}),
+                id: p.id || fbPage?.id || `page_${idx}`,
+                title: p.title || fbPage?.title || 'Page',
+                path: p.path || fbPage?.path || '/',
+                blocks: fbPage?.blocks || [],
+                canvasX: fbPage?.canvasX ?? idx * 1350,
+                canvasY: fbPage?.canvasY ?? 0
+              };
+            })
+          : (fallback?.pages || []);
+
+        return {
+          ...(fallback || {
+            id: srv.id,
+            title: srv.name,
+            category: srv.category || 'business',
+            tier: srv.tier || 'Starter',
+            priceText: srv.priceText || 'Gratis',
+            isPro: Boolean(srv.isPro),
+            isFeatured: Boolean(srv.isFeatured),
+            accentColor: srv.accentColor || '#2563eb',
+            fontFamily: srv.fontFamily || 'Inter',
+            defaultRole: srv.defaultRole || '',
+            defaultBio: srv.defaultBio || '',
+            lighthouseScore: null,
+            author: srv.author || 'HeroCMS Studio',
+            rating: 4.9,
+            installs: 'Registry Live',
+            thumbnailIcon: 'LayoutTemplate',
+            tags: srv.tags || [],
+            features: srv.features || [],
+            blocks: [],
+            themeConfig: { primaryColor: srv.accentColor || '#2563eb', fontFamily: srv.fontFamily || 'Inter' }
+          }),
+          id: srv.id,
+          slug: srv.slug,
+          title: srv.name || fallback?.title || srv.slug,
+          category: srv.category || fallback?.category || 'business',
+          tier: srv.tier || fallback?.tier || 'Starter',
+          priceText: srv.priceText || fallback?.priceText || 'Gratis',
+          isPro: srv.isPro !== undefined ? Boolean(srv.isPro) : Boolean(fallback?.isPro),
+          isFeatured: srv.isFeatured !== undefined ? Boolean(srv.isFeatured) : Boolean(fallback?.isFeatured),
+          version: srv.version || '1.0.0',
+          status: srv.status || 'ready',
+          projectPath: srv.projectPath || `templates/${srv.slug}`,
+          distReady: Boolean(srv.distReady),
+          builtFileCount: Number(srv.builtFileCount || 0),
+          bundleSizeBytes: Number(srv.bundleSizeBytes || 0),
+          previewUrl: srv.preview?.url || `/preview/templates/${srv.slug}/`,
+          accentColor: srv.accentColor || fallback?.accentColor || '#2563eb',
+          fontFamily: srv.fontFamily || fallback?.fontFamily || 'Inter',
+          defaultRole: srv.defaultRole || fallback?.defaultRole || '',
+          defaultBio: srv.defaultBio || fallback?.defaultBio || '',
+          layoutType: srv.layoutType || fallback?.layoutType || 'multi-page',
+          isMultiPage: srv.isMultiPage !== undefined ? Boolean(srv.isMultiPage) : Boolean(fallback?.isMultiPage),
+          tags: Array.isArray(srv.tags) && srv.tags.length > 0 ? srv.tags : (fallback?.tags || []),
+          features: Array.isArray(srv.features) && srv.features.length > 0 ? srv.features : (fallback?.features || []),
+          editableFields: Array.isArray(srv.editableFields) ? srv.editableFields : (fallback?.editableFields || []),
+          lighthouseMeasured: Boolean(srv.lighthouse?.measured),
+          lighthouseScore: srv.lighthouse?.measured && typeof srv.lighthouse?.score === 'number' ? srv.lighthouse.score : null,
+          lighthouseNote: srv.lighthouse?.note || 'Belum diaudit Lighthouse pada runtime live',
+          pages: pagesList
+        };
+      });
+
+      // Retain any local fallback templates if not returned by server
+      for (const fb of defaultOfficialTemplates) {
+        if (!merged.some(m => m.id === fb.id)) {
+          merged.push(fb);
+        }
+      }
+      officialTemplates.value = merged;
+
+      if (res?.metrics) {
+        const m = res.metrics;
+        const builtCount = Number(m.builtTemplates ?? merged.filter(t => t.distReady !== false).length);
+        const totalCount = Number(m.totalTemplates ?? merged.length);
+        const totalPages = Number(m.totalPages ?? merged.reduce((sum, t) => sum + (t.pages?.length || 1), 0));
+        templateRegistryMetrics.value = [
+          { id: 'm1', label: 'Proyek Template Mandiri', value: `${totalCount} Proyek`, sub: 'Terisolasi di templates/<slug>/', badge: 'Vite + Native CSS' },
+          { id: 'm2', label: 'Status Build Produksi', value: `${builtCount} / ${totalCount} Siap`, sub: 'Artefak dist/ Terkompilasi', badge: 'Preview = Deploy' },
+          { id: 'm3', label: 'Total Halaman Multi-Page', value: `${totalPages} Halaman`, sub: 'Navigasi Asli Antar Rute', badge: 'Zero Tailwind' },
+          { id: 'm4', label: 'Isolasi Runtime Tenant', value: 'Nginx Alpine', sub: 'cgroups v2 + Snapshot Rollback', badge: 'Traefik Ready' }
+        ];
+      }
+    }
+  } catch (err) {
+    console.warn('[TEMPLATE REGISTRY] Using local metadata fallback:', err);
+  }
+};
+
+const rollbackContainerTemplate = async (containerId?: string): Promise<boolean> => {
+  const targetId = containerId || activeContainer.value?.id;
+  if (!targetId) {
+    showToast('Pilih kontainer aktif terlebih dahulu.', 'error');
+    return false;
+  }
+  try {
+    await studioApi.rollbackTemplate(targetId);
+    showToast('Rollback template berhasil memulihkan snapshot konfigurasi sebelumnya.', 'success');
+    return true;
+  } catch (err: any) {
+    showToast(err?.message || 'Backup snapshot belum tersedia untuk kontainer ini.', 'error');
+    return false;
+  }
+};
+
+const applyTemplateToActiveContainer = async (
+  templateId: string,
+  jumpToEditor: boolean = false,
+  customAccentColor?: string,
+  siteConfigOverrides?: Record<string, any>
+): Promise<boolean> => {
   const tpl = officialTemplates.value.find(t => t.id === templateId);
   if (!tpl) {
     showToast('Blueprint template tidak ditemukan.', 'error');
@@ -792,12 +918,12 @@ const applyTemplateToActiveContainer = async (templateId: string, jumpToEditor: 
     activeContainer.value.templateName = tpl.title;
     activeContainer.value.category = tpl.category;
     activeContainer.value.accentColor = chosenAccent;
-    activeContainer.value.roleOrHeadline = tpl.defaultRole;
-    activeContainer.value.bioIntro = tpl.defaultBio;
+    activeContainer.value.roleOrHeadline = siteConfigOverrides?.roleOrHeadline || tpl.defaultRole;
+    activeContainer.value.bioIntro = siteConfigOverrides?.bioIntro || tpl.defaultBio;
     activeContainer.value.status = 'provisioning';
     activeContainer.value.deployPhase = 'building';
     activeContainer.value.deployStep = 1;
-    activeContainer.value.deployStepMessage = `1/4 Menyiapkan blueprint '${tpl.title}' & mengompilasi runtime...`;
+    activeContainer.value.deployStepMessage = `1/4 Menyiapkan project '${tpl.title}' (${tpl.projectPath || 'templates/' + (tpl.slug || tpl.id)})...`;
     activeContainer.value.lastDeployed = 'Sedang deploy ulang...';
 
     if (!activeContainer.value.themeConfig) {
@@ -810,10 +936,23 @@ const applyTemplateToActiveContainer = async (templateId: string, jumpToEditor: 
       canvasY: p.canvasY || 0
     })) : undefined;
 
+    const mergedSiteConfig = {
+      siteName: siteConfigOverrides?.siteName || activeContainer.value.name,
+      roleOrHeadline: siteConfigOverrides?.roleOrHeadline || tpl.defaultRole,
+      bioIntro: siteConfigOverrides?.bioIntro || tpl.defaultBio,
+      accentColor: chosenAccent,
+      themeMode: siteConfigOverrides?.themeMode || (activeContainer.value.themeConfig as any)?.themeMode || 'light',
+      ...(siteConfigOverrides || {})
+    };
+
     activeContainer.value.themeConfig = {
       ...activeContainer.value.themeConfig,
       ...tpl.themeConfig,
       templateId: tpl.id,
+      templateSlug: tpl.slug,
+      templateMode: tpl.slug ? 'independent-project' : 'legacy-blocks',
+      projectPath: tpl.projectPath,
+      siteConfig: mergedSiteConfig,
       accentColor: chosenAccent,
       blocks: clonedBlocks,
       pages: clonedPages,
@@ -825,10 +964,14 @@ const applyTemplateToActiveContainer = async (templateId: string, jumpToEditor: 
       blocks: clonedBlocks,
       pages: clonedPages,
       activePageId: clonedPages ? clonedPages[0]?.id : undefined,
-      roleOrHeadline: tpl.defaultRole,
-      bioIntro: tpl.defaultBio,
+      roleOrHeadline: mergedSiteConfig.roleOrHeadline,
+      bioIntro: mergedSiteConfig.bioIntro,
       accentColor: chosenAccent,
       fontFamily: tpl.fontFamily,
+      templateId: tpl.id,
+      templateSlug: tpl.slug,
+      templateMode: tpl.slug ? 'independent-project' : 'legacy-blocks',
+      siteConfig: mergedSiteConfig,
       selectedBlockId: clonedBlocks[1]?.id || clonedBlocks[0]?.id || null,
       zoom: 100,
       currentDevice: 'desktop',
@@ -842,9 +985,19 @@ const applyTemplateToActiveContainer = async (templateId: string, jumpToEditor: 
       localStorage.setItem(`cloudcms_draft_${targetId}`, JSON.stringify(editorDraftPayload));
     }
 
-    showToast(`[1/4 Build] Menerapkan blueprint '${tpl.title}' ke '${activeContainer.value.name}'...`, 'info');
+    showToast(`[1/4 Build] Membuat snapshot backup & menerapkan project '${tpl.title}' ke '${activeContainer.value.name}'...`, 'info');
 
-    // Compile standalone pixel-for-pixel HTML identical to catalog demo
+    // Apply real independent project files (with backup snapshot on orchestrator)
+    const applyPromise = tpl.slug
+      ? studioApi.applyTemplate(targetId, {
+          templateId: tpl.id,
+          siteConfig: mergedSiteConfig,
+          themeConfig: activeContainer.value.themeConfig,
+          confirmed: true
+        }).catch(err => console.warn('[API] applyTemplate warning:', err))
+      : Promise.resolve();
+
+    // Compile legacy HTML fallback so PostgreSQL & non-independent fallback stay consistent
     const fullHTML = compileTemplateToHTML(tpl, {
       siteName: activeContainer.value.name,
       subdomain: activeContainer.value.subdomain,
@@ -891,7 +1044,7 @@ const applyTemplateToActiveContainer = async (templateId: string, jumpToEditor: 
     activeContainer.value.deployStepMessage = `2/4 Memperbarui storage kontainer di Docker Engine (cgroups v2)...`;
     showToast(`[2/4 Docker] Memperbarui file storage kontainer & sandboxing...`, 'info');
 
-    await savePromise;
+    await Promise.all([savePromise, applyPromise]);
     await sleep(1400);
 
     // Stage 3: Edge Traefik Routing & TLS Ingress
@@ -977,7 +1130,23 @@ const deployContainerFromTemplate = async (payload: { name: string; subdomain: s
     bioIntro: tpl?.defaultBio || 'Selamat datang di website resmi yang didukung arsitektur kontainer otonom HeroCMS Studio.',
     accentColor: tpl?.accentColor || '#2563eb',
     lastDeployed: 'Sedang deploy...',
-    themeConfig: tpl ? { ...tpl.themeConfig, templateId: tpl.id, blocks: clonedBlocks, pages: clonedPages, isMultiPage: tpl.isMultiPage || false } : { blocks: clonedBlocks }
+    themeConfig: tpl ? {
+      ...tpl.themeConfig,
+      templateId: tpl.id,
+      templateSlug: tpl.slug,
+      templateMode: tpl.slug ? 'independent-project' : 'legacy-blocks',
+      projectPath: tpl.projectPath,
+      siteConfig: {
+        siteName: payload.name.trim(),
+        roleOrHeadline: tpl.defaultRole,
+        bioIntro: tpl.defaultBio,
+        accentColor: tpl.accentColor,
+        themeMode: 'light'
+      },
+      blocks: clonedBlocks,
+      pages: clonedPages,
+      isMultiPage: tpl.isMultiPage || false
+    } : { blocks: clonedBlocks }
   });
 
   containers.value.push(newContainerObj);
@@ -1039,6 +1208,9 @@ const deployContainerFromTemplate = async (payload: { name: string; subdomain: s
     category: newContainerObj.category,
     role: newContainerObj.roleOrHeadline,
     templateName: newContainerObj.templateName,
+    templateId: tpl?.id,
+    templateSlug: tpl?.slug,
+    siteConfig: (newContainerObj.themeConfig as any)?.siteConfig,
     accentColor: newContainerObj.accentColor,
     bioIntro: newContainerObj.bioIntro,
     customHTML: fullHTML,
@@ -1213,6 +1385,22 @@ const handlePublishChanges = async () => {
       themeConfig: activeContainer.value.themeConfig || {}
     };
     await studioApi.saveSiteDesign(activeContainer.value.id, payload);
+    const tc = (activeContainer.value.themeConfig || {}) as any;
+    if (tc.templateMode === 'independent-project' && (tc.templateId || matchedTpl?.id)) {
+      const mergedSiteConfig = {
+        ...(tc.siteConfig || {}),
+        siteName: activeContainer.value.name,
+        roleOrHeadline: activeContainer.value.roleOrHeadline,
+        bioIntro: activeContainer.value.bioIntro,
+        accentColor: activeContainer.value.accentColor
+      };
+      await studioApi.applyTemplate(activeContainer.value.id, {
+        templateId: tc.templateId || matchedTpl.id,
+        siteConfig: mergedSiteConfig,
+        themeConfig: tc,
+        confirmed: true
+      }).catch(err => console.warn('[API] independent template publish warning:', err));
+    }
     activeContainer.value.lastDeployed = 'Baru saja';
     showToast(`Perubahan desain '${activeContainer.value.name}' berhasil disimpan ke PostgreSQL & disinkronkan live!`, 'success');
   } catch (err: any) {
@@ -2348,6 +2536,7 @@ const isBackendOffline = ref(false);
 const syncWithBackend = async (_options?: { forceWarmRedis?: boolean }) => {
   try {
     isBackendSyncing.value = true;
+    void loadTemplatesRegistry();
 
     // 1. Primary Strategy: Warm all menus in Redis & receive unified bundle
     try {
@@ -2881,6 +3070,9 @@ export function useDashboardData() {
     copiedSubdomain,
     copyToClipboard,
     officialTemplates,
+    templateRegistryMetrics,
+    loadTemplatesRegistry,
+    rollbackContainerTemplate,
     applyTemplateToActiveContainer,
     deployContainerFromTemplate,
     editorDevice,

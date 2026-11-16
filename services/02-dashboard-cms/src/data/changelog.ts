@@ -14,21 +14,21 @@ export const microserviceVersions: MicroserviceVersion[] = [
   {
     id: '02-dashboard-cms',
     name: 'Service 02: Dashboard Studio & Go BFF',
-    version: 'v1.42.33',
+    version: 'v1.45.0',
     serviceFolder: 'services/02-dashboard-cms',
     badge: 'Latest',
     stack: 'Vue 3 • Vite • Pinia • Go Gin (8085)',
-    lastUpdated: '14 November 2026',
+    lastUpdated: '16 November 2026',
     leadPic: 'Irgi & Rizal'
   },
   {
     id: '03-provision-orchestrator',
     name: 'Service 03: Container Provision Orchestrator',
-    version: 'v1.2.5',
+    version: 'v1.3.0',
     serviceFolder: 'services/03-provision-orchestrator',
     badge: 'Stable',
     stack: 'Golang • Docker Engine SDK • cgroups v2',
-    lastUpdated: '14 November 2026',
+    lastUpdated: '16 November 2026',
     leadPic: 'Andalusia & Rizal'
   },
   {
@@ -75,13 +75,175 @@ export const microserviceVersions: MicroserviceVersion[] = [
 
 export const changelogReleases: ChangelogRelease[] = [
   {
+    version: 'v1.45.0',
+    service: '02-dashboard-cms',
+    serviceName: 'Service 02: Dashboard Studio & Go BFF',
+    releaseDate: '16 November 2026',
+    title: 'Penyempurnaan Template Toko E-Commerce (Phase 04B & Phase 05: Katalog Multi-Facet, Galeri Produk & Konsistensi Multi-Tenant)',
+    summary: 'Meningkatkan template toko online independen (templates/toko) dengan galeri detail produk interaktif, cerita material & FAQ jujur, katalog 14 produk berserta paginasi bernomor, sidebar & drawer filter mobile, penjagaan pemilihan varian saat quick-add, wishlist persisten per tenant, serta integrasi penuh skema Visual CMS dan branding multi-tenant.',
+    badge: 'Latest',
+    author: 'HeroCMS Dev / AI Agent',
+    items: [
+      {
+        id: 'c-02dash-14500-1',
+        type: 'feature',
+        scope: 'Advanced Catalog Filtering, Search, Sorting & Numbered Pagination',
+        description: 'Membangun CatalogFilterPanel.vue untuk sidebar desktop collapsible dan drawer filter mobile dengan sinkronisasi penuh parameter query URL (pencarian ter-debounce, kategori berhitung dinamis, harga min/maks tervalidasi, ketersediaan, siap kirim, diskon, favorit, dan atribut varian), pengurutan data valid, paginasi 6/9/12 per halaman, serta pemulihan halaman di luar jangkauan.'
+      },
+      {
+        id: 'c-02dash-14500-2',
+        type: 'improvement',
+        scope: 'Product Card Refinement, Variant Selection Guard & Multi-Angle Gallery',
+        description: 'Memperbarui ProductCard.vue dengan tukar foto sekunder saat hover/focus, wishlist per tenant, pratinjau swatch interaktif, dan pemilih varian inline wajib untuk produk multi-varian, serta menyempurnakan ProductDetailPage.vue dengan galeri foto dominan, estimasi ongkir per zona, FAQ, catatan uji sampel jujur, dan riwayat baru dilihat.'
+      },
+      {
+        id: 'c-02dash-14500-3',
+        type: 'improvement',
+        scope: 'Multi-Tenant Brand Synchronization & Visual CMS Catalog Schema',
+        description: 'Memperluas skema product-grid.schema.json dan product-categories.schema.json serta storeCmsStore.ts agar judul katalog, subjudul, konfigurasi filter, SEO dokumen, footer, dan penyimpanan lokal keranjang/wishlist mengikuti konfigurasi tenant aktif tanpa hardcoded nama merek demo.'
+      }
+    ]
+  },
+  {
+    version: 'v1.44.2',
+    service: '02-dashboard-cms',
+    serviceName: 'Service 02: Dashboard Studio & Go BFF',
+    releaseDate: '16 November 2026',
+    title: 'Standardisasi Modal Dialog Studio, Perbaikan Dropdown Target Kontainer Artikel & Penghapusan Palet Warna Modal',
+    summary: 'Merapikan modal Terapkan Blueprint Arsitektur, Deploy Blueprint Kontainer Baru, serta Editor Artikel & Halaman Baru mengikuti standar .modal-dialog-seamless Stack Studio, memperbaiki dropdown Target Kontainer Website yang kosong saat kontainer belum terisi atau belum sinkron, menambahkan penyisipan Markdown di posisi kursor, serta menghapus pemilih palet warna aksen dari modal penerapan blueprint dan pembuatan website baru.',
+    badge: 'Stable',
+    author: 'HeroCMS Dev / AI Agent',
+    items: [
+      {
+        id: 'c-02dash-14402-1',
+        type: 'improvement',
+        scope: 'Standard Seamless Modal Layout & Neutral Monotone Cleanup',
+        description: 'Menyeragamkan TemplatesCatalogModule.vue dan ContentArticlesModule.vue memakai .modal-seamless-header, .modal-seamless-body, .modal-seamless-footer, serta tombol standar .btn-modal-ghost dan .btn-modal-confirm, sekaligus memperbaiki override padding 0 pada .blueprint-modal-body dan perataan gutter .seo-modal-tabs.'
+      },
+      {
+        id: 'c-02dash-14402-2',
+        type: 'bugfix',
+        scope: 'Content Editor Target Container Fallback & Markdown Toolbar',
+        description: 'Memperbaiki dropdown Target Kontainer Website yang kosong pada modal Buat Artikel/Halaman Baru melalui targetContainerOptions dengan sinkronisasi reaktif, serta memperbarui insertMarkdown agar menyisipkan atau membungkus teks tepat pada posisi seleksi kursor.'
+      },
+      {
+        id: 'c-02dash-14402-3',
+        type: 'improvement',
+        scope: 'Removal of Accent Color Palettes from Blueprint Apply & Create Site Modals',
+        description: 'Menghapus pemilih Warna Aksen Identitas pada modal Terapkan Blueprint Arsitektur serta bagian Palet Warna Aksen Brand beserta aksen biru pada pratinjau banner di modal Buat Website & Deploy Kontainer Baru.'
+      }
+    ]
+  },
+  {
+    version: 'v1.44.1',
+    service: '02-dashboard-cms',
+    serviceName: 'Service 02: Dashboard Studio & Go BFF',
+    releaseDate: '16 November 2026',
+    title: 'Transformasi Art Direction, Visual Assets, Komposisi Halaman & Pembersihan UX PWA pada Seluruh 8 Template Website Stack Studio',
+    summary: 'Meningkatkan kualitas visual, arah seni khas per kategori, aset fotografi & diagram SVG teknis, tata letak asimetris/editorial/commerce, serta membersihkan elemen overlay PWA yang mengganggu pada ke-8 template website independen (enterprise, toko, portfolio, editorial, education, umkm, saas-startup, dan creative-agency) tanpa mengubah arsitektur katalog maupun kompatibilitas Universal Visual CMS.',
+    badge: 'Stable',
+    author: 'Platform Engineering Team',
+    items: [
+      {
+        id: 'c-02dash-14401-1',
+        type: 'improvement',
+        scope: 'Art Direction & Category-Distinct Visual Systems (8 Templates)',
+        description: 'Merancang ulang komposisi hero, etalase studi kasus, galeri produk 6 kartu (KaryaLoka), konsol interaktif multi-tab (Katalis Cloud), publikasi koran serif drop-cap (WartaTek), kartu kursus dengan progres silabus (Akademi Sistem), sajian kuliner & fermentasi roti (Kedai Sinar Pagi), dan grid Swiss konstruktivis (Ruang Bentuk Atelier).'
+      },
+      {
+        id: 'c-02dash-14401-2',
+        type: 'bugfix',
+        scope: 'Zero Broken Assets, Photography Framing & Bespoke Technical SVGs',
+        description: 'Menghapus 5 file SVG korup (0B) dan menggantinya dengan diagram arsitektur & monograf SVG valid XML, menanamkan fotografi resolusi penuh melalui asset binding ./images/ yang kompatibel dengan Vite base: ./, serta menyertakan crop dekat menu kopi & roti beresolusi tinggi.'
+      },
+      {
+        id: 'c-02dash-14401-3',
+        type: 'improvement',
+        scope: 'PWA UX Cleanliness & Single-Line Responsive Navigation',
+        description: 'Menghapus floating .pwa-install-pill dan popup otomatis offlineReady yang menumpuk di area konten/footer, memindahkan tombol pasang & status offline ke footer setiap template, memperbaiki spasi tahun hak cipta, serta menambal responsivitas header single-line dan viewport 390px pada semua template.'
+      }
+    ]
+  },
+  {
+    version: 'v1.44.0',
+    service: '02-dashboard-cms',
+    serviceName: 'Service 02: Dashboard Studio & Go BFF',
+    releaseDate: '16 November 2026',
+    title: 'Migrasi Seluruh 8 Template Website ke Vue 3 + TypeScript + Vue Router + Pinia + Native CSS3 + Production PWA & Stack Studio PWA Identity Management',
+    summary: 'Memigrasikan keseluruhan 8 proyek template independen (enterprise, toko, portfolio, editorial, education, umkm, saas-startup, creative-agency) menjadi proyek Vue 3 Composition API (<script setup lang="ts">), Pinia, Vue Router 4, Native CSS3 murni tanpa framework CSS utilitas, dan PWA siap offline berbasis vite-plugin-pwa (Workbox generateSW), terintegrasi dengan pengelolaan identitas PWA di Visual Editor Stack Studio serta injeksi manifest & SPA fallback Nginx/Go.',
+    badge: 'Stable',
+    author: 'Platform Engineering Team',
+    items: [
+      {
+        id: 'c-02dash-14400-1',
+        type: 'feature',
+        scope: 'Vue 3 + TypeScript + Pinia + Vue Router Template Standardization',
+        description: 'Memigrasikan semua 8 template website di templates/<slug>/ ke Vue 3 Composition API + TypeScript strict + Pinia + Vue Router 4 dengan mempertahankan desain visual asli, interaksi domain-spesifik, Native CSS3 terisolasi, serta kompatibilitas Universal Visual CMS.'
+      },
+      {
+        id: 'c-02dash-14400-2',
+        type: 'feature',
+        scope: 'Production-Ready PWA Architecture per Template',
+        description: 'Menambahkan vite-plugin-pwa (registerType: prompt, Workbox generateSW), Web App Manifest unik, ikon PNG 192/512/maskable unik per template, isolasi scope Service Worker di rute preview (/preview/templates/<slug>/), UI prompt pembaruan & indikator offline jujur, serta rute /offline/.'
+      },
+      {
+        id: 'c-02dash-14400-3',
+        type: 'feature',
+        scope: 'Stack Studio PWA Identity Management & Go Manifest Injection',
+        description: 'Menambahkan kontrol konfigurasi PWA Identity (enabled, name, shortName, display, themeColor, backgroundColor, startUrl, iconUrl) di VisualEditorModule.vue serta regenerasi otomatis manifest.webmanifest, <base href="/" />, dan SPA fallback pada internal/templates/registry.go dan handler/templates.go.'
+      },
+      {
+        id: 'c-02dash-14400-4',
+        type: 'improvement',
+        scope: 'Tenant Nginx Runtime & Static Caching Policies',
+        description: 'Memperbarui templates/vue-alpine-runtime/nginx.conf dan nginx.conf tiap template untuk MIME application/manifest+json, no-cache pada sw.js/manifest.webmanifest, cache immutable untuk /assets/*, serta fallback SPA try_files $uri $uri/ /index.html.'
+      }
+    ]
+  },
+  {
+    version: 'v1.43.0',
+    service: '02-dashboard-cms',
+    serviceName: 'Service 02: Dashboard Studio & Go BFF',
+    releaseDate: '16 November 2026',
+    title: 'Ekosistem 8 Proyek Template Website Independen (Native CSS), Live Registry, Sandboxed Iframe Preview, Visual Editor Config & Rollback Aman',
+    summary: 'Mengubah Katalog Template Stack Studio menjadi ekosistem proyek website independen yang sebenarnya tanpa mengubah tampilan visual katalog: setiap entri katalog kini terhubung 1:1 ke proyek Vite + TypeScript + Native CSS3 mandiri di templates/<slug>/, lengkap dengan API registry, sandboxed iframe preview (/preview/templates/<slug>/), penyuntingan site-config live di Visual Editor, konfirmasi overwrite, dan backup/rollback otomatis.',
+    badge: 'Stable',
+    author: 'Platform Engineering Team',
+    items: [
+      {
+        id: 'c-02dash-14300-1',
+        type: 'feature',
+        scope: 'Independent Template Ecosystem (templates/<slug>/)',
+        description: 'Membangun 8 proyek multi-halaman independen di templates/enterprise, templates/toko, templates/portfolio, templates/editorial, templates/education, templates/umkm, templates/saas-startup, dan templates/creative-agency (total 43 halaman) menggunakan Native CSS3 murni tanpa Tailwind/Bootstrap beserta skrip build scripts/build-templates.mjs dan registry templates/registry.json.'
+      },
+      {
+        id: 'c-02dash-14300-2',
+        type: 'feature',
+        scope: 'Go BFF Template Registry & Sandboxed Preview Server',
+        description: 'Menambahkan internal/templates/registry.go, handler /api/templates, /api/templates/:id, /api/containers/:id/apply-template, /api/containers/:id/rollback, dan /preview/templates/:slug/*filepath dengan proteksi path traversal serta penyesuaian header CSP frame-ancestors pada rute /preview/.'
+      },
+      {
+        id: 'c-02dash-14300-3',
+        type: 'improvement',
+        scope: 'Catalog UI Parity, Sandboxed Iframe Preview & Honest Metrics',
+        description: 'Mempertahankan desain katalog asli sembari mengganti TemplateLiveRenderer dengan sandboxed <iframe> terhubung ke artefak dist/ nyata, menyinkronkan warna aksen & tema via postMessage (herocms:preview-config), mengganti klaim statis 100/100 Lighthouse dengan status build jujur, serta menambahkan konfirmasi eksplisit sebelum menimpa situs kontainer aktif.'
+      },
+      {
+        id: 'c-02dash-14300-4',
+        type: 'improvement',
+        scope: 'Visual Editor Independent Mode & Rollback Integration',
+        description: 'Mengintegrasikan mode proyek independen ke VisualEditorModule.vue (live site-config fields, pemilih rute multi-halaman, sinkronisasi postMessage, publish ke artefak ter-deploy, serta tombol pulihkan snapshot backup) dengan tetap mempertahankan toolbar dan arsitektur kanvas.'
+      }
+    ]
+  },
+  {
     version: 'v1.42.33',
     service: '02-dashboard-cms',
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '14 November 2026',
     title: 'Perbaikan Kontrol Floating Toolbar: Tipografi, Ukuran Font, Warna Teks, Pattern Latar, Pemisahan Target Bg & Animasi One-Shot',
     summary: 'Menyempurnakan seluruh kontrol Floating Toolbar pada Visual Editor tanpa mengubah desain maupun tata letak toolbar: memperluas pilihan 19 Google Fonts modern, mengaktifkan penskalaan ukuran teks (A-/A+), memperbaiki warna teks agar tidak memengaruhi tombol, merender 8 pola latar per-section, memisahkan target Bg tombol vs banner/navbar, dan mengubah animasi masuk menjadi one-shot (tidak berulang saat hover atau rerender) baik di Kanvas Editor maupun Preview/Public HTML.',
-    badge: 'Latest',
+    badge: 'Stable',
     author: 'Irgi & Rizal (Frontend & UX)',
     items: [
       {

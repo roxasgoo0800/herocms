@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import {
   GraduationCap,
   CheckCircle2,
@@ -26,7 +26,6 @@ import {
   Wifi,
   ArrowDown,
   ShieldCheck,
-  Check,
   Globe,
   FolderGit2,
   Maximize2,
@@ -35,14 +34,14 @@ import {
 import { useDashboardData } from '../../composables/useDashboardData';
 import {
   officialTemplatesData,
-  marketplacePulseMetrics,
   blueprintWorkflowSteps,
   type OfficialTemplateItem
 } from '../../data/templates-data';
-import TemplateLiveRenderer from './TemplateLiveRenderer.vue';
 
 const {
   officialTemplates,
+  templateRegistryMetrics,
+  loadTemplatesRegistry,
   containers,
   userPlan,
   activeContainer,
@@ -54,8 +53,50 @@ const selectedCategory = ref<'all' | 'portfolio' | 'blog' | 'education' | 'busin
 const searchTemplate = ref('');
 const searchInputRef = ref<HTMLInputElement | null>(null);
 const viewMode = ref<'grid' | 'split'>('grid');
-const selectedSplitTemplate = ref<OfficialTemplateItem>(officialTemplatesData[0]);
+const selectedSplitTemplate = ref<OfficialTemplateItem>(officialTemplates.value[0] || officialTemplatesData[0]);
 const splitDevice = ref<'desktop' | 'tablet' | 'mobile'>('desktop');
+
+const SLUG_FALLBACK_MAP: Record<string, string> = {
+  tpl_corporate_multipage: 'enterprise',
+  tpl_ecommerce_store: 'toko',
+  tpl_portfolio_pro: 'portfolio',
+  tpl_blog_editorial: 'editorial',
+  tpl_edu_lms: 'education',
+  tpl_business_catalog: 'umkm',
+  tpl_saas_startup: 'saas-startup',
+  tpl_creative_agency: 'creative-agency'
+};
+
+const getTemplateSlug = (tpl?: OfficialTemplateItem | null): string => {
+  if (!tpl) return 'enterprise';
+  if (tpl.slug) return tpl.slug;
+  if (SLUG_FALLBACK_MAP[tpl.id]) return SLUG_FALLBACK_MAP[tpl.id];
+  return tpl.id.replace(/^tpl_/, '').replace(/_/g, '-');
+};
+
+const getTemplatePreviewUrl = (
+  tpl: OfficialTemplateItem | null | undefined,
+  accent?: string,
+  darkMode: boolean = false
+): string => {
+  if (!tpl) return '/preview/templates/enterprise/';
+  const baseUrl = tpl.previewUrl || `/preview/templates/${getTemplateSlug(tpl)}/`;
+  const params = new URLSearchParams();
+  if (accent || tpl.accentColor) {
+    params.set('accent', accent || tpl.accentColor);
+  }
+  params.set('theme', darkMode ? 'dark' : 'light');
+  return `${baseUrl}?${params.toString()}`;
+};
+
+const formatTemplateBadgeMetric = (tpl?: OfficialTemplateItem | null, suffix: string = 'Lighthouse'): string => {
+  if (!tpl) return 'Build Ready';
+  if (tpl.lighthouseMeasured && typeof tpl.lighthouseScore === 'number') {
+    return `${tpl.lighthouseScore}/100 ${suffix}`;
+  }
+  const ver = tpl.version ? `v${tpl.version}` : 'v1.0.0';
+  return tpl.distReady === false ? `${ver} Pending` : `${ver} Ready`;
+};
 
 // -----------------------------------------------------------------------------
 // Interactive Fullscreen Preview Simulator State
@@ -90,9 +131,35 @@ const previewAccent = ref<string>('#2563eb');
 const isPreviewDarkMode = ref(false);
 const previewZoomScale = ref<number>(1);
 const isRefreshing = ref(false);
+const modalPreviewIframeRef = ref<HTMLIFrameElement | null>(null);
+const modalPreviewSrc = ref<string>('');
+
+const syncPreviewIframeConfig = (iframeEl: HTMLIFrameElement | null, accent: string, darkMode: boolean) => {
+  try {
+    iframeEl?.contentWindow?.postMessage(
+      {
+        type: 'herocms:preview-config',
+        payload: {
+          accentColor: accent,
+          themeMode: darkMode ? 'dark' : 'light'
+        }
+      },
+      window.location.origin
+    );
+  } catch {
+    // Sandboxed cross-origin guard fallback
+  }
+};
+
+watch([previewAccent, isPreviewDarkMode], ([accent, dark]) => {
+  syncPreviewIframeConfig(modalPreviewIframeRef.value, accent, dark);
+});
 
 const handleRefreshSimulator = () => {
   isRefreshing.value = true;
+  if (activePreviewTemplate.value) {
+    modalPreviewSrc.value = `${getTemplatePreviewUrl(activePreviewTemplate.value, previewAccent.value, isPreviewDarkMode.value)}&_r=${Date.now()}`;
+  }
   setTimeout(() => {
     isRefreshing.value = false;
   }, 450);
@@ -113,6 +180,7 @@ const openPreviewModal = (tpl: OfficialTemplateItem) => {
   previewDevice.value = 'desktop';
   isPreviewDarkMode.value = false;
   previewZoomScale.value = 1;
+  modalPreviewSrc.value = getTemplatePreviewUrl(tpl, previewAccent.value, isPreviewDarkMode.value);
   isPreviewOpen.value = true;
 };
 
@@ -130,6 +198,12 @@ const handleGlobalKeydown = (e: KeyboardEvent) => {
 
 onMounted(() => {
   window.addEventListener('keydown', handleGlobalKeydown);
+  void loadTemplatesRegistry().then(() => {
+    if (officialTemplates.value.length > 0) {
+      const updatedSplit = officialTemplates.value.find(t => t.id === selectedSplitTemplate.value?.id);
+      if (updatedSplit) selectedSplitTemplate.value = updatedSplit;
+    }
+  });
 });
 
 onUnmounted(() => {
@@ -175,34 +249,22 @@ const featuredSpotlight = computed(() => {
 const isApplyModalOpen = ref(false);
 const templateToApply = ref<OfficialTemplateItem | null>(null);
 const applyJumpToEditor = ref(true);
-const applySelectedAccent = ref<string>('#2563eb');
+const applyOverwriteConfirmed = ref(false);
 const isApplying = ref(false);
-
-const modalAccentPresets = [
-  '#2563eb', // Royal Blue
-  '#4f46e5', // Indigo
-  '#8b5cf6', // Violet
-  '#059669', // Emerald
-  '#d97706', // Amber
-  '#e11d48', // Rose
-  '#0284c7', // Cyan Sky
-  '#0f172a'  // Deep Slate
-];
 
 const openApplyModal = (tpl: OfficialTemplateItem) => {
   templateToApply.value = tpl;
-  applySelectedAccent.value = tpl.accentColor || '#2563eb';
   applyJumpToEditor.value = true;
+  applyOverwriteConfirmed.value = false;
   isApplyModalOpen.value = true;
 };
 
 const handleConfirmApply = async () => {
-  if (!templateToApply.value) return;
+  if (!templateToApply.value || !applyOverwriteConfirmed.value) return;
   isApplying.value = true;
   const ok = await applyTemplateToActiveContainer(
     templateToApply.value.id,
-    applyJumpToEditor.value,
-    applySelectedAccent.value
+    applyJumpToEditor.value
   );
   isApplying.value = false;
   if (ok) {
@@ -226,7 +288,7 @@ const isDeploying = ref(false);
 const openDeployModal = (tpl: OfficialTemplateItem) => {
   templateToDeploy.value = tpl;
   deployForm.value.name = tpl.title.split('&')[0].trim();
-  deployForm.value.subdomain = tpl.id.replace('tpl_', '').replace('_', '-');
+  deployForm.value.subdomain = getTemplateSlug(tpl);
   deployForm.value.jumpToEditor = true;
   isDeployModalOpen.value = true;
 };
@@ -254,10 +316,10 @@ const handleConfirmDeploy = async () => {
     <div class="page-intro-row">
       <div>
         <h1 class="page-title">Katalog Template & Blueprint Architecture Store</h1>
-        <p class="page-desc">Ekosistem arsitektur web modern siap pakai dengan integrasi Traefik v3, audit SEO 100/100, dan kesiapan deploy kontainer mandiri dalam hitungan detik.</p>
+        <p class="page-desc">Ekosistem proyek website independen siap pakai (`templates/&lt;slug&gt;/`) dengan isolasi Native CSS, pratinjau build asli, dan deploy kontainer Nginx Alpine.</p>
       </div>
       <div class="quota-quick-pills">
-        <span class="pill-metric">Engine: <strong>Vue 3 + Visual Blocks</strong></span>
+        <span class="pill-metric">Arsitektur: <strong>Independent Vite + Native CSS</strong></span>
         <span class="pill-metric">Lisensi: <strong>Commercial & Client Ready</strong></span>
       </div>
     </div>
@@ -270,10 +332,10 @@ const handleConfirmDeploy = async () => {
             <Sparkles :size="12" /> Blueprint Pilihan Editor
           </span>
           <span class="spotlight-badge-rating">
-            <Star :size="11" fill="#ffffff" stroke="none" /> {{ featuredSpotlight.rating || 4.98 }} ({{ featuredSpotlight.downloadsCount || 1420 }} deploy)
+            <Star :size="11" fill="#ffffff" stroke="none" /> {{ featuredSpotlight.pages?.length || 6 }} Halaman • {{ featuredSpotlight.projectPath || ('templates/' + getTemplateSlug(featuredSpotlight)) }}
           </span>
           <span class="spotlight-badge-lighthouse">
-            <Zap :size="11" /> {{ featuredSpotlight.lighthouseScore }}/100 Lighthouse
+            <Zap :size="11" /> {{ formatTemplateBadgeMetric(featuredSpotlight, 'Lighthouse') }}
           </span>
         </div>
 
@@ -331,7 +393,7 @@ const handleConfirmDeploy = async () => {
 
     <!-- 2. MARKETPLACE PULSE TELEMETRY GRID -->
     <div class="blueprint-pulse-grid">
-      <div v-for="pulse in marketplacePulseMetrics" :key="pulse.id" class="pulse-card">
+      <div v-for="pulse in templateRegistryMetrics" :key="pulse.id" class="pulse-card">
         <div class="pulse-info-group">
           <span class="pulse-label">{{ pulse.label }}</span>
           <span class="pulse-value">{{ pulse.value }}</span>
@@ -500,8 +562,8 @@ const handleConfirmDeploy = async () => {
         <div class="tpl-card-body-pro">
           <div class="tpl-title-row">
             <h3 class="tpl-card-title">{{ tpl.title }}</h3>
-            <span class="lighthouse-score">
-              <Zap :size="11" fill="#f59e0b" stroke="#d97706" /> {{ tpl.lighthouseScore || 100 }}/100
+            <span class="lighthouse-score" :title="tpl.lighthouseNote || 'Status build project independen'">
+              <Zap :size="11" fill="#f59e0b" stroke="#d97706" /> {{ formatTemplateBadgeMetric(tpl, '') }}
             </span>
           </div>
 
@@ -554,7 +616,7 @@ const handleConfirmDeploy = async () => {
             <div class="split-card-title-row">
               <h4 class="split-card-title">{{ tpl.title }}</h4>
               <span class="split-rating-pill">
-                ★ {{ tpl.rating || 4.95 }}
+                v{{ tpl.version || '1.0.0' }}
               </span>
             </div>
             <p class="split-card-desc">{{ tpl.desc }}</p>
@@ -693,7 +755,7 @@ const handleConfirmDeploy = async () => {
             <!-- Landscape Status Bar (Sleek edge-to-edge status) -->
             <div v-if="splitMobileOrientation === 'landscape'" class="mobile-landscape-status-bar">
               <span>09:41</span>
-              <span style="font-size: 0.65rem; color: #94a3b8; font-family: monospace;">https://{{ selectedSplitTemplate.id.replace('tpl_', '') }}.stackbyte.id</span>
+              <span style="font-size: 0.65rem; color: #94a3b8; font-family: monospace;">{{ getTemplateSlug(selectedSplitTemplate) }}.stackbyte.id</span>
               <div style="display: flex; align-items: center; gap: 6px;">
                 <Wifi :size="11" />
                 <span>100%</span>
@@ -701,10 +763,13 @@ const handleConfirmDeploy = async () => {
             </div>
 
             <div class="preview-chassis-content">
-              <TemplateLiveRenderer
-                :template="selectedSplitTemplate"
-                :accent-color="selectedSplitTemplate.accentColor"
-                :device="splitMobileOrientation === 'landscape' ? 'tablet' : 'mobile'"
+              <iframe
+                :key="'split-m-' + selectedSplitTemplate.id"
+                :src="getTemplatePreviewUrl(selectedSplitTemplate, selectedSplitTemplate.accentColor, false)"
+                :title="'Pratinjau Mobile ' + selectedSplitTemplate.title"
+                class="template-preview-iframe"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                loading="lazy"
               />
             </div>
 
@@ -712,7 +777,7 @@ const handleConfirmDeploy = async () => {
             <div v-if="splitMobileOrientation === 'portrait'" class="mobile-safari-bar">
               <div class="mobile-safari-pill">
                 <Lock :size="10" style="color: #10b981;" />
-                <span>{{ selectedSplitTemplate.id.replace('tpl_', '') }}.stackbyte.id</span>
+                <span>{{ getTemplateSlug(selectedSplitTemplate) }}.stackbyte.id</span>
               </div>
             </div>
 
@@ -747,15 +812,18 @@ const handleConfirmDeploy = async () => {
               </div>
               <div class="tablet-safari-address-box">
                 <Lock :size="11" style="color: #10b981;" />
-                <span>https://{{ selectedSplitTemplate.id.replace('tpl_', '') }}.stackbyte.id</span>
+                <span>/preview/templates/{{ getTemplateSlug(selectedSplitTemplate) }}/</span>
               </div>
             </div>
 
             <div class="preview-chassis-content">
-              <TemplateLiveRenderer
-                :template="selectedSplitTemplate"
-                :accent-color="selectedSplitTemplate.accentColor"
-                :device="splitTabletOrientation === 'landscape' ? 'desktop' : 'tablet'"
+              <iframe
+                :key="'split-t-' + selectedSplitTemplate.id"
+                :src="getTemplatePreviewUrl(selectedSplitTemplate, selectedSplitTemplate.accentColor, false)"
+                :title="'Pratinjau Tablet ' + selectedSplitTemplate.title"
+                class="template-preview-iframe"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                loading="lazy"
               />
             </div>
 
@@ -767,10 +835,13 @@ const handleConfirmDeploy = async () => {
           <!-- 3. Desktop Chassis in Split View -->
           <div v-else class="preview-browser-chassis device-desktop">
             <div class="preview-chassis-content">
-              <TemplateLiveRenderer
-                :template="selectedSplitTemplate"
-                :accent-color="selectedSplitTemplate.accentColor"
-                device="desktop"
+              <iframe
+                :key="'split-d-' + selectedSplitTemplate.id"
+                :src="getTemplatePreviewUrl(selectedSplitTemplate, selectedSplitTemplate.accentColor, false)"
+                :title="'Pratinjau Desktop ' + selectedSplitTemplate.title"
+                class="template-preview-iframe"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                loading="lazy"
               />
             </div>
           </div>
@@ -840,7 +911,7 @@ const handleConfirmDeploy = async () => {
             <div class="preview-template-name">
               <span>{{ activePreviewTemplate.title }}</span>
               <span class="badge-status running" style="font-size: 0.68rem; padding: 2px 8px;">
-                <Zap :size="11" /> 100/100 Lighthouse
+                <Zap :size="11" /> {{ formatTemplateBadgeMetric(activePreviewTemplate, 'Lighthouse') }}
               </span>
             </div>
             <div class="preview-meta-tags">
@@ -1084,9 +1155,9 @@ const handleConfirmDeploy = async () => {
 
             <div class="preview-chrome-address-bar">
               <Lock :size="11" style="color: #10b981;" />
-              <span style="color: #0f172a; font-weight: 600;">https://{{ activePreviewTemplate.id.replace('tpl_', '') }}.stackbyte.id</span>
+              <span style="color: #0f172a; font-weight: 600;">/preview/templates/{{ getTemplateSlug(activePreviewTemplate) }}/</span>
               <span style="margin-left: auto; font-size: 0.65rem; color: #10b981; font-weight: 700; background: #ecfdf5; padding: 1px 6px; border-radius: 4px;">
-                ● 1.2ms TTFB
+                ● {{ activePreviewTemplate.projectPath || ('templates/' + getTemplateSlug(activePreviewTemplate)) }}
               </span>
             </div>
           </div>
@@ -1112,7 +1183,7 @@ const handleConfirmDeploy = async () => {
             </div>
             <div class="tablet-safari-address-box">
               <Lock :size="11" style="color: #10b981;" />
-              <span>https://{{ activePreviewTemplate.id.replace('tpl_', '') }}.stackbyte.id</span>
+              <span>/preview/templates/{{ getTemplateSlug(activePreviewTemplate) }}/</span>
             </div>
             <button
               style="background: transparent; border: none; color: #64748b; cursor: pointer; display: flex; align-items: center; padding: 2px;"
@@ -1149,23 +1220,26 @@ const handleConfirmDeploy = async () => {
           <!-- Landscape Status Bar (Sleek edge-to-edge status) -->
           <div v-if="previewDevice === 'mobile' && mobileOrientation === 'landscape'" class="mobile-landscape-status-bar">
             <span>09:41</span>
-            <span style="font-size: 0.65rem; color: #94a3b8; font-family: monospace;">https://{{ activePreviewTemplate.id.replace('tpl_', '') }}.stackbyte.id</span>
+            <span style="font-size: 0.65rem; color: #94a3b8; font-family: monospace;">{{ getTemplateSlug(activePreviewTemplate) }}.stackbyte.id</span>
             <div style="display: flex; align-items: center; gap: 6px;">
               <Wifi :size="11" />
               <span>100%</span>
             </div>
           </div>
 
-          <!-- Dynamic Live Renderer Content (Inside Screen) -->
+          <!-- Dynamic Live Template Project Content (Inside Sandboxed Iframe) -->
           <div
             class="preview-chassis-content"
             :style="{ opacity: isRefreshing ? 0.4 : 1, transition: 'opacity 0.2s ease' }"
           >
-            <TemplateLiveRenderer
-              :template="activePreviewTemplate"
-              :accent-color="previewAccent"
-              :is-dark-mode="isPreviewDarkMode"
-              :device="previewDevice === 'tablet' && tabletOrientation === 'landscape' ? 'desktop' : (previewDevice === 'mobile' && mobileOrientation === 'landscape' ? 'tablet' : previewDevice)"
+            <iframe
+              ref="modalPreviewIframeRef"
+              :key="'modal-' + activePreviewTemplate.id"
+              :src="modalPreviewSrc || getTemplatePreviewUrl(activePreviewTemplate, previewAccent, isPreviewDarkMode)"
+              :title="'Pratinjau Live ' + activePreviewTemplate.title"
+              class="template-preview-iframe"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+              @load="syncPreviewIframeConfig(modalPreviewIframeRef, previewAccent, isPreviewDarkMode)"
             />
           </div>
 
@@ -1173,7 +1247,7 @@ const handleConfirmDeploy = async () => {
           <div v-if="previewDevice === 'mobile' && mobileOrientation === 'portrait'" class="mobile-safari-bar">
             <div class="mobile-safari-pill">
               <Lock :size="10" style="color: #10b981;" />
-              <span>{{ activePreviewTemplate.id.replace('tpl_', '') }}.stackbyte.id</span>
+              <span>{{ getTemplateSlug(activePreviewTemplate) }}.stackbyte.id</span>
             </div>
           </div>
 
@@ -1190,57 +1264,62 @@ const handleConfirmDeploy = async () => {
     </div>
   </Teleport>
 
-    <!-- MODAL TERAPKAN KE SITUS AKTIF (BESPOKE PIPELINE DESIGN) -->
+    <!-- MODAL TERAPKAN KE SITUS AKTIF (STANDARD SEAMLESS DIALOG) -->
     <Teleport to="body">
-      <div v-if="isApplyModalOpen && templateToApply" class="modal-backdrop">
-        <div class="modal-dialog blueprint-config-dialog">
+      <div v-if="isApplyModalOpen && templateToApply" class="modal-backdrop" @click.self="isApplyModalOpen = false">
+        <div
+          class="modal-dialog modal-dialog-seamless blueprint-config-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="apply-blueprint-title"
+        >
           <!-- Header -->
-          <div class="modal-header-bespoke">
-            <div class="modal-header-info">
-              <div class="modal-glyph-box" :style="{ background: `${applySelectedAccent}18`, color: applySelectedAccent }">
-                <Sliders :size="20" />
+          <div class="modal-seamless-header">
+            <div class="modal-header-leading">
+              <div class="modal-header-icon-box" style="background: #f1f5f9; color: #0f172a; border-color: #e2e8f0;">
+                <Sliders :size="18" />
               </div>
-              <div class="modal-header-text">
-                <h3>Terapkan Blueprint Arsitektur</h3>
-                <p>Perbarui susunan blok dan tema desain pada kontainer aktif</p>
+              <div>
+                <h3 id="apply-blueprint-title" class="modal-heading">Terapkan Blueprint Arsitektur</h3>
+                <p class="modal-subheading">Perbarui susunan blok dan tema desain pada kontainer aktif</p>
               </div>
             </div>
-            <button class="btn-modal-close-bespoke" @click="isApplyModalOpen = false" title="Tutup">
-              <X :size="15" />
+            <button type="button" class="modal-close-button-ghost" @click="isApplyModalOpen = false" title="Tutup">
+              <X :size="16" />
             </button>
           </div>
 
-          <div class="blueprint-modal-body">
-            <!-- 1. Pipeline Transfer Flow Diagram -->
+          <div class="modal-seamless-body">
+            <!-- 1. Pipeline Transfer Flow -->
             <div class="pipeline-transfer-wrap">
               <!-- Source Blueprint Card -->
-              <div class="blueprint-source-card" :style="{ borderLeft: `3px solid ${applySelectedAccent}` }">
+              <div class="blueprint-source-card">
                 <div class="pipeline-card-lead">
                   <span class="pipeline-card-role-label">Blueprint Sumber</span>
-                  <span class="pipe-meta-pill" style="color: #2563eb; background: #eff6ff; border-color: #bfdbfe;">
+                  <span class="pipe-meta-pill">
                     <Sparkles :size="10" /> {{ templateToApply.tier }}
                   </span>
                 </div>
 
                 <div class="blueprint-source-title-row">
                   <span class="blueprint-source-title">{{ templateToApply.title }}</span>
-                  <span class="badge-status info" style="font-size: 0.65rem;">{{ templateToApply.category.toUpperCase() }}</span>
+                  <span class="pipe-meta-pill" style="font-size: 0.65rem;">{{ templateToApply.category.toUpperCase() }}</span>
                 </div>
 
                 <p class="blueprint-source-desc">{{ templateToApply.desc }}</p>
 
                 <div class="blueprint-source-meta-pills">
                   <span class="pipe-meta-pill">
-                    <Zap :size="10" style="color: #10b981;" /> {{ templateToApply.lighthouseScore }}/100 SEO
+                    <Zap :size="10" /> {{ formatTemplateBadgeMetric(templateToApply, 'SEO') }}
                   </span>
                   <span class="pipe-meta-pill">
-                    ⚡ {{ templateToApply.stats?.ttfb || '1.2ms' }} Latensi
+                    <FolderGit2 :size="10" /> {{ templateToApply.projectPath || ('templates/' + getTemplateSlug(templateToApply)) }}
                   </span>
                   <span class="pipe-meta-pill">
                     Aa {{ templateToApply.fontFamily }}
                   </span>
                   <span class="pipe-meta-pill">
-                    {{ templateToApply.blocks.length }} Blok Siap Pakai
+                    {{ templateToApply.pages?.length || templateToApply.blocks.length }} Halaman Siap Pakai
                   </span>
                 </div>
               </div>
@@ -1249,21 +1328,21 @@ const handleConfirmDeploy = async () => {
               <div class="pipeline-connector-node">
                 <span class="pipeline-connector-badge">
                   <ArrowDown :size="12" class="pipeline-arrow-pulse" />
-                  <span>Menerapkan Struktur Blok & Styling Ke:</span>
+                  <span>Menerapkan Struktur Blok & Styling Ke</span>
                 </span>
               </div>
 
               <!-- Target Container Card -->
               <div v-if="activeContainer" class="blueprint-target-card">
                 <div class="blueprint-target-header">
-                  <span class="pipeline-card-role-label" style="color: #1e40af;">Kontainer Target</span>
+                  <span class="pipeline-card-role-label">Kontainer Target</span>
                   <span class="target-badge-online">
                     <span class="target-pulse-dot"></span>
                     <span>Online / Siap Update</span>
                   </span>
                 </div>
                 <h4 class="target-container-name">{{ activeContainer.name }}</h4>
-                <div style="display: flex; align-items: center; gap: 8px;">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                   <span class="target-subdomain-pill">https://{{ activeContainer.subdomain.includes('.') ? activeContainer.subdomain : activeContainer.subdomain + '.stackbyte.id' }}</span>
                   <span style="font-size: 0.72rem; color: #64748b;">(Port 80/443 Traefik)</span>
                 </div>
@@ -1273,30 +1352,7 @@ const handleConfirmDeploy = async () => {
               </div>
             </div>
 
-            <!-- 2. Accent Color Palette Selector -->
-            <div class="modal-palette-group">
-              <div class="modal-palette-header">
-                <span class="modal-palette-label">
-                  <Palette :size="13" /> Warna Aksen Identitas
-                </span>
-                <span class="modal-palette-hex">{{ applySelectedAccent }}</span>
-              </div>
-              <div class="modal-color-swatches-row">
-                <button
-                  v-for="color in modalAccentPresets"
-                  :key="color"
-                  class="modal-swatch-dot"
-                  :class="{ active: applySelectedAccent.toLowerCase() === color.toLowerCase() }"
-                  :style="{ backgroundColor: color }"
-                  @click="applySelectedAccent = color"
-                  :title="'Pilih warna aksen: ' + color"
-                >
-                  <Check v-if="applySelectedAccent.toLowerCase() === color.toLowerCase()" :size="13" class="swatch-check-glyph" />
-                </button>
-              </div>
-            </div>
-
-            <!-- 3. iOS Style Toggle Switch -->
+            <!-- 2. iOS Style Toggle Switch -->
             <div class="modal-toggle-row" @click="applyJumpToEditor = !applyJumpToEditor">
               <div class="toggle-text-wrap">
                 <span class="toggle-label-title">Buka di Visual Editor Studio</span>
@@ -1307,21 +1363,29 @@ const handleConfirmDeploy = async () => {
               </div>
             </div>
 
-            <!-- 4. Safety Assurance Notice -->
+            <!-- 3. Safety Assurance Notice & Explicit Overwrite Confirmation -->
             <div class="modal-safety-banner">
               <ShieldCheck :size="16" style="flex-shrink: 0; color: #059669;" />
-              <span><strong>Snapshot Aman:</strong> Cadangan kontainer dibuat otomatis. Anda selalu dapat membatalkan atau menyunting setiap blok kapan saja.</span>
+              <span><strong>Snapshot Aman:</strong> Cadangan file situs sebelumnya disimpan otomatis ke snapshot rollback sebelum paket template baru diterapkan.</span>
             </div>
+
+            <label class="apply-confirm-check-row">
+              <input v-model="applyOverwriteConfirmed" type="checkbox" />
+              <span>
+                Saya memahami file website aktif pada kontainer <strong>{{ activeContainer?.name || 'terpilih' }}</strong> akan diperbarui dengan artefak build dari <code>{{ templateToApply.projectPath || ('templates/' + getTemplateSlug(templateToApply)) }}</code> (backup otomatis tersimpan untuk rollback).
+              </span>
+            </label>
           </div>
 
           <!-- Footer Actions -->
-          <div class="modal-footer-bespoke">
-            <button class="btn-modal-ghost-bespoke" @click="isApplyModalOpen = false" :disabled="isApplying">
+          <div class="modal-seamless-footer">
+            <button type="button" class="btn-modal-ghost" @click="isApplyModalOpen = false" :disabled="isApplying">
               Batal
             </button>
             <button
-              class="btn-modal-confirm-bespoke"
-              :disabled="!activeContainer || isApplying"
+              type="button"
+              class="btn-modal-confirm"
+              :disabled="!activeContainer || isApplying || !applyOverwriteConfirmed"
               @click="handleConfirmApply"
             >
               <RotateCw v-if="isApplying" :size="14" class="spin-animation" />
@@ -1334,33 +1398,38 @@ const handleConfirmDeploy = async () => {
       </div>
     </Teleport>
 
-    <!-- MODAL DEPLOY BLUEPRINT BARU (BESPOKE ENTERPRISE DESIGN) -->
+    <!-- MODAL DEPLOY BLUEPRINT BARU (STANDARD SEAMLESS DIALOG) -->
     <Teleport to="body">
-      <div v-if="isDeployModalOpen && templateToDeploy" class="modal-backdrop">
-        <div class="modal-dialog blueprint-config-dialog">
+      <div v-if="isDeployModalOpen && templateToDeploy" class="modal-backdrop" @click.self="isDeployModalOpen = false">
+        <div
+          class="modal-dialog modal-dialog-seamless blueprint-config-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="deploy-blueprint-title"
+        >
           <!-- Header -->
-          <div class="modal-header-bespoke">
-            <div class="modal-header-info">
-              <div class="modal-glyph-box" style="background: rgba(37, 99, 235, 0.12); color: #2563eb;">
-                <Rocket :size="20" />
+          <div class="modal-seamless-header">
+            <div class="modal-header-leading">
+              <div class="modal-header-icon-box" style="background: #f1f5f9; color: #0f172a; border-color: #e2e8f0;">
+                <Rocket :size="18" />
               </div>
-              <div class="modal-header-text">
-                <h3>Deploy Blueprint Kontainer Baru</h3>
-                <p>Alokasikan kontainer mandiri terisolasi dengan cetak biru ini</p>
+              <div>
+                <h3 id="deploy-blueprint-title" class="modal-heading">Deploy Blueprint Kontainer Baru</h3>
+                <p class="modal-subheading">Alokasikan kontainer mandiri terisolasi dengan cetak biru ini</p>
               </div>
             </div>
-            <button class="btn-modal-close-bespoke" @click="isDeployModalOpen = false" title="Tutup">
-              <X :size="15" />
+            <button type="button" class="modal-close-button-ghost" @click="isDeployModalOpen = false" title="Tutup">
+              <X :size="16" />
             </button>
           </div>
 
-          <div class="blueprint-modal-body">
+          <div class="modal-seamless-body">
             <!-- Blueprint Summary Strip -->
-            <div class="blueprint-source-card" :style="{ borderLeft: `3px solid ${templateToDeploy.accentColor}` }">
+            <div class="blueprint-source-card">
               <div class="pipeline-card-lead">
                 <span class="pipeline-card-role-label">Basis Arsitektur</span>
                 <span class="badge-status running" style="font-size: 0.65rem;">
-                  <Zap :size="10" /> {{ templateToDeploy.lighthouseScore }}/100 Core Web Vitals
+                  <Zap :size="10" /> {{ formatTemplateBadgeMetric(templateToDeploy, 'Core Web Vitals') }}
                 </span>
               </div>
               <strong style="color: #0f172a; font-size: 0.95rem;">{{ templateToDeploy.title }}</strong>
@@ -1382,7 +1451,7 @@ const handleConfirmDeploy = async () => {
             <!-- Form Fields -->
             <div class="form-group-field">
               <label class="form-label" style="display: flex; align-items: center; gap: 6px;">
-                <FolderGit2 :size="13" style="color: #2563eb;" />
+                <FolderGit2 :size="13" style="color: #475569;" />
                 <span>Nama Situs / Brand</span>
                 <span style="color: #ef4444;">*</span>
               </label>
@@ -1397,7 +1466,7 @@ const handleConfirmDeploy = async () => {
 
             <div class="form-group-field">
               <label class="form-label" style="display: flex; align-items: center; gap: 6px;">
-                <Globe :size="13" style="color: #2563eb;" />
+                <Globe :size="13" style="color: #475569;" />
                 <span>Subdomain Edge Cloud Traefik</span>
                 <span style="color: #ef4444;">*</span>
               </label>
@@ -1428,12 +1497,13 @@ const handleConfirmDeploy = async () => {
           </div>
 
           <!-- Footer -->
-          <div class="modal-footer-bespoke">
-            <button class="btn-modal-ghost-bespoke" @click="isDeployModalOpen = false" :disabled="isDeploying">
+          <div class="modal-seamless-footer">
+            <button type="button" class="btn-modal-ghost" @click="isDeployModalOpen = false" :disabled="isDeploying">
               Batal
             </button>
             <button
-              class="btn-modal-confirm-bespoke"
+              type="button"
+              class="btn-modal-confirm"
               :disabled="!deployForm.name.trim() || !deployForm.subdomain.trim() || isDeploying"
               @click="handleConfirmDeploy"
             >

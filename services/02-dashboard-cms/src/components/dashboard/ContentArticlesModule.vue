@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue';
 import {
   FileText,
   Check,
@@ -36,13 +36,14 @@ import {
   Sparkles,
   FileCode
 } from 'lucide-vue-next';
-import { useDashboardData } from '../../composables/useDashboardData';
-import type { ContentArticle, CmsPage } from '../../types/dashboard';
+import { useDashboardData, defaultFallbackContainer } from '../../composables/useDashboardData';
+import type { ContentArticle, CmsPage, ContainerSite } from '../../types/dashboard';
 
 const {
   articles,
   cmsPages,
   containers,
+  activeContainer,
   activeArticleForReader,
   getArticleLiveUrl,
   copyToClipboard,
@@ -323,6 +324,7 @@ const formTitle = ref('');
 const formSlug = ref('');
 const formPath = ref('/');
 const formContainerId = ref('');
+const editingSiteNameHint = ref('');
 const formCategory = ref('Engineering');
 const formAuthor = ref('Rizal Pratama');
 const formStatus = ref<'published' | 'draft'>('published');
@@ -334,6 +336,41 @@ const formIsInFooter = ref(false);
 const formMetaTitle = ref('');
 const formMetaDesc = ref('');
 const formContent = ref('');
+const markdownTextareaRef = ref<HTMLTextAreaElement | null>(null);
+
+const targetContainerOptions = computed<ContainerSite[]>(() => {
+  const baseList: ContainerSite[] =
+    containers.value.length > 0
+      ? containers.value
+      : [activeContainer.value || defaultFallbackContainer];
+
+  if (
+    formContainerId.value &&
+    !baseList.some(c => c.id === formContainerId.value)
+  ) {
+    return [
+      ...baseList,
+      {
+        ...(activeContainer.value || defaultFallbackContainer),
+        id: formContainerId.value,
+        name: editingSiteNameHint.value || 'Kontainer Situs Terkait',
+        subdomain: editingSiteNameHint.value || 'site.stackbyte.id'
+      }
+    ];
+  }
+  return baseList;
+});
+
+watch(
+  [isEditorModalOpen, targetContainerOptions],
+  ([open, opts]) => {
+    if (!open || opts.length === 0) return;
+    if (!formContainerId.value || !opts.some(c => c.id === formContainerId.value)) {
+      formContainerId.value = opts[0].id;
+    }
+  },
+  { immediate: true }
+);
 
 const wordCount = computed(() => {
   if (!formContent.value) return 0;
@@ -345,7 +382,22 @@ const estimatedReadTime = computed(() => {
 });
 
 const insertMarkdown = (prefix: string, suffix = '') => {
-  formContent.value = (formContent.value || '') + '\n' + prefix + suffix;
+  const textarea = markdownTextareaRef.value;
+  const current = formContent.value || '';
+  if (!textarea) {
+    formContent.value = current + (current ? '\n' : '') + prefix + suffix;
+    return;
+  }
+  const start = textarea.selectionStart ?? current.length;
+  const end = textarea.selectionEnd ?? current.length;
+  const selected = current.slice(start, end);
+  const inserted = selected && suffix ? `${prefix}${selected}${suffix}` : `${prefix}${suffix}`;
+  formContent.value = current.slice(0, start) + inserted + current.slice(end);
+  nextTick(() => {
+    textarea.focus();
+    const caret = start + inserted.length;
+    textarea.setSelectionRange(caret, caret);
+  });
 };
 
 // Auto Slugify Helper
@@ -370,10 +422,12 @@ const handleTitleInput = () => {
 
 const openCreateArticleModal = () => {
   editorContentType.value = 'article';
+  editorActiveTab.value = 'form';
   editingId.value = null;
+  editingSiteNameHint.value = '';
   formTitle.value = '';
   formSlug.value = '';
-  formContainerId.value = containers.value[0]?.id || 'cnt-01';
+  formContainerId.value = targetContainerOptions.value[0]?.id || defaultFallbackContainer.id;
   formCategory.value = 'Engineering';
   formAuthor.value = 'Rizal Pratama';
   formStatus.value = 'published';
@@ -387,10 +441,12 @@ const openCreateArticleModal = () => {
 
 const openEditArticleModal = (art: ContentArticle) => {
   editorContentType.value = 'article';
+  editorActiveTab.value = 'form';
   editingId.value = art.id;
+  editingSiteNameHint.value = art.siteName || '';
   formTitle.value = art.title;
   formSlug.value = art.slug;
-  formContainerId.value = art.containerId;
+  formContainerId.value = art.containerId || targetContainerOptions.value[0]?.id || '';
   formCategory.value = art.category;
   formAuthor.value = art.author;
   formStatus.value = art.status;
@@ -404,10 +460,12 @@ const openEditArticleModal = (art: ContentArticle) => {
 
 const openCreatePageModal = () => {
   editorContentType.value = 'page';
+  editorActiveTab.value = 'form';
   editingId.value = null;
+  editingSiteNameHint.value = '';
   formTitle.value = '';
   formPath.value = '/';
-  formContainerId.value = containers.value[0]?.id || 'cnt-01';
+  formContainerId.value = targetContainerOptions.value[0]?.id || defaultFallbackContainer.id;
   formTemplateLayout.value = 'standard-prose';
   formStatus.value = 'published';
   formIsInNavbar.value = true;
@@ -420,10 +478,12 @@ const openCreatePageModal = () => {
 
 const openEditPageModal = (page: CmsPage) => {
   editorContentType.value = 'page';
+  editorActiveTab.value = 'form';
   editingId.value = page.id;
+  editingSiteNameHint.value = page.siteName || '';
   formTitle.value = page.title;
   formPath.value = page.path;
-  formContainerId.value = page.containerId;
+  formContainerId.value = page.containerId || targetContainerOptions.value[0]?.id || '';
   formTemplateLayout.value = page.templateLayout;
   formStatus.value = page.status;
   formIsInNavbar.value = page.isInNavbar;
@@ -437,6 +497,7 @@ const openEditPageModal = (page: CmsPage) => {
 const closeEditorModal = () => {
   isEditorModalOpen.value = false;
   editingId.value = null;
+  editingSiteNameHint.value = '';
 };
 
 const handleSaveContent = () => {
@@ -445,8 +506,10 @@ const handleSaveContent = () => {
     return;
   }
 
-  const selectedSite = containers.value.find(c => c.id === formContainerId.value);
-  const siteName = selectedSite ? (selectedSite.customDomain || selectedSite.subdomain) : 'rizalpratama.cloud';
+  const selectedSite = targetContainerOptions.value.find(c => c.id === formContainerId.value);
+  const siteName = selectedSite
+    ? (selectedSite.customDomain || selectedSite.subdomain)
+    : (activeContainer.value?.subdomain || 'site.stackbyte.id');
 
   if (editorContentType.value === 'article') {
     const finalSlug = formSlug.value.trim() || slugify(formTitle.value);
@@ -1839,19 +1902,24 @@ onUnmounted(() => {
     <!-- ============================================================= -->
     <Teleport to="body">
       <div v-if="isEditorModalOpen" class="modal-backdrop" @click.self="closeEditorModal">
-        <div class="modal-dialog modal-dialog-seamless modal-dialog-seo modal-dialog-lg content-editor-dialog" style="max-width: 880px; width: 92vw; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; padding: 0 !important; border-radius: 16px !important; background: #ffffff;">
+        <div
+          class="modal-dialog modal-dialog-seamless modal-dialog-lg content-editor-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="content-editor-modal-title"
+        >
           <!-- Header (Flush to Top) -->
-          <div class="modal-header modal-header-bespoke" style="padding: 16px 24px; border-bottom: 1px solid #e2e8f0; margin-bottom: 0; background: #ffffff; display: flex; align-items: center; justify-content: space-between;">
-            <div class="modal-header-leading" style="display: flex; align-items: center; gap: 12px;">
-              <div class="modal-header-icon-box" style="width: 38px; height: 38px; background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                <BookOpen v-if="editorContentType === 'article'" :size="19" />
-                <Layers v-else :size="19" />
+          <div class="modal-seamless-header">
+            <div class="modal-header-leading">
+              <div class="modal-header-icon-box" style="background: #f1f5f9; color: #0f172a; border-color: #e2e8f0;">
+                <BookOpen v-if="editorContentType === 'article'" :size="18" />
+                <Layers v-else :size="18" />
               </div>
               <div>
-                <h3 class="modal-heading" style="font-size: 1rem; font-weight: 700; margin: 0; color: #0f172a;">
+                <h3 id="content-editor-modal-title" class="modal-heading">
                   {{ editingId ? 'Edit ' + (editorContentType === 'article' ? 'Artikel Editorial' : 'Halaman Web') : 'Buat ' + (editorContentType === 'article' ? 'Artikel Baru' : 'Halaman Web Baru') }}
                 </h3>
-                <p class="modal-subheading" style="font-size: 0.76rem; margin: 2px 0 0 0; color: #64748b;">
+                <p class="modal-subheading">
                   {{ editorContentType === 'article' ? 'Kelola publikasi konten berkala, slug URL, dan metadata SEO.' : 'Atur halaman website tenant, layout template, dan tautan navigasi.' }}
                 </p>
               </div>
@@ -1861,7 +1929,7 @@ onUnmounted(() => {
             </button>
           </div>
 
-          <!-- Subtabs Navigation Bar (Harmonized with Studio Design Standard) -->
+          <!-- Subtabs Navigation Bar -->
           <div class="seo-modal-tabs">
             <button
               type="button"
@@ -1892,119 +1960,119 @@ onUnmounted(() => {
             </button>
           </div>
 
-          <form class="editor-modal-form" @submit.prevent="handleSaveContent" style="display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; margin: 0;">
+          <form class="editor-modal-form" @submit.prevent="handleSaveContent">
             <!-- Tab 1: Formulir Konten & Editor -->
-            <div v-show="editorActiveTab === 'form'" class="modal-body" style="flex: 1; overflow-y: auto; padding: 22px 24px; display: flex; flex-direction: column; gap: 18px;">
-            <!-- Row 1: Title & Slug/Path -->
-          <div class="form-row-2col">
-            <div class="form-field-group">
-              <label class="form-field-label">Judul {{ editorContentType === 'article' ? 'Artikel' : 'Halaman' }} *</label>
-              <input
-                v-model="formTitle"
-                type="text"
-                class="studio-input"
-                :placeholder="editorContentType === 'article' ? 'Contoh: Arsitektur Cloud-Native dengan Golang' : 'Contoh: Tentang Kami & Visi Perusahaan'"
-                @input="handleTitleInput"
-                required
-              />
-            </div>
+            <div v-if="editorActiveTab === 'form'" class="modal-seamless-body">
+              <!-- Row 1: Title & Slug/Path -->
+              <div class="form-row-2col">
+                <div class="form-field-group">
+                  <label class="form-field-label">Judul {{ editorContentType === 'article' ? 'Artikel' : 'Halaman' }} *</label>
+                  <input
+                    v-model="formTitle"
+                    type="text"
+                    class="studio-input"
+                    :placeholder="editorContentType === 'article' ? 'Contoh: Arsitektur Cloud-Native dengan Golang' : 'Contoh: Tentang Kami & Visi Perusahaan'"
+                    @input="handleTitleInput"
+                    required
+                  />
+                </div>
 
-            <div class="form-field-group">
-              <label class="form-field-label">{{ editorContentType === 'article' ? 'Slug URL (/artikel-slug)' : 'Path URL (contoh: /about)' }} *</label>
-              <input
-                v-if="editorContentType === 'article'"
-                v-model="formSlug"
-                type="text"
-                class="studio-input"
-                placeholder="arsitektur-cloud-native"
-                required
-              />
-              <input
-                v-else
-                v-model="formPath"
-                type="text"
-                class="studio-input"
-                placeholder="/about"
-                required
-              />
-            </div>
-          </div>
-
-          <!-- Row 2: Target Container & Status -->
-          <div class="form-row-2col">
-            <div class="form-field-group">
-              <label class="form-field-label">Target Kontainer Website</label>
-              <select v-model="formContainerId" class="studio-select">
-                <option v-for="c in containers" :key="c.id" :value="c.id">
-                  {{ c.name }} ({{ c.customDomain || c.subdomain }})
-                </option>
-              </select>
-            </div>
-
-            <div class="form-field-group">
-              <label class="form-field-label">Status Publikasi</label>
-              <select v-model="formStatus" class="studio-select">
-                <option value="published">Published (Live di Edge CDN)</option>
-                <option value="draft">Draft (Disimpan Sementara / WIP)</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Specific Fields for Article -->
-          <div v-if="editorContentType === 'article'" class="form-row-3col">
-            <div class="form-field-group">
-              <label class="form-field-label">Kategori</label>
-              <select v-model="formCategory" class="studio-select">
-                <option value="Engineering">Engineering</option>
-                <option value="Distributed Systems">Distributed Systems</option>
-                <option value="DevOps">DevOps</option>
-                <option value="Security">Security</option>
-                <option value="Tutorial">Tutorial</option>
-              </select>
-            </div>
-
-            <div class="form-field-group">
-              <label class="form-field-label">Penulis (Author)</label>
-              <input v-model="formAuthor" type="text" class="studio-input" placeholder="Rizal Pratama" />
-            </div>
-
-            <div class="form-field-group">
-              <label class="form-field-label">Tags (Pisahkan koma)</label>
-              <input v-model="formTags" type="text" class="studio-input" placeholder="GO-SDK, Docker, Edge" />
-            </div>
-          </div>
-
-          <!-- Specific Fields for Page -->
-          <div v-else class="form-row-3col">
-            <div class="form-field-group">
-              <label class="form-field-label">Template Layout</label>
-              <select v-model="formTemplateLayout" class="studio-select">
-                <option value="landing-page">Landing Page</option>
-                <option value="standard-prose">Standard Prose / Document</option>
-                <option value="compact-form">Contact / Form</option>
-                <option value="legal-document">Legal Document</option>
-              </select>
-            </div>
-
-            <div class="form-field-group form-checkbox-group">
-              <label class="form-field-label">Integrasi Navigasi</label>
-              <div class="checkbox-pair-row">
-                <label class="studio-checkbox-label">
-                  <input v-model="formIsInNavbar" type="checkbox" />
-                  <span>Navbar Header</span>
-                </label>
-                <label class="studio-checkbox-label">
-                  <input v-model="formIsInFooter" type="checkbox" />
-                  <span>Footer Links</span>
-                </label>
+                <div class="form-field-group">
+                  <label class="form-field-label">{{ editorContentType === 'article' ? 'Slug URL (/artikel-slug)' : 'Path URL (contoh: /about)' }} *</label>
+                  <input
+                    v-if="editorContentType === 'article'"
+                    v-model="formSlug"
+                    type="text"
+                    class="studio-input"
+                    placeholder="arsitektur-cloud-native"
+                    required
+                  />
+                  <input
+                    v-else
+                    v-model="formPath"
+                    type="text"
+                    class="studio-input"
+                    placeholder="/about"
+                    required
+                  />
+                </div>
               </div>
-            </div>
 
-            <div class="form-field-group">
-              <label class="form-field-label">Meta Title (SEO)</label>
-              <input v-model="formMetaTitle" type="text" class="studio-input" placeholder="Judul untuk Google Search" />
-            </div>
-          </div>
+              <!-- Row 2: Target Container & Status -->
+              <div class="form-row-2col">
+                <div class="form-field-group">
+                  <label class="form-field-label">Target Kontainer Website</label>
+                  <select v-model="formContainerId" class="studio-select">
+                    <option v-for="c in targetContainerOptions" :key="c.id" :value="c.id">
+                      {{ c.name }} ({{ c.customDomain || c.subdomain }})
+                    </option>
+                  </select>
+                </div>
+
+                <div class="form-field-group">
+                  <label class="form-field-label">Status Publikasi</label>
+                  <select v-model="formStatus" class="studio-select">
+                    <option value="published">Published (Live di Edge CDN)</option>
+                    <option value="draft">Draft (Disimpan Sementara / WIP)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Specific Fields for Article -->
+              <div v-if="editorContentType === 'article'" class="form-row-3col">
+                <div class="form-field-group">
+                  <label class="form-field-label">Kategori</label>
+                  <select v-model="formCategory" class="studio-select">
+                    <option value="Engineering">Engineering</option>
+                    <option value="Distributed Systems">Distributed Systems</option>
+                    <option value="DevOps">DevOps</option>
+                    <option value="Security">Security</option>
+                    <option value="Tutorial">Tutorial</option>
+                  </select>
+                </div>
+
+                <div class="form-field-group">
+                  <label class="form-field-label">Penulis (Author)</label>
+                  <input v-model="formAuthor" type="text" class="studio-input" placeholder="Rizal Pratama" />
+                </div>
+
+                <div class="form-field-group">
+                  <label class="form-field-label">Tags (Pisahkan koma)</label>
+                  <input v-model="formTags" type="text" class="studio-input" placeholder="GO-SDK, Docker, Edge" />
+                </div>
+              </div>
+
+              <!-- Specific Fields for Page -->
+              <div v-else class="form-row-3col">
+                <div class="form-field-group">
+                  <label class="form-field-label">Template Layout</label>
+                  <select v-model="formTemplateLayout" class="studio-select">
+                    <option value="landing-page">Landing Page</option>
+                    <option value="standard-prose">Standard Prose / Document</option>
+                    <option value="compact-form">Contact / Form</option>
+                    <option value="legal-document">Legal Document</option>
+                  </select>
+                </div>
+
+                <div class="form-field-group form-checkbox-group">
+                  <label class="form-field-label">Integrasi Navigasi</label>
+                  <div class="checkbox-pair-row">
+                    <label class="studio-checkbox-label">
+                      <input v-model="formIsInNavbar" type="checkbox" />
+                      <span>Navbar Header</span>
+                    </label>
+                    <label class="studio-checkbox-label">
+                      <input v-model="formIsInFooter" type="checkbox" />
+                      <span>Footer Links</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-field-group">
+                  <label class="form-field-label">Meta Title (SEO)</label>
+                  <input v-model="formMetaTitle" type="text" class="studio-input" placeholder="Judul untuk Google Search" />
+                </div>
+              </div>
 
               <!-- Excerpt / Meta Description -->
               <div class="form-field-group">
@@ -2028,47 +2096,47 @@ onUnmounted(() => {
                 />
               </div>
 
-              <!-- Content Markdown Textarea with Professional Formatting Toolbar -->
+              <!-- Content Markdown Textarea with Formatting Toolbar -->
               <div class="form-field-group">
-                <div class="label-with-hint" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                <div class="label-with-hint">
                   <label class="form-field-label">Konten Dokumen (Markdown)</label>
-                  <span class="field-hint" style="font-size: 11.5px; color: #64748b; font-weight: 600;">
+                  <span class="field-hint">
                     {{ wordCount }} kata • ~{{ estimatedReadTime }} menit baca
                   </span>
                 </div>
 
-                <!-- Markdown Helper Toolbar -->
-                <div class="markdown-quick-toolbar" style="display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-bottom: none; border-radius: 8px 8px 0 0; flex-wrap: wrap;">
-                  <button type="button" class="btn-md-tool" @click="insertMarkdown('**Teks Tebal**')" title="Tebal">
+                <div class="markdown-quick-toolbar">
+                  <button type="button" class="btn-md-tool" @click="insertMarkdown('**', '**')" title="Tebal">
                     <strong>B</strong>
                   </button>
-                  <button type="button" class="btn-md-tool" @click="insertMarkdown('*Teks Miring*')" title="Miring">
+                  <button type="button" class="btn-md-tool" @click="insertMarkdown('*', '*')" title="Miring">
                     <em>I</em>
                   </button>
-                  <button type="button" class="btn-md-tool" @click="insertMarkdown('## Sub-Judul Utama\n\n')" title="Heading 2">
+                  <button type="button" class="btn-md-tool" @click="insertMarkdown('\n## ', '')" title="Heading 2">
                     H2
                   </button>
-                  <button type="button" class="btn-md-tool" @click="insertMarkdown('### Sub-Topik Bahasan\n\n')" title="Heading 3">
+                  <button type="button" class="btn-md-tool" @click="insertMarkdown('\n### ', '')" title="Heading 3">
                     H3
                   </button>
-                  <button type="button" class="btn-md-tool" @click="insertMarkdown('- Poin catatan pertama\n- Poin catatan kedua\n\n')" title="Daftar Bullet">
+                  <button type="button" class="btn-md-tool" @click="insertMarkdown('\n- ', '')" title="Daftar Bullet">
                     List
                   </button>
-                  <button type="button" class="btn-md-tool" @click="insertMarkdown('```go\n// Kode implementasi\n```\n\n')" title="Blok Kode">
+                  <button type="button" class="btn-md-tool" @click="insertMarkdown('\n```go\n', '\n```\n')" title="Blok Kode">
                     Code
                   </button>
-                  <button type="button" class="btn-md-tool" @click="insertMarkdown('> Catatan penting arsitektur sistem\n\n')" title="Kutipan">
+                  <button type="button" class="btn-md-tool" @click="insertMarkdown('\n> ', '')" title="Kutipan">
                     Quote
                   </button>
-                  <button type="button" class="btn-md-tool" @click="insertMarkdown('[Teks Tautan](https://perusahaan.com)')" title="Tautan Link">
+                  <button type="button" class="btn-md-tool" @click="insertMarkdown('[', '](https://perusahaan.com)')" title="Tautan Link">
                     Link
                   </button>
                 </div>
 
                 <textarea
+                  ref="markdownTextareaRef"
                   v-model="formContent"
                   class="studio-textarea content-markdown-area"
-                  rows="9"
+                  rows="7"
                   style="border-radius: 0 0 8px 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12.5px; line-height: 1.6;"
                   placeholder="Tuliskan konten artikel teknis atau halaman web Anda di sini menggunakan format Markdown yang bersih..."
                 ></textarea>
@@ -2076,23 +2144,23 @@ onUnmounted(() => {
             </div>
 
             <!-- Tab 2: Simulasi Pratinjau Pembaca (Live Reader View) -->
-            <div v-show="editorActiveTab === 'preview'" class="modal-body" style="flex: 1; overflow-y: auto; padding: 24px; background: #f8fafc;">
-              <div class="reader-live-paper" style="max-width: 720px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 32px 36px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);">
+            <div v-else-if="editorActiveTab === 'preview'" class="modal-seamless-body" style="background: #f8fafc !important;">
+              <div class="reader-live-paper" style="max-width: 720px; width: 100%; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px 32px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);">
                 <div class="reader-meta-row" style="display: flex; align-items: center; gap: 8px; margin-bottom: 14px;">
                   <span class="badge-category-pill" style="font-size: 11px; padding: 3px 10px; background: #eff6ff; color: #2563eb; font-weight: 700; border-radius: 12px;">
-                    {{ formCategory || 'General' }}
+                    {{ editorContentType === 'article' ? (formCategory || 'General') : formTemplateLayout }}
                   </span>
                   <span style="font-size: 11.5px; color: #64748b;">
                     {{ estimatedReadTime }} menit baca • Ditulis oleh {{ formAuthor || 'Penulis' }}
                   </span>
                 </div>
 
-                <h1 style="font-size: 24px; font-weight: 800; color: #0f172a; margin: 0 0 14px 0; line-height: 1.3;">
+                <h1 style="font-size: 22px; font-weight: 800; color: #0f172a; margin: 0 0 12px 0; line-height: 1.3;">
                   {{ formTitle || 'Judul Artikel Anda Akan Tampil Di Sini' }}
                 </h1>
 
-                <p v-if="formExcerpt" style="font-size: 14px; color: #475569; font-style: italic; border-left: 3px solid #2563eb; padding-left: 12px; margin-bottom: 24px;">
-                  {{ formExcerpt }}
+                <p v-if="formExcerpt || formMetaDesc" style="font-size: 13.5px; color: #475569; font-style: italic; border-left: 3px solid #cbd5e1; padding-left: 12px; margin-bottom: 20px;">
+                  {{ formExcerpt || formMetaDesc }}
                 </p>
 
                 <div class="rendered-preview-content" style="font-size: 13.5px; line-height: 1.7; color: #334155;">
@@ -2104,19 +2172,19 @@ onUnmounted(() => {
             </div>
 
             <!-- Tab 3: Optimasi SEO & Social Share Preview -->
-            <div v-show="editorActiveTab === 'seo'" class="modal-body" style="flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 20px;">
+            <div v-else class="modal-seamless-body">
               <!-- Google Search Snippet Preview -->
               <div class="seo-card-preview-block" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px;">
                 <div style="font-size: 11.5px; font-weight: 700; color: #64748b; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
-                  <Search :size="13" style="color: #2563eb;" />
+                  <Search :size="13" style="color: #0f172a;" />
                   <span>SIMULASI PRATINJAU HASIL PENCARIAN GOOGLE</span>
                 </div>
                 <div class="google-snippet-mock" style="display: flex; flex-direction: column; gap: 3px;">
                   <div style="font-size: 12px; color: #202124;">
-                    https://{{ containers.find(c => c.id === formContainerId)?.customDomain || 'site.stackbyte.id' }} › {{ formSlug || 'artikel-slug' }}
+                    https://{{ targetContainerOptions.find(c => c.id === formContainerId)?.customDomain || targetContainerOptions.find(c => c.id === formContainerId)?.subdomain || 'site.stackbyte.id' }} › {{ editorContentType === 'article' ? (formSlug || 'artikel-slug') : (formPath.replace(/^\//, '') || 'halaman') }}
                   </div>
-                  <div style="font-size: 18px; color: #1a0dab; font-weight: 500; cursor: pointer;">
-                    {{ formTitle || 'Judul Halaman / Artikel - HeroCMS Studio' }}
+                  <div style="font-size: 18px; color: #1a0dab; font-weight: 500;">
+                    {{ formMetaTitle || formTitle || 'Judul Halaman / Artikel - HeroCMS Studio' }}
                   </div>
                   <div style="font-size: 13px; color: #4d5156; line-height: 1.4;">
                     {{ formExcerpt || formMetaDesc || 'Deskripsi meta halaman akan tampil di bawah judul pencarian Google untuk menarik pengunjung organik.' }}
@@ -2128,41 +2196,41 @@ onUnmounted(() => {
               <div class="seo-card-preview-block" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px;">
                 <div style="font-size: 11.5px; font-weight: 700; color: #64748b; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
                   <Globe :size="13" style="color: #059669;" />
-                  <span>SIMULASI KARTU SOSIAL (WHATSAPP, LINKEDIN, TWITTER)</span>
+                  <span>SIMULASI KARTU SOSIAL (WHATSAPP, LINKEDIN, X)</span>
                 </div>
                 <div class="og-card-mock" style="border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; max-width: 440px; background: #f8fafc;">
-                  <div style="height: 140px; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 12px;">
-                    <FileCode :size="24" style="margin-right: 8px;" />
+                  <div style="height: 132px; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 12px;">
+                    <FileCode :size="22" style="margin-right: 8px;" />
                     <span>Gambar Pratinjau Open Graph (1200×630)</span>
                   </div>
                   <div style="padding: 12px 14px;">
-                    <div style="font-size: 10.5px; color: #64748b; text-transform: uppercase; font-weight: 700;">{{ containers.find(c => c.id === formContainerId)?.customDomain || 'STACKBYTE.ID' }}</div>
-                    <div style="font-size: 14px; font-weight: 700; color: #0f172a; margin: 3px 0;">{{ formTitle || 'Judul Kartu Sosial Media' }}</div>
+                    <div style="font-size: 10.5px; color: #64748b; text-transform: uppercase; font-weight: 700;">{{ targetContainerOptions.find(c => c.id === formContainerId)?.customDomain || targetContainerOptions.find(c => c.id === formContainerId)?.subdomain || 'SITE.STACKBYTE.ID' }}</div>
+                    <div style="font-size: 14px; font-weight: 700; color: #0f172a; margin: 3px 0;">{{ formMetaTitle || formTitle || 'Judul Kartu Sosial Media' }}</div>
                     <div style="font-size: 12px; color: #64748b; line-height: 1.4;">{{ formExcerpt || formMetaDesc || 'Ringkasan singkat konten...' }}</div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Footer (Bespoke Flush to Bottom with Separation & Status Hint) -->
-            <div class="modal-footer modal-footer-bespoke" style="padding: 14px 24px; border-top: 1px solid #e2e8f0; background: #f8fafc; margin-top: 0; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;">
+            <!-- Footer (Standard Flush Bottom Bar) -->
+            <div class="modal-seamless-footer" style="justify-content: space-between !important;">
               <div style="font-size: 12px; color: #64748b; display: flex; align-items: center; gap: 7px;">
-                <span style="width: 7px; height: 7px; border-radius: 50%; background: #10b981; display: inline-block;"></span>
+                <span style="width: 7px; height: 7px; border-radius: 50%; background: #10b981; display: inline-block; flex-shrink: 0;"></span>
                 <span>Tersimpan langsung di draf konfigurasi kontainer • Edge CDN Ready</span>
               </div>
               <div style="display: flex; align-items: center; gap: 10px;">
-                <button type="button" class="btn-picker-footer-ghost" @click="closeEditorModal">
+                <button type="button" class="btn-modal-ghost" @click="closeEditorModal">
                   Batal
                 </button>
-                <button type="submit" class="btn-picker-footer-confirm">
+                <button type="submit" class="btn-modal-confirm">
                   <Check :size="14" />
                   <span>Simpan {{ editorContentType === 'article' ? 'Artikel' : 'Halaman' }}</span>
                 </button>
               </div>
             </div>
           </form>
-    </div>
-  </div>
-</Teleport>
+        </div>
+      </div>
+    </Teleport>
   </section>
 </template>

@@ -121,6 +121,10 @@ func SetupRouter(cfg *config.Config, repo *repository.Repository, rdb *redis.Cli
 			auth.POST("/register", h.Register)
 		}
 
+		// Public Template Registry Discovery (Read-only)
+		api.GET("/templates", h.ListTemplates)
+		api.GET("/templates/:id", h.GetTemplate)
+
 		// Authenticated Routes (Protected with Session/JWT & resilient 600 req/min limiter)
 		protected := api.Group("")
 		protected.Use(middleware.RateLimiter(rdb, 600, time.Minute))
@@ -144,6 +148,8 @@ func SetupRouter(cfg *config.Config, repo *repository.Repository, rdb *redis.Cli
 			protected.POST("/containers/:id/stop", h.StopContainer)
 			protected.POST("/containers/:id/restart", h.RestartContainer)
 			protected.PUT("/containers/:id/maintenance", h.ToggleMaintenance)
+			protected.POST("/containers/:id/apply-template", h.ApplyContainerTemplate)
+			protected.POST("/containers/:id/rollback", h.RollbackContainerTemplate)
 			protected.DELETE("/containers/:id", h.DeleteContainer)
 
 			// Publishing Engine (Articles & Content)
@@ -189,6 +195,13 @@ func SetupRouter(cfg *config.Config, repo *repository.Repository, rdb *redis.Cli
 			protected.POST("/cache/warm", h.WarmCache)
 			protected.GET("/cache/warm", h.WarmCache)
 		}
+	}
+
+	// Sandboxed Independent Template Preview Route (Serves templates/<slug>/dist/)
+	preview := router.Group("/preview")
+	{
+		preview.GET("/templates/:slug", h.PreviewTemplateAsset)
+		preview.GET("/templates/:slug/*filepath", h.PreviewTemplateAsset)
 	}
 
 	// Single-Binary Static Vue 3 SPA Host & HTML5 Fallback

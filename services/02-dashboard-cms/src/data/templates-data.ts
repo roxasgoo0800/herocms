@@ -1,7 +1,15 @@
 import type { VisualBlock, TemplatePage } from '../types/dashboard';
 
+export interface TemplateEditableField {
+  key: string;
+  label: string;
+  type: string;
+  options?: string[];
+}
+
 export interface OfficialTemplateItem {
   id: string;
+  slug?: string;
   title: string;
   category: 'portfolio' | 'blog' | 'education' | 'business';
   tier: string;
@@ -13,7 +21,17 @@ export interface OfficialTemplateItem {
   fontFamily: string;
   defaultRole: string;
   defaultBio: string;
-  lighthouseScore: number;
+  lighthouseScore: number | null;
+  lighthouseMeasured?: boolean;
+  lighthouseNote?: string;
+  version?: string;
+  status?: string;
+  projectPath?: string;
+  distReady?: boolean;
+  builtFileCount?: number;
+  bundleSizeBytes?: number;
+  previewUrl?: string;
+  editableFields?: TemplateEditableField[];
   author?: string;
   rating?: number;
   downloadsCount?: number;
@@ -37,10 +55,10 @@ export interface OfficialTemplateItem {
 }
 
 export const marketplacePulseMetrics = [
-  { id: 'm1', label: 'Situs Ter-Deploy Aktif', value: '3.120+', sub: 'Terisolasi Kontainer RLS', badge: '+18% bln ini' },
-  { id: 'm2', label: 'Latensi Respon Edge', value: '1.2ms', sub: 'Traefik v3 HTTP/3 Router', badge: 'Ultra Cepat' },
-  { id: 'm3', label: 'Skor Lighthouse Rata-Rata', value: '99.8 / 100', sub: 'Core Web Vitals Sempurna', badge: 'SEO 100%' },
-  { id: 'm4', label: 'Blok Visual Modular', value: '48+ Modul', sub: 'Native Drag-and-Drop', badge: 'Zero Bloat' }
+  { id: 'm1', label: 'Proyek Template Mandiri', value: '8 Proyek', sub: 'Terisolasi di templates/<slug>/', badge: 'Vite + Native CSS' },
+  { id: 'm2', label: 'Status Build Produksi', value: '8 / 8 Siap', sub: 'Artefak dist/ Terkompilasi', badge: 'Preview = Deploy' },
+  { id: 'm3', label: 'Total Halaman Multi-Page', value: '43 Halaman', sub: 'Navigasi Asli Antar Rute', badge: 'Zero Tailwind' },
+  { id: 'm4', label: 'Isolasi Runtime Tenant', value: 'Nginx Alpine', sub: 'cgroups v2 + Snapshot Rollback', badge: 'Traefik Ready' }
 ];
 
 export const blueprintWorkflowSteps = [
@@ -85,7 +103,15 @@ export const officialTemplatesData: OfficialTemplateItem[] = [
     fontFamily: 'Plus Jakarta Sans',
     defaultRole: 'Platform Solusi Cloud & Rekayasa Enterprise',
     defaultBio: 'Membangun infrastruktur perangkat lunak modern tingkat tinggi dengan isolasi runtime kontainer mandiri.',
-    lighthouseScore: 99.8,
+    slug: 'enterprise',
+    version: '1.0.0',
+    status: 'ready',
+    projectPath: 'templates/enterprise',
+    distReady: true,
+    previewUrl: '/preview/templates/enterprise/',
+    lighthouseMeasured: false,
+    lighthouseScore: null,
+    lighthouseNote: 'Belum diaudit Lighthouse pada runtime live',
     layoutType: 'multi-page',
     isMultiPage: true,
     tags: ['Multi-Page', 'Sitemap Flow', 'Figma Canvas', 'Enterprise', 'Bespoke'],
@@ -512,7 +538,15 @@ export const officialTemplatesData: OfficialTemplateItem[] = [
     fontFamily: 'Plus Jakarta Sans',
     defaultRole: 'Toko Online Resmi & Retail Store',
     defaultBio: 'Pusat belanja produk original berkualitas dengan promo diskon harian, garansi resmi 100%, dan pengiriman cepat ke seluruh Indonesia.',
-    lighthouseScore: 100,
+    slug: 'toko',
+    version: '1.0.0',
+    status: 'ready',
+    projectPath: 'templates/toko',
+    distReady: true,
+    previewUrl: '/preview/templates/toko/',
+    lighthouseMeasured: false,
+    lighthouseScore: null,
+    lighthouseNote: 'Belum diaudit Lighthouse pada runtime live',
     author: 'Hero Commerce Core',
     rating: 4.99,
     downloadsCount: 3820,
@@ -698,7 +732,15 @@ export const officialTemplatesData: OfficialTemplateItem[] = [
     fontFamily: 'Inter',
     defaultRole: 'Senior Cloud & Platform Engineer',
     defaultBio: 'Merancang sistem terdistribusi skala besar, orkestrasi kontainer Docker/Kubernetes mandiri, dan edge router Traefik berlatensi rendah.',
-    lighthouseScore: 100,
+    slug: 'portfolio',
+    version: '1.0.0',
+    status: 'ready',
+    projectPath: 'templates/portfolio',
+    distReady: true,
+    previewUrl: '/preview/templates/portfolio/',
+    lighthouseMeasured: false,
+    lighthouseScore: null,
+    lighthouseNote: 'Belum diaudit Lighthouse pada runtime live',
     author: 'Aether Core Platform',
     rating: 4.98,
     downloadsCount: 1420,
@@ -888,7 +930,15 @@ export const officialTemplatesData: OfficialTemplateItem[] = [
     fontFamily: 'Plus Jakarta Sans',
     defaultRole: 'Tech Chronicle & Editorial Lab',
     defaultBio: 'Jurnal berkala riset teknologi, rekayasa perangkat lunak, keamanan siber, dan arsitektur terdistribusi modern.',
-    lighthouseScore: 100,
+    slug: 'editorial',
+    version: '1.0.0',
+    status: 'ready',
+    projectPath: 'templates/editorial',
+    distReady: true,
+    previewUrl: '/preview/templates/editorial/',
+    lighthouseMeasured: false,
+    lighthouseScore: null,
+    lighthouseNote: 'Belum diaudit Lighthouse pada runtime live',
     author: 'Aether Core Publishing Lab',
     rating: 4.95,
     downloadsCount: 1180,
@@ -1042,7 +1092,15 @@ export const officialTemplatesData: OfficialTemplateItem[] = [
     fontFamily: 'Outfit',
     defaultRole: 'Cloud Engineering Academy & Masterclass',
     defaultBio: 'Pusat pelatihan intensif rekayasa infrastruktur modern, kontainer otonom, dan arsitektur backend berkinerja tinggi.',
-    lighthouseScore: 100,
+    slug: 'education',
+    version: '1.0.0',
+    status: 'ready',
+    projectPath: 'templates/education',
+    distReady: true,
+    previewUrl: '/preview/templates/education/',
+    lighthouseMeasured: false,
+    lighthouseScore: null,
+    lighthouseNote: 'Belum diaudit Lighthouse pada runtime live',
     author: 'Hero LMS Solutions',
     rating: 4.92,
     downloadsCount: 890,
@@ -1211,7 +1269,15 @@ export const officialTemplatesData: OfficialTemplateItem[] = [
     fontFamily: 'Plus Jakarta Sans',
     defaultRole: 'Agensi Solusi Digital & Cloud Studio',
     defaultBio: 'Membantu transformasi digital bisnis UMKM dan perusahaan berkembang dengan infrastruktur web yang andal dan konversi optimal.',
-    lighthouseScore: 100,
+    slug: 'umkm',
+    version: '1.0.0',
+    status: 'ready',
+    projectPath: 'templates/umkm',
+    distReady: true,
+    previewUrl: '/preview/templates/umkm/',
+    lighthouseMeasured: false,
+    lighthouseScore: null,
+    lighthouseNote: 'Belum diaudit Lighthouse pada runtime live',
     author: 'Hero Commercial Core',
     rating: 4.97,
     downloadsCount: 2040,
@@ -1366,7 +1432,15 @@ export const officialTemplatesData: OfficialTemplateItem[] = [
     fontFamily: 'Inter',
     defaultRole: 'Cloud Orchestrator & CaaS Platform',
     defaultBio: 'Platform otomatisasi deployment aplikasi berbasis kontainer mikro dengan zero-configuration dan proteksi edge menyeluruh.',
-    lighthouseScore: 100,
+    slug: 'saas-startup',
+    version: '1.0.0',
+    status: 'ready',
+    projectPath: 'templates/saas-startup',
+    distReady: true,
+    previewUrl: '/preview/templates/saas-startup/',
+    lighthouseMeasured: false,
+    lighthouseScore: null,
+    lighthouseNote: 'Belum diaudit Lighthouse pada runtime live',
     author: 'Hero Cloud Ecosystem',
     rating: 4.99,
     downloadsCount: 1650,
@@ -1540,7 +1614,15 @@ export const officialTemplatesData: OfficialTemplateItem[] = [
     fontFamily: 'Syne',
     defaultRole: 'Bespoke Digital Design & Creative Studio',
     defaultBio: 'Menciptakan karya visual yang membekas, identitas brand yang berani, dan pengalaman web yang memenangkan penghargaan.',
-    lighthouseScore: 100,
+    slug: 'creative-agency',
+    version: '1.0.0',
+    status: 'ready',
+    projectPath: 'templates/creative-agency',
+    distReady: true,
+    previewUrl: '/preview/templates/creative-agency/',
+    lighthouseMeasured: false,
+    lighthouseScore: null,
+    lighthouseNote: 'Belum diaudit Lighthouse pada runtime live',
     author: 'Studio Avant-Garde',
     rating: 4.94,
     downloadsCount: 760,

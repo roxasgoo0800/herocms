@@ -12789,8 +12789,9 @@
   display: flex;
   border-bottom: 1px solid #e2e8f0;
   background: #f8fafc;
-  padding: 0 22px;
+  padding: 0 24px;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .seo-tab-btn {

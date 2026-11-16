@@ -156,15 +156,6 @@ const blueprintOptions: BlueprintTemplate[] = [
   }
 ];
 
-const brandColorPresets = [
-  { id: 'blue', hex: '#2563eb', label: 'Royal Blue' },
-  { id: 'emerald', hex: '#059669', label: 'Emerald' },
-  { id: 'violet', hex: '#7c3aed', label: 'Violet' },
-  { id: 'amber', hex: '#d97706', label: 'Amber' },
-  { id: 'rose', hex: '#e11d48', label: 'Rose' },
-  { id: 'slate', hex: '#0f172a', label: 'Deep Slate' }
-];
-
 const isSubdomainManuallyEdited = ref(false);
 
 const autoSlugFromName = (name: string) => {
@@ -1083,31 +1074,6 @@ const handleLogout = async () => {
                   </div>
                 </div>
 
-                <!-- 3. Visual Accent Brand Color -->
-                <div class="create-step-block">
-                  <div class="create-step-header">
-                    <span class="step-num-pill">3</span>
-                    <span class="step-title-text">Palet Warna Aksen Brand</span>
-                  </div>
-
-                  <div class="color-presets-row">
-                    <button
-                      type="button"
-                      v-for="color in brandColorPresets"
-                      :key="color.id"
-                      class="color-preset-btn"
-                      :class="{ active: newSiteForm.accentColor === color.hex }"
-                      :style="{ '--swatch-color': color.hex }"
-                      @click="newSiteForm.accentColor = color.hex"
-                      :title="color.label"
-                    >
-                      <span class="color-swatch-dot" :style="{ backgroundColor: color.hex }"></span>
-                      <span class="color-preset-label">{{ color.label }}</span>
-                      <Check v-if="newSiteForm.accentColor === color.hex" :size="12" class="color-check-icon" />
-                    </button>
-                  </div>
-                </div>
-
               </div>
 
               <!-- RIGHT COLUMN: Live Studio Preview & Telemetry Specs -->
@@ -1132,7 +1098,7 @@ const handleLogout = async () => {
 
                   <!-- Mockup Canvas Screen -->
                   <div class="mockup-canvas-screen">
-                    <div class="mockup-site-banner" :style="{ background: `linear-gradient(135deg, ${newSiteForm.accentColor || '#2563eb'} 0%, #0f172a 100%)` }">
+                    <div class="mockup-site-banner" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
                       <div class="mockup-brand-row">
                         <div class="mockup-avatar-box">
                           <component :is="selectedBlueprint.icon" :size="18" />
@@ -1150,7 +1116,7 @@ const handleLogout = async () => {
                       </p>
 
                       <div class="mockup-action-demo">
-                        <span class="mockup-demo-btn" :style="{ backgroundColor: newSiteForm.accentColor || '#2563eb' }">
+                        <span class="mockup-demo-btn" style="background-color: #ffffff; color: #0f172a;">
                           Kunjungi Situs
                         </span>
                         <span class="mockup-demo-ghost">
