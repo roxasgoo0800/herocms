@@ -1,0 +1,34 @@
+{
+  "type": "product-categories",
+  "label": "Kategori Produk Toko",
+  "category": "products",
+  "description": "Empat lini kategori produk toko online lengkap dengan gambar sampul dan deskripsi.",
+  "capabilities": ["content", "design", "layout", "responsive", "advanced", "hide", "lock"],
+  "defaultContent": {
+    "kicker": "LINI PRODUK",
+    "title": "",
+    "subtitle": "Pilih lini produk untuk melihat spesifikasi material, varian tersedia, dan koleksi lengkap per kategori.",
+    "categories": [
+      { "id": "tas", "title": "Tas & Bawaan Harian", "subtitle": "Kanvas 16oz berlapis lilin & komuter tahan cuaca.", "imageUrl": "./images/cat-tas.jpg" },
+      { "id": "pakaian", "title": "Busana Linen Tropis", "subtitle": "Campuran linen-katun sejuk bertekstur alami.", "imageUrl": "./images/cat-pakaian.jpg" },
+      { "id": "kerja", "title": "Meja Kerja & Jurnal", "subtitle": "Kulit samak nabati, kuningan padat, dan kertas 100gsm.", "imageUrl": "./images/cat-kerja.jpg" },
+      { "id": "kuliner", "title": "Seduhan & Pantry", "subtitle": "Kopi panen tunggal Aceh Tengah & keramik seduh tangan.", "imageUrl": "./images/cat-kuliner.jpg" }
+    ]
+  },
+  "fields": [
+    { "key": "kicker", "label": "Label Kicker Kategori", "type": "text" },
+    { "key": "title", "label": "Judul Seksi Kategori", "type": "text" },
+    { "key": "subtitle", "label": "Subjudul Seksi Kategori", "type": "textarea" },
+    {
+      "key": "categories",
+      "label": "Daftar Kategori",
+      "type": "repeater",
+      "itemFields": [
+        { "key": "id", "label": "ID Kategori", "type": "text" },
+        { "key": "title", "label": "Nama Kategori", "type": "text" },
+        { "key": "subtitle", "label": "Deskripsi Singkat", "type": "text" },
+        { "key": "imageUrl", "label": "Foto Kategori", "type": "image" }
+      ]
+    }
+  ]
+}

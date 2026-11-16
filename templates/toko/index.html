@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    (function () {
+      if (!document.querySelector('base')) {
+        var m = window.location.pathname.match(/^(\/preview\/templates\/[^/]+\/)/);
+        var b = document.createElement('base');
+        b.setAttribute('href', m ? m[1] : '/');
+        document.head.appendChild(b);
+      }
+    })();
+  </script>
+  <title>KaryaLoka Goods | Toko Online Resmi</title>
+  <meta name="description" content="Koleksi tas kanvas waxed, busana linen tropis, perlengkapan meja kulit nabati, dan seduhan Nusantara dari bengkel pengrajin lokal." />
+  <meta name="theme-color" content="#b83b0a" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="KaryaLoka Goods | Toko Online Resmi" />
+  <meta property="og:description" content="Koleksi tas kanvas waxed, busana linen tropis, perlengkapan meja kerja, dan seduhan lokal dengan pemesanan transparan." />
+  <meta property="og:image" content="./images/hero-campaign.jpg" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="canonical" href="/" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Store",
+      "name": "KaryaLoka Goods",
+      "description": "Toko online resmi kerajinan lokal, tas kanvas waxed, busana linen, dan perlengkapan kerja dari Bandung.",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Jl. Bengawan No. 48, Cihapit",
+        "addressLocality": "Bandung",
+        "addressRegion": "Jawa Barat",
+        "postalCode": "40114",
+        "addressCountry": "ID"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

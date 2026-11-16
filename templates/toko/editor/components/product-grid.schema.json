@@ -1,0 +1,54 @@
+{
+  "type": "product-grid",
+  "label": "Grid Etalase Produk E-Commerce",
+  "category": "products",
+  "description": "Etalase katalog produk dengan penyuntingan judul, deskripsi, harga, dan foto produk.",
+  "capabilities": ["content", "design", "layout", "interactions", "responsive", "advanced", "inline-edit", "hide", "lock"],
+  "defaultContent": {
+    "kicker": "PRODUK TERKURASI",
+    "title": "Pilihan Utama Minggu Ini",
+    "subtitle": "Diproduksi dalam batch terukur menggunakan kanvas waxed 16oz, kulit samak nabati, linen pra-cuci, dan keramik batu.",
+    "catalogKicker": "Koleksi Lengkap",
+    "catalogTitle": "",
+    "catalogSubtitle": "",
+    "defaultPageSize": 6,
+    "enableSearch": true,
+    "enablePriceFilter": true,
+    "enableAvailabilityFilter": true,
+    "enableVariantFilter": true,
+    "enableSort": true,
+    "enableWishlist": true,
+    "products": []
+  },
+  "fields": [
+    { "key": "kicker", "label": "Label Kicker Etalase", "type": "text" },
+    { "key": "title", "label": "Judul Etalase Beranda", "type": "text" },
+    { "key": "subtitle", "label": "Subjudul Etalase Beranda", "type": "textarea" },
+    { "key": "catalogKicker", "label": "Label Eyebrow Katalog", "type": "text" },
+    { "key": "catalogTitle", "label": "Judul Halaman Katalog (Kosongkan untuk Nama Toko)", "type": "text" },
+    { "key": "catalogSubtitle", "label": "Deskripsi Halaman Katalog", "type": "textarea" },
+    { "key": "defaultPageSize", "label": "Jumlah Produk Per Halaman (6 / 9 / 12)", "type": "number" },
+    { "key": "enableSearch", "label": "Tampilkan Pencarian Katalog", "type": "boolean" },
+    { "key": "enablePriceFilter", "label": "Tampilkan Filter Harga", "type": "boolean" },
+    { "key": "enableAvailabilityFilter", "label": "Tampilkan Filter Ketersediaan & Siap Kirim", "type": "boolean" },
+    { "key": "enableVariantFilter", "label": "Tampilkan Filter Varian Produk", "type": "boolean" },
+    { "key": "enableSort", "label": "Tampilkan Pengurutan", "type": "boolean" },
+    { "key": "enableWishlist", "label": "Aktifkan Simpan Favorit", "type": "boolean" },
+    {
+      "key": "products",
+      "label": "Daftar Produk",
+      "type": "repeater",
+      "itemFields": [
+        { "key": "id", "label": "ID Produk", "type": "text" },
+        { "key": "sku", "label": "SKU Produk", "type": "text" },
+        { "key": "name", "label": "Nama Produk", "type": "text" },
+        { "key": "categoryLabel", "label": "Label Kategori", "type": "text" },
+        { "key": "summary", "label": "Deskripsi Singkat", "type": "textarea" },
+        { "key": "price", "label": "Harga (Rp)", "type": "number" },
+        { "key": "originalPrice", "label": "Harga Coret (Rp)", "type": "number" },
+        { "key": "readyToShip", "label": "Siap Kirim Hari Sama", "type": "boolean" },
+        { "key": "imageUrl", "label": "Foto Produk", "type": "image" }
+      ]
+    }
+  ]
+}

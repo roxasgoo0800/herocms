@@ -1,0 +1,37 @@
+{
+  "type": "navbar",
+  "label": "Navbar & Navigasi Toko",
+  "category": "navigation",
+  "description": "Header navigasi situs dengan logo, monogram, menu tautan, pencarian, dan keranjang.",
+  "capabilities": ["content", "design", "layout", "responsive", "advanced", "inline-edit", "hide", "lock"],
+  "defaultContent": {
+    "brandName": "KaryaLoka Goods",
+    "brandMark": "KL",
+    "logoUrl": "",
+    "ctaLabel": "Katalog",
+    "ctaUrl": "/catalog/",
+    "sticky": true,
+    "links": [
+      { "label": "Beranda", "url": "/" },
+      { "label": "Katalog", "url": "/catalog/" },
+      { "label": "Kategori", "url": "/category/" },
+      { "label": "Tentang Kami", "url": "/about/" },
+      { "label": "Kontak", "url": "/contact/" }
+    ]
+  },
+  "fields": [
+    { "key": "brandName", "label": "Nama Brand / Toko", "type": "text" },
+    { "key": "brandMark", "label": "Inisial Monogram (2-3 huruf)", "type": "text" },
+    { "key": "logoUrl", "label": "URL Logo Gambar (Opsional)", "type": "image" },
+    { "key": "sticky", "label": "Tempel di Atas (Sticky)", "type": "boolean" },
+    {
+      "key": "links",
+      "label": "Menu Navigasi",
+      "type": "repeater",
+      "itemFields": [
+        { "key": "label", "label": "Label Menu", "type": "text" },
+        { "key": "url", "label": "Rute / URL", "type": "text" }
+      ]
+    }
+  ]
+}

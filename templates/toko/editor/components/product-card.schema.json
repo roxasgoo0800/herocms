@@ -1,0 +1,23 @@
+{
+  "type": "product-card",
+  "label": "Sorotan Produk Tunggal",
+  "category": "products",
+  "description": "Panel sorotan produk unggulan dengan rincian spesifikasi, harga, dan pemilih varian.",
+  "capabilities": ["content", "design", "layout", "interactions", "responsive", "advanced", "inline-edit", "hide", "lock"],
+  "defaultContent": {
+    "name": "Tas Selempang Kanvas Waxed 14 Inci",
+    "summary": "Kanvas katun 16oz berlapis lilin tahan percikan air dengan sekat laptop empuk.",
+    "price": 385000,
+    "originalPrice": 460000,
+    "imageUrl": "./images/prod-tas-kanvas.jpg",
+    "productUrl": "/product/tas-kanvas-harian/"
+  },
+  "fields": [
+    { "key": "name", "label": "Nama Produk Sorotan", "type": "text" },
+    { "key": "summary", "label": "Ringkasan Produk", "type": "textarea" },
+    { "key": "price", "label": "Harga Jual (Rp)", "type": "number" },
+    { "key": "originalPrice", "label": "Harga Coret (Opsional)", "type": "number" },
+    { "key": "imageUrl", "label": "Foto Produk", "type": "image" },
+    { "key": "productUrl", "label": "Tautan Halaman Produk", "type": "text" }
+  ]
+}

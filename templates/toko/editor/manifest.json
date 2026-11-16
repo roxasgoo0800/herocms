@@ -1,0 +1,118 @@
+{
+  "templateId": "tpl_ecommerce_store",
+  "slug": "toko",
+  "name": "Toko Online Modern & Katalog Penjualan Produk (E-Commerce)",
+  "version": "2.1.0",
+  "editorCompatVersion": "2.0",
+  "category": "business",
+  "supportsLiveBridge": true,
+  "supportsResponsive": true,
+  "supportsCustomBlocks": true,
+  "supportsInlineEdit": true,
+  "defaultThemeMode": "light",
+  "designTokens": {
+    "accentColor": "#b83b0a",
+    "headingFont": "Lora",
+    "bodyFont": "Plus Jakarta Sans"
+  },
+  "assetRequirements": [
+    "productImage",
+    "brandLogo"
+  ],
+  "pages": [
+    {
+      "id": "page_home",
+      "title": "Beranda Toko",
+      "slug": "/",
+      "isHomepage": true,
+      "components": [
+        "announcement",
+        "navbar",
+        "hero",
+        "product-categories",
+        "product-card",
+        "product-grid",
+        "promo-banner",
+        "contact",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_catalog",
+      "title": "Katalog Produk",
+      "slug": "/catalog/",
+      "components": ["announcement", "navbar", "product-grid", "footer"]
+    },
+    {
+      "id": "page_category",
+      "title": "Kategori Produk",
+      "slug": "/category/",
+      "components": ["announcement", "navbar", "product-categories", "product-grid", "footer"]
+    },
+    {
+      "id": "page_search",
+      "title": "Pencarian Produk",
+      "slug": "/search/",
+      "components": ["announcement", "navbar", "product-grid", "footer"]
+    },
+    {
+      "id": "page_product",
+      "title": "Detail Produk",
+      "slug": "/product/",
+      "components": ["announcement", "navbar", "product-card", "product-grid", "footer"]
+    },
+    {
+      "id": "page_cart",
+      "title": "Keranjang Belanja",
+      "slug": "/cart/",
+      "components": ["announcement", "navbar", "footer"]
+    },
+    {
+      "id": "page_checkout",
+      "title": "Checkout & Pengiriman",
+      "slug": "/checkout/",
+      "components": ["announcement", "navbar", "footer"]
+    },
+    {
+      "id": "page_order_confirmation",
+      "title": "Konfirmasi Pesanan",
+      "slug": "/order-confirmation/",
+      "components": ["announcement", "navbar", "footer"]
+    },
+    {
+      "id": "page_about",
+      "title": "Tentang Bengkel",
+      "slug": "/about/",
+      "components": ["announcement", "navbar", "promo-banner", "footer"]
+    },
+    {
+      "id": "page_contact",
+      "title": "Hubungi Kami",
+      "slug": "/contact/",
+      "components": ["announcement", "navbar", "contact", "footer"]
+    },
+    {
+      "id": "page_shipping_policy",
+      "title": "Kebijakan Pengiriman",
+      "slug": "/shipping-policy/",
+      "components": ["announcement", "navbar", "footer"]
+    },
+    {
+      "id": "page_return_policy",
+      "title": "Kebijakan Pengembalian",
+      "slug": "/return-policy/",
+      "components": ["announcement", "navbar", "footer"]
+    }
+  ],
+  "components": [
+    "announcement",
+    "navbar",
+    "hero",
+    "product-categories",
+    "product-card",
+    "product-grid",
+    "promo-banner",
+    "contact",
+    "footer"
+  ]
+}

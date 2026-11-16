@@ -1,0 +1,21 @@
+{
+  "type": "footer",
+  "label": "Footer Toko",
+  "category": "footer",
+  "description": "Bagian bawah halaman berisi alamat bengkel, tautan kategori, kebijakan, informasi kontak, dan hak cipta.",
+  "capabilities": ["content", "design", "layout", "advanced", "inline-edit", "hide", "lock"],
+  "defaultContent": {
+    "brandName": "KaryaLoka Goods",
+    "address": "Jl. Bengawan No. 48, Cihapit, Kec. Bandung Wetan, Bandung 40114",
+    "email": "halo@karyaloka.id",
+    "phone": "6281234567890",
+    "copyright": "KaryaLoka Goods. Diproduksi dalam jumlah terukur di Bandung."
+  },
+  "fields": [
+    { "key": "brandName", "label": "Nama Brand di Footer", "type": "text" },
+    { "key": "address", "label": "Alamat Bengkel", "type": "textarea" },
+    { "key": "email", "label": "Email Resmi", "type": "text" },
+    { "key": "phone", "label": "Nomor WhatsApp", "type": "text" },
+    { "key": "copyright", "label": "Teks Hak Cipta", "type": "text" }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "type": "contact",
+  "label": "Kontak & Konsultasi Bengkel",
+  "category": "forms",
+  "description": "Area kontak resmi toko, nomor WhatsApp, alamat bengkel, jam operasional, dan tombol aksi.",
+  "capabilities": ["content", "design", "layout", "interactions", "responsive", "advanced", "inline-edit", "hide", "lock"],
+  "defaultContent": {
+    "title": "Konsultasi Produk & Pesanan Khusus",
+    "description": "Tim bengkel kami siap membantu konsultasi ukuran, ketersediaan batch warna, hingga pesanan suvenir korporasi dalam jumlah kecil.",
+    "ctaLabel": "Kirim Pesan atau Konsultasi",
+    "ctaUrl": "/contact/",
+    "email": "halo@karyaloka.id",
+    "phone": "6281234567890",
+    "address": "Jl. Bengawan No. 48, Cihapit, Kec. Bandung Wetan, Bandung 40114",
+    "operatingHours": "Senin - Sabtu, 09.00 - 17.00 WIB"
+  },
+  "fields": [
+    { "key": "title", "label": "Judul Kontak", "type": "text" },
+    { "key": "description", "label": "Deskripsi Layanan", "type": "textarea" },
+    { "key": "phone", "label": "Nomor WhatsApp (628...)", "type": "text" },
+    { "key": "email", "label": "Email Resmi", "type": "text" },
+    { "key": "address", "label": "Alamat Lengkap", "type": "textarea" },
+    { "key": "operatingHours", "label": "Jam Operasional", "type": "text" },
+    { "key": "ctaLabel", "label": "Teks Tombol Aksi", "type": "text" },
+    { "key": "ctaUrl", "label": "Tautan Tombol", "type": "text" }
+  ]
+}

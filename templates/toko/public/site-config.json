@@ -1,0 +1,27 @@
+{
+  "siteName": "KaryaLoka Goods",
+  "brandMark": "KL",
+  "roleOrHeadline": "Perlengkapan Harian & Kerajinan Pilihan dari Pengrajin Lokal",
+  "bioIntro": "Koleksi tas kanvas waxed 16oz, busana linen tropis, perangkat meja kulit samak nabati, dan kopi panen tunggal dengan stok terukur per batch serta konfirmasi pesanan langsung via WhatsApp.",
+  "accentColor": "#b83b0a",
+  "themeMode": "light",
+  "headingFont": "Lora",
+  "bodyFont": "Plus Jakarta Sans",
+  "whatsappNumber": "6281234567890",
+  "storeCity": "Bandung, Jawa Barat",
+  "storeAddress": "Jl. Bengawan No. 48, Cihapit 40114",
+  "storeEmail": "halo@karyaloka.id",
+  "operatingHours": "Senin - Sabtu, 09.00 - 17.00 WIB",
+  "announcementText": "Pengemasan hari yang sama untuk pesanan terkonfirmasi sebelum pukul 15.00 WIB dari Bandung.",
+  "pwa": {
+    "enabled": true,
+    "name": "KaryaLoka Goods Toko Online",
+    "shortName": "KaryaLoka",
+    "description": "Katalog produk kerajinan lokal, varian ukuran/warna, dan keranjang belanja.",
+    "themeColor": "#b83b0a",
+    "backgroundColor": "#faf7f2",
+    "display": "standalone",
+    "startUrl": "/",
+    "iconUrl": "icons/icon-512.png"
+  }
+}

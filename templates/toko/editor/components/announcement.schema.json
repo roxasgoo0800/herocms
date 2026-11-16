@@ -1,0 +1,17 @@
+{
+  "type": "announcement",
+  "label": "Pita Pengumuman Pengiriman",
+  "category": "navigation",
+  "description": "Bar pengumuman singkat di atas header untuk jadwal pengemasan dan pengiriman.",
+  "capabilities": ["content", "design", "hide", "lock"],
+  "defaultContent": {
+    "announcementText": "Pengemasan hari yang sama untuk pesanan terkonfirmasi sebelum pukul 15.00 WIB dari Bandung.",
+    "linkLabel": "Kebijakan Pengiriman",
+    "linkUrl": "/shipping-policy/"
+  },
+  "fields": [
+    { "key": "announcementText", "label": "Teks Pengumuman", "type": "text" },
+    { "key": "linkLabel", "label": "Label Tautan", "type": "text" },
+    { "key": "linkUrl", "label": "URL Tujuan", "type": "text" }
+  ]
+}

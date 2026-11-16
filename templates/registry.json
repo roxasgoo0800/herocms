@@ -1,0 +1,1045 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-16T10:02:19.909Z",
+  "count": 8,
+  "templates": [
+    {
+      "id": "tpl_creative_agency",
+      "slug": "creative-agency",
+      "name": "Studio Desain Kreatif & Pengalaman Web",
+      "category": "portfolio",
+      "tier": "Pro Template",
+      "priceText": "Termasuk di Paket Pro",
+      "isPro": true,
+      "isFeatured": false,
+      "version": "2.0.0",
+      "status": "ready",
+      "framework": "vue3-vite-ts-pwa",
+      "projectPath": "templates/creative-agency",
+      "entryPoint": "index.html",
+      "distDir": "dist",
+      "author": "Studio Avant-Garde",
+      "accentColor": "#e11d48",
+      "fontFamily": "Syne, Plus Jakarta Sans",
+      "defaultRole": "Studio Desain Identitas & Tipografi Digital",
+      "defaultBio": "Membangun sistem identitas visual, arah seni editorial, dan situs pameran digital dengan komposisi asimetris yang tegas.",
+      "layoutType": "multi-page-atelier",
+      "isMultiPage": true,
+      "tags": [
+        "Vue 3",
+        "Creative Studio",
+        "Galeri Karya",
+        "Editorial Grid",
+        "PWA",
+        "Native CSS"
+      ],
+      "features": [
+        "5 Halaman Studio (Beranda, Arsip Karya, Detail Studi Karya, Profil Studio, Kontak)",
+        "Tata Letak Galeri Asimetris Terinspirasi Poster Swiss Modern",
+        "Filter Arsip Karya Berdasarkan Disiplin Desain",
+        "Formulir Brief Proyek Interaktif dengan Validasi",
+        "Arsitektur CSS3 Native Terisolasi Tanpa Framework"
+      ],
+      "pages": [
+        {
+          "id": "page_home",
+          "title": "Beranda Studio",
+          "path": "/"
+        },
+        {
+          "id": "page_works",
+          "title": "Arsip Karya",
+          "path": "/works/"
+        },
+        {
+          "id": "page_work_detail",
+          "title": "Detail Karya",
+          "path": "/work-detail/"
+        },
+        {
+          "id": "page_studio",
+          "title": "Tentang Studio",
+          "path": "/studio/"
+        },
+        {
+          "id": "page_contact",
+          "title": "Kontak Brief",
+          "path": "/contact/"
+        }
+      ],
+      "lighthouse": {
+        "measured": false,
+        "score": null,
+        "note": "Belum diaudit Lighthouse pada runtime live"
+      },
+      "preview": {
+        "enabled": true,
+        "url": "/preview/templates/creative-agency/"
+      },
+      "editableFields": [
+        {
+          "key": "siteName",
+          "label": "Nama Studio Desain",
+          "type": "text"
+        },
+        {
+          "key": "roleOrHeadline",
+          "label": "Pernyataan Utama Studio",
+          "type": "text"
+        },
+        {
+          "key": "bioIntro",
+          "label": "Deskripsi Praktik Desain",
+          "type": "textarea"
+        },
+        {
+          "key": "accentColor",
+          "label": "Warna Aksen Utama",
+          "type": "color"
+        },
+        {
+          "key": "themeMode",
+          "label": "Tema Tampilan (light / dark)",
+          "type": "select",
+          "options": [
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "key": "contactEmail",
+          "label": "Email Studio",
+          "type": "text"
+        }
+      ],
+      "distReady": true,
+      "builtFileCount": 19,
+      "bundleSizeBytes": 436603,
+      "updatedAt": "2026-11-16T10:02:19.902Z"
+    },
+    {
+      "id": "tpl_blog_editorial",
+      "slug": "editorial",
+      "name": "Editorial Media & Tech Publishing",
+      "category": "blog",
+      "tier": "Included in Plan",
+      "priceText": "Gratis dalam Kuota",
+      "isPro": false,
+      "isFeatured": true,
+      "version": "2.0.0",
+      "status": "ready",
+      "framework": "Vue 3 + TypeScript + Pinia + Vue Router + PWA",
+      "projectPath": "templates/editorial",
+      "entryPoint": "index.html",
+      "distDir": "dist",
+      "author": "Aether Core Publishing Lab",
+      "accentColor": "#991b1b",
+      "fontFamily": "Georgia, Inter",
+      "defaultRole": "Jurnal Riset Sistem, Keamanan & Rekayasa Web",
+      "defaultBio": "Publikasi berkala berisi esai arsitektur perangkat lunak, kajian isolasi kernel Linux, serta catatan implementasi infrastruktur produksi.",
+      "layoutType": "multi-page-broadsheet",
+      "isMultiPage": true,
+      "tags": [
+        "Vue 3",
+        "PWA",
+        "Editorial",
+        "Publikasi Teknis",
+        "Reading Progress",
+        "Native CSS"
+      ],
+      "features": [
+        "Tata Letak Broadsheet Masthead Klasik dengan Tipografi Editorial Serif",
+        "5 Halaman Lengkap (Beranda, Indeks Artikel, Bacaan Artikel, Kategori, Profil Penulis)",
+        "Pencarian Artikel Instan & Penyaringan Kategori Topik",
+        "Indikator Progres Baca Real-Time & Estimasi Menit Baca Terhitung",
+        "Rekomendasi Artikel Terkait & Arsip Penulis Terhubung"
+      ],
+      "pages": [
+        {
+          "id": "page_home",
+          "title": "Edisi Utama",
+          "path": "/"
+        },
+        {
+          "id": "page_articles",
+          "title": "Daftar Artikel",
+          "path": "/articles/"
+        },
+        {
+          "id": "page_article",
+          "title": "Baca Artikel",
+          "path": "/article/"
+        },
+        {
+          "id": "page_category",
+          "title": "Kategori Topik",
+          "path": "/category/"
+        },
+        {
+          "id": "page_author",
+          "title": "Profil Redaksi",
+          "path": "/author/"
+        }
+      ],
+      "lighthouse": {
+        "measured": false,
+        "score": null,
+        "note": "Belum diaudit Lighthouse pada runtime live"
+      },
+      "preview": {
+        "enabled": true,
+        "url": "/preview/templates/editorial/"
+      },
+      "editableFields": [
+        {
+          "key": "siteName",
+          "label": "Nama Publikasi / Media",
+          "type": "text"
+        },
+        {
+          "key": "roleOrHeadline",
+          "label": "Slogan Redaksi",
+          "type": "text"
+        },
+        {
+          "key": "bioIntro",
+          "label": "Deskripsi Publikasi",
+          "type": "textarea"
+        },
+        {
+          "key": "accentColor",
+          "label": "Warna Aksen Rubrik",
+          "type": "color"
+        },
+        {
+          "key": "themeMode",
+          "label": "Tema Tampilan (light / dark)",
+          "type": "select",
+          "options": [
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "key": "editionLabel",
+          "label": "Label Edisi / Volume",
+          "type": "text"
+        }
+      ],
+      "distReady": true,
+      "builtFileCount": 20,
+      "bundleSizeBytes": 603418,
+      "updatedAt": "2026-11-16T10:02:19.903Z"
+    },
+    {
+      "id": "tpl_edu_lms",
+      "slug": "education",
+      "name": "Pusat Edukasi & Dokumentasi LMS",
+      "category": "education",
+      "tier": "Pro Template",
+      "priceText": "Termasuk di Paket Pro",
+      "isPro": true,
+      "isFeatured": false,
+      "version": "2.0.0",
+      "status": "ready",
+      "framework": "vue3-vite-ts-pwa",
+      "projectPath": "templates/education",
+      "entryPoint": "index.html",
+      "distDir": "dist",
+      "author": "Hero LMS Solutions",
+      "accentColor": "#312e81",
+      "fontFamily": "Outfit, Plus Jakarta Sans",
+      "defaultRole": "Akademi Rekayasa Sistem & Infrastruktur Praktis",
+      "defaultBio": "Program pelatihan terstruktur dengan silabus bertingkat, ruang belajar video interaktif, dan pelacakan progres siswa di browser.",
+      "layoutType": "multi-page-lms",
+      "isMultiPage": true,
+      "tags": [
+        "Vue 3",
+        "LMS",
+        "Kursus Online",
+        "Progres Belajar",
+        "PWA",
+        "Native CSS"
+      ],
+      "features": [
+        "5 Halaman Terpadu (Beranda, Katalog Kursus, Ruang Belajar & Video, Profil Pengajar, Dasbor Siswa)",
+        "Pelacakan Progres Modul Persisten (localStorage) Terhitung Otomatis",
+        "Silabus Kurikulum Interaktif dengan Catatan Belajar",
+        "Filter Katalog Kursus Berdasarkan Kategori & Tingkat Kesulitan",
+        "Antarmuka CSS3 Native Tanpa Framework Eksternal"
+      ],
+      "pages": [
+        {
+          "id": "page_home",
+          "title": "Beranda Akademi",
+          "path": "/"
+        },
+        {
+          "id": "page_courses",
+          "title": "Katalog Kursus",
+          "path": "/courses/"
+        },
+        {
+          "id": "page_course",
+          "title": "Ruang Belajar",
+          "path": "/course/"
+        },
+        {
+          "id": "page_instructor",
+          "title": "Profil Pengajar",
+          "path": "/instructor/"
+        },
+        {
+          "id": "page_dashboard",
+          "title": "Dasbor Siswa",
+          "path": "/dashboard/"
+        }
+      ],
+      "lighthouse": {
+        "measured": false,
+        "score": null,
+        "note": "Belum diaudit Lighthouse pada runtime live"
+      },
+      "preview": {
+        "enabled": true,
+        "url": "/preview/templates/education/"
+      },
+      "editableFields": [
+        {
+          "key": "siteName",
+          "label": "Nama Akademi / Platform",
+          "type": "text"
+        },
+        {
+          "key": "roleOrHeadline",
+          "label": "Headline Program Utama",
+          "type": "text"
+        },
+        {
+          "key": "bioIntro",
+          "label": "Deskripsi Akademi",
+          "type": "textarea"
+        },
+        {
+          "key": "accentColor",
+          "label": "Warna Aksen Utama",
+          "type": "color"
+        },
+        {
+          "key": "themeMode",
+          "label": "Tema Tampilan (light / dark)",
+          "type": "select",
+          "options": [
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "key": "supportEmail",
+          "label": "Email Akademik",
+          "type": "text"
+        }
+      ],
+      "distReady": true,
+      "builtFileCount": 19,
+      "bundleSizeBytes": 468080,
+      "updatedAt": "2026-11-16T10:02:19.904Z"
+    },
+    {
+      "id": "tpl_corporate_multipage",
+      "slug": "enterprise",
+      "name": "Enterprise Corporate & Service Suite (Multi-Page Figma Architecture)",
+      "category": "business",
+      "tier": "Bespoke Enterprise",
+      "priceText": "Multi-Page Ready",
+      "isPro": false,
+      "isFeatured": true,
+      "version": "2.0.0",
+      "status": "ready",
+      "framework": "Vue 3 + TypeScript + Pinia + Vue Router + PWA",
+      "projectPath": "templates/enterprise",
+      "entryPoint": "index.html",
+      "distDir": "dist",
+      "author": "Hero Core Studio",
+      "accentColor": "#1d4ed8",
+      "fontFamily": "Plus Jakarta Sans",
+      "defaultRole": "Solusi Rekayasa Cloud & Infrastruktur Enterprise",
+      "defaultBio": "Membangun ekosistem perangkat lunak modern tingkat tinggi dengan isolasi kontainer aman, arsitektur modular, dan keandalan operasional terukur.",
+      "layoutType": "multi-page",
+      "isMultiPage": true,
+      "tags": [
+        "Vue 3",
+        "PWA",
+        "Multi-Page",
+        "Enterprise",
+        "Native CSS",
+        "Independent Project"
+      ],
+      "features": [
+        "Struktur Multi-Halaman Lengkap (/, /about/, /services/, /service-detail/, /portfolio/, /contact/)",
+        "Arsitektur CSS3 Native Terisolasi Tanpa Framework Eksternal",
+        "Navigasi Responsif Desktop & Mobile Drawer Aksesibel",
+        "Studi Kasus Teknis & Detail Layanan Interaktif",
+        "Formulir Konsultasi dengan Validasi Klien & Konfigurasi Runtime"
+      ],
+      "pages": [
+        {
+          "id": "page_home",
+          "title": "Beranda",
+          "path": "/"
+        },
+        {
+          "id": "page_about",
+          "title": "Tentang Perusahaan",
+          "path": "/about/"
+        },
+        {
+          "id": "page_services",
+          "title": "Layanan",
+          "path": "/services/"
+        },
+        {
+          "id": "page_service_detail",
+          "title": "Detail Layanan",
+          "path": "/service-detail/"
+        },
+        {
+          "id": "page_portfolio",
+          "title": "Studi Kasus",
+          "path": "/portfolio/"
+        },
+        {
+          "id": "page_contact",
+          "title": "Kontak",
+          "path": "/contact/"
+        }
+      ],
+      "lighthouse": {
+        "measured": false,
+        "score": null,
+        "note": "Belum diaudit Lighthouse pada runtime live"
+      },
+      "preview": {
+        "enabled": true,
+        "url": "/preview/templates/enterprise/"
+      },
+      "editableFields": [
+        {
+          "key": "siteName",
+          "label": "Nama Perusahaan / Brand",
+          "type": "text"
+        },
+        {
+          "key": "roleOrHeadline",
+          "label": "Headline Utama Beranda",
+          "type": "text"
+        },
+        {
+          "key": "bioIntro",
+          "label": "Subjudul & Deskripsi Perusahaan",
+          "type": "textarea"
+        },
+        {
+          "key": "accentColor",
+          "label": "Warna Aksen Utama",
+          "type": "color"
+        },
+        {
+          "key": "themeMode",
+          "label": "Tema Tampilan (light / dark)",
+          "type": "select",
+          "options": [
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "key": "ctaLabel",
+          "label": "Label Tombol CTA Utama",
+          "type": "text"
+        },
+        {
+          "key": "contactEmail",
+          "label": "Email Resmi Perusahaan",
+          "type": "text"
+        },
+        {
+          "key": "contactPhone",
+          "label": "Telepon / WhatsApp",
+          "type": "text"
+        },
+        {
+          "key": "officeAddress",
+          "label": "Alamat Kantor",
+          "type": "text"
+        }
+      ],
+      "distReady": true,
+      "builtFileCount": 20,
+      "bundleSizeBytes": 921724,
+      "updatedAt": "2026-11-16T10:02:19.905Z"
+    },
+    {
+      "id": "tpl_portfolio_pro",
+      "slug": "portfolio",
+      "name": "Portofolio Teknis & Cloud Engineer",
+      "category": "portfolio",
+      "tier": "Included in Plan",
+      "priceText": "Gratis dalam Kuota",
+      "isPro": false,
+      "isFeatured": true,
+      "version": "2.0.0",
+      "status": "ready",
+      "framework": "Vue 3 + TypeScript + Pinia + Vue Router + PWA",
+      "projectPath": "templates/portfolio",
+      "entryPoint": "index.html",
+      "distDir": "dist",
+      "author": "Aether Core Platform",
+      "accentColor": "#0284c7",
+      "fontFamily": "Inter",
+      "defaultRole": "Senior Cloud & Systems Engineer",
+      "defaultBio": "Merancang sistem terdistribusi, orkestrasi kontainer Linux terisolasi, dan jalur rilis yang dapat diaudit.",
+      "layoutType": "multi-page-monograph",
+      "isMultiPage": true,
+      "tags": [
+        "Vue 3",
+        "PWA",
+        "Cloud Engineer",
+        "Portofolio Teknis",
+        "Multi-Page",
+        "Native CSS"
+      ],
+      "features": [
+        "7 Halaman Lengkap (Beranda, Profil, Pengalaman, Keahlian, Proyek, Studi Kasus, Kontak)",
+        "Generator Unduh CV Teks Terstruktur Langsung di Browser",
+        "Matriks Kompetensi & Lini Masa Pengalaman Terfilter",
+        "Dukungan Tema Gelap & Terang Penuh dengan Kontras Terjaga",
+        "Tautan Repositori GitHub & Formulir Kolaborasi Tervalidasi"
+      ],
+      "pages": [
+        {
+          "id": "page_home",
+          "title": "Beranda",
+          "path": "/"
+        },
+        {
+          "id": "page_about",
+          "title": "Tentang",
+          "path": "/about/"
+        },
+        {
+          "id": "page_experience",
+          "title": "Pengalaman",
+          "path": "/experience/"
+        },
+        {
+          "id": "page_skills",
+          "title": "Keahlian",
+          "path": "/skills/"
+        },
+        {
+          "id": "page_projects",
+          "title": "Proyek",
+          "path": "/projects/"
+        },
+        {
+          "id": "page_project_detail",
+          "title": "Studi Kasus",
+          "path": "/project-detail/"
+        },
+        {
+          "id": "page_contact",
+          "title": "Kontak",
+          "path": "/contact/"
+        }
+      ],
+      "lighthouse": {
+        "measured": false,
+        "score": null,
+        "note": "Belum diaudit Lighthouse pada runtime live"
+      },
+      "preview": {
+        "enabled": true,
+        "url": "/preview/templates/portfolio/"
+      },
+      "editableFields": [
+        {
+          "key": "siteName",
+          "label": "Nama Lengkap / Pemilik Portofolio",
+          "type": "text"
+        },
+        {
+          "key": "roleOrHeadline",
+          "label": "Jabatan / Spesialisasi",
+          "type": "text"
+        },
+        {
+          "key": "bioIntro",
+          "label": "Ringkasan Profil Teknis",
+          "type": "textarea"
+        },
+        {
+          "key": "accentColor",
+          "label": "Warna Aksen",
+          "type": "color"
+        },
+        {
+          "key": "themeMode",
+          "label": "Tema Tampilan (dark / light)",
+          "type": "select",
+          "options": [
+            "dark",
+            "light"
+          ]
+        },
+        {
+          "key": "contactEmail",
+          "label": "Email Kontak",
+          "type": "text"
+        },
+        {
+          "key": "githubUrl",
+          "label": "Tautan Profil GitHub",
+          "type": "text"
+        }
+      ],
+      "distReady": true,
+      "builtFileCount": 20,
+      "bundleSizeBytes": 669098,
+      "updatedAt": "2026-11-16T10:02:19.906Z"
+    },
+    {
+      "id": "tpl_saas_startup",
+      "slug": "saas-startup",
+      "name": "SaaS Product Landing & Cloud Platform",
+      "category": "business",
+      "tier": "Pro Template",
+      "priceText": "Termasuk di Paket Pro",
+      "isPro": true,
+      "isFeatured": true,
+      "version": "2.0.0",
+      "status": "ready",
+      "framework": "vue3-vite-ts-pwa",
+      "projectPath": "templates/saas-startup",
+      "entryPoint": "index.html",
+      "distDir": "dist",
+      "author": "Hero Cloud Ecosystem",
+      "accentColor": "#0284c7",
+      "fontFamily": "Inter",
+      "defaultRole": "Platform Orkestrasi Kontainer & Edge Runtime",
+      "defaultBio": "Deploy aplikasi kontainer terisolasi dengan batas sumber daya deterministik, sertifikat TLS otomatis, dan dokumentasi API yang jelas.",
+      "layoutType": "multi-page-saas",
+      "isMultiPage": true,
+      "tags": [
+        "Vue 3",
+        "SaaS",
+        "Cloud Platform",
+        "Pricing Calculator",
+        "PWA",
+        "Native CSS"
+      ],
+      "features": [
+        "5 Halaman SaaS Lengkap (Beranda, Kapabilitas, Kalkulator Harga, Dokumentasi API, Kontak)",
+        "Kalkulator Biaya Bulanan/Tahunan & Jumlah Node Interaktif",
+        "Penjelajah Cuplikan API dengan Salin Kode Sekali Klik",
+        "FAQ Teknis Accordion Aksesibel & Tema Terang/Gelap",
+        "Arsitektur CSS3 Native Tanpa Framework Eksternal"
+      ],
+      "pages": [
+        {
+          "id": "page_home",
+          "title": "Beranda Produk",
+          "path": "/"
+        },
+        {
+          "id": "page_features",
+          "title": "Kapabilitas",
+          "path": "/features/"
+        },
+        {
+          "id": "page_pricing",
+          "title": "Harga & Kuota",
+          "path": "/pricing/"
+        },
+        {
+          "id": "page_docs",
+          "title": "Dokumentasi API",
+          "path": "/docs/"
+        },
+        {
+          "id": "page_contact",
+          "title": "Hubungi Kami",
+          "path": "/contact/"
+        }
+      ],
+      "lighthouse": {
+        "measured": false,
+        "score": null,
+        "note": "Belum diaudit Lighthouse pada runtime live"
+      },
+      "preview": {
+        "enabled": true,
+        "url": "/preview/templates/saas-startup/"
+      },
+      "editableFields": [
+        {
+          "key": "siteName",
+          "label": "Nama Produk SaaS",
+          "type": "text"
+        },
+        {
+          "key": "roleOrHeadline",
+          "label": "Headline Utama Produk",
+          "type": "text"
+        },
+        {
+          "key": "bioIntro",
+          "label": "Ringkasan Nilai Produk",
+          "type": "textarea"
+        },
+        {
+          "key": "accentColor",
+          "label": "Warna Aksen",
+          "type": "color"
+        },
+        {
+          "key": "themeMode",
+          "label": "Tema Tampilan (light / dark)",
+          "type": "select",
+          "options": [
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "key": "contactEmail",
+          "label": "Email Tim Produk",
+          "type": "text"
+        }
+      ],
+      "distReady": true,
+      "builtFileCount": 17,
+      "bundleSizeBytes": 208472,
+      "updatedAt": "2026-11-16T10:02:19.907Z"
+    },
+    {
+      "id": "tpl_ecommerce_store",
+      "slug": "toko",
+      "name": "Toko Online Modern & Katalog Penjualan Produk (E-Commerce)",
+      "category": "business",
+      "tier": "Included in Plan",
+      "priceText": "Gratis dalam Kuota",
+      "isPro": false,
+      "isFeatured": true,
+      "version": "2.1.0",
+      "status": "ready",
+      "framework": "Vue 3 + TypeScript + Pinia + Vue Router + PWA",
+      "projectPath": "templates/toko",
+      "entryPoint": "index.html",
+      "distDir": "dist",
+      "author": "Hero Commerce Core",
+      "accentColor": "#b83b0a",
+      "fontFamily": "Lora, Plus Jakarta Sans",
+      "defaultRole": "Atelier Perlengkapan Harian & Kerajinan Pilihan dari Pengrajin Lokal",
+      "defaultBio": "Koleksi tas kanvas waxed 16oz, busana linen tropis, perangkat meja kulit samak nabati, dan kopi panen tunggal dengan stok terukur per batch serta konfirmasi pesanan langsung via WhatsApp.",
+      "layoutType": "multi-page-ecommerce",
+      "isMultiPage": true,
+      "tags": [
+        "Vue 3",
+        "PWA",
+        "Toko Online",
+        "E-Commerce",
+        "Keranjang Belanja",
+        "WhatsApp Checkout",
+        "Native CSS"
+      ],
+      "features": [
+        "9 Produk Terkurasi dalam 4 Lini Kategori dengan Galeri Multi-Foto & Stok Varian",
+        "Pencarian Lanjutan, Filter Kategori & Harga, Pengurutan, dan Laci Keranjang Mini",
+        "Kalkulasi Ongkos Kirim Berbasis Berat Aktual per 1 kg dan Gratis Ongkir Jawa",
+        "Checkout Tervalidasi dengan Ringkasan Konfirmasi Order & Format WhatsApp Otomatis",
+        "12+ Rute Lengkap (Kategori, Tentang Bengkel, Kontak, Kebijakan Pengiriman & Retur) + Offline PWA"
+      ],
+      "pages": [
+        {
+          "id": "page_home",
+          "title": "Beranda Toko",
+          "path": "/"
+        },
+        {
+          "id": "page_catalog",
+          "title": "Katalog Produk",
+          "path": "/catalog/"
+        },
+        {
+          "id": "page_category",
+          "title": "Kategori Produk",
+          "path": "/category/"
+        },
+        {
+          "id": "page_search",
+          "title": "Pencarian Produk",
+          "path": "/search/"
+        },
+        {
+          "id": "page_product",
+          "title": "Detail Produk",
+          "path": "/product/"
+        },
+        {
+          "id": "page_cart",
+          "title": "Keranjang Belanja",
+          "path": "/cart/"
+        },
+        {
+          "id": "page_checkout",
+          "title": "Checkout",
+          "path": "/checkout/"
+        },
+        {
+          "id": "page_order_confirmation",
+          "title": "Konfirmasi Pesanan",
+          "path": "/order-confirmation/"
+        },
+        {
+          "id": "page_about",
+          "title": "Tentang Bengkel",
+          "path": "/about/"
+        },
+        {
+          "id": "page_contact",
+          "title": "Hubungi Kami",
+          "path": "/contact/"
+        },
+        {
+          "id": "page_shipping_policy",
+          "title": "Kebijakan Pengiriman",
+          "path": "/shipping-policy/"
+        },
+        {
+          "id": "page_return_policy",
+          "title": "Kebijakan Pengembalian",
+          "path": "/return-policy/"
+        }
+      ],
+      "lighthouse": {
+        "measured": false,
+        "score": null,
+        "note": "Diaudit pada runtime preview lokal saat QA Fase 09"
+      },
+      "preview": {
+        "enabled": true,
+        "url": "/preview/templates/toko/"
+      },
+      "editableFields": [
+        {
+          "key": "siteName",
+          "label": "Nama Toko",
+          "type": "text"
+        },
+        {
+          "key": "brandMark",
+          "label": "Inisial Monogram",
+          "type": "text"
+        },
+        {
+          "key": "logoUrl",
+          "label": "URL Logo Toko (Opsional)",
+          "type": "text"
+        },
+        {
+          "key": "roleOrHeadline",
+          "label": "Headline Utama Beranda",
+          "type": "text"
+        },
+        {
+          "key": "bioIntro",
+          "label": "Deskripsi Singkat Toko",
+          "type": "textarea"
+        },
+        {
+          "key": "accentColor",
+          "label": "Warna Aksen Toko",
+          "type": "color"
+        },
+        {
+          "key": "themeMode",
+          "label": "Tema Tampilan (light / dark)",
+          "type": "select",
+          "options": [
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "key": "headingFont",
+          "label": "Font Judul (Serif / Sans)",
+          "type": "text"
+        },
+        {
+          "key": "bodyFont",
+          "label": "Font Isi & UI",
+          "type": "text"
+        },
+        {
+          "key": "whatsappNumber",
+          "label": "Nomor WhatsApp Penjual (628...)",
+          "type": "text"
+        },
+        {
+          "key": "storeCity",
+          "label": "Kota Pengiriman Asal",
+          "type": "text"
+        },
+        {
+          "key": "storeAddress",
+          "label": "Alamat Bengkel / Toko",
+          "type": "textarea"
+        },
+        {
+          "key": "storeEmail",
+          "label": "Email Layanan Pelanggan",
+          "type": "text"
+        },
+        {
+          "key": "operatingHours",
+          "label": "Jam Operasional",
+          "type": "text"
+        },
+        {
+          "key": "announcementText",
+          "label": "Teks Pita Pengumuman Atas",
+          "type": "text"
+        }
+      ],
+      "distReady": true,
+      "builtFileCount": 64,
+      "bundleSizeBytes": 3616411,
+      "updatedAt": "2026-11-16T10:02:19.908Z"
+    },
+    {
+      "id": "tpl_business_catalog",
+      "slug": "umkm",
+      "name": "Showcase Bisnis, Agency & UMKM",
+      "category": "business",
+      "tier": "Pro Template",
+      "priceText": "Termasuk di Paket Pro",
+      "isPro": true,
+      "isFeatured": true,
+      "version": "2.0.0",
+      "status": "ready",
+      "framework": "vue3-vite-ts-pwa",
+      "projectPath": "templates/umkm",
+      "entryPoint": "index.html",
+      "distDir": "dist",
+      "author": "Hero Commercial Core",
+      "accentColor": "#1b4332",
+      "fontFamily": "Georgia, Plus Jakarta Sans",
+      "defaultRole": "Kedai Kopi, Roti Panggang & Layanan Lokal",
+      "defaultBio": "Menyajikan seduhan kopi Nusantara dan roti panggang harian dari bahan petani lokal, lengkap dengan jadwal buka, peta lokasi, dan pemesanan WhatsApp.",
+      "layoutType": "multi-page-umkm",
+      "isMultiPage": true,
+      "tags": [
+        "Vue 3",
+        "UMKM",
+        "F&B Lokal",
+        "WhatsApp Order",
+        "PWA",
+        "Native CSS"
+      ],
+      "features": [
+        "5 Halaman Usaha Lokal (Beranda, Daftar Menu & Layanan, Cerita Usaha, Lokasi & Jam Buka, Pemesanan)",
+        "Identitas Visual Hangat Forest Pine & Linen yang Berbeda dari Enterprise maupun Toko",
+        "Filter Daftar Menu Harian & Paket Katering Acara",
+        "Komposer Pesanan & Reservasi Langsung ke WhatsApp Pemilik Usaha",
+        "Tata Letak Responsif Penuh dari 360px hingga Desktop"
+      ],
+      "pages": [
+        {
+          "id": "page_home",
+          "title": "Beranda",
+          "path": "/"
+        },
+        {
+          "id": "page_menu",
+          "title": "Menu & Paket",
+          "path": "/menu/"
+        },
+        {
+          "id": "page_about",
+          "title": "Cerita Usaha",
+          "path": "/about/"
+        },
+        {
+          "id": "page_location",
+          "title": "Lokasi & Jam",
+          "path": "/location/"
+        },
+        {
+          "id": "page_order",
+          "title": "Pesan & Reservasi",
+          "path": "/order/"
+        }
+      ],
+      "lighthouse": {
+        "measured": false,
+        "score": null,
+        "note": "Belum diaudit Lighthouse pada runtime live"
+      },
+      "preview": {
+        "enabled": true,
+        "url": "/preview/templates/umkm/"
+      },
+      "editableFields": [
+        {
+          "key": "siteName",
+          "label": "Nama Usaha / Kedai",
+          "type": "text"
+        },
+        {
+          "key": "roleOrHeadline",
+          "label": "Judul Utama Beranda",
+          "type": "text"
+        },
+        {
+          "key": "bioIntro",
+          "label": "Deskripsi Usaha",
+          "type": "textarea"
+        },
+        {
+          "key": "accentColor",
+          "label": "Warna Utama Brand",
+          "type": "color"
+        },
+        {
+          "key": "themeMode",
+          "label": "Tema Tampilan (light / dark)",
+          "type": "select",
+          "options": [
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "key": "whatsappNumber",
+          "label": "Nomor WhatsApp Usaha (628...)",
+          "type": "text"
+        },
+        {
+          "key": "businessAddress",
+          "label": "Alamat Outlet",
+          "type": "text"
+        },
+        {
+          "key": "openingHours",
+          "label": "Jam Operasional",
+          "type": "text"
+        }
+      ],
+      "distReady": true,
+      "builtFileCount": 20,
+      "bundleSizeBytes": 841494,
+      "updatedAt": "2026-11-16T10:02:19.909Z"
+    }
+  ]
+}

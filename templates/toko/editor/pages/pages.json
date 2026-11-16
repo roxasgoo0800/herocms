@@ -1,0 +1,144 @@
+{
+  "pages": [
+    {
+      "id": "page_home",
+      "title": "Beranda Toko",
+      "slug": "/",
+      "isHomepage": true,
+      "components": [
+        { "id": "store_announcement", "type": "announcement" },
+        { "id": "store_header", "type": "navbar" },
+        { "id": "section_hero", "type": "hero" },
+        { "id": "section_categories", "type": "product-categories" },
+        { "id": "section_spotlight", "type": "product-card" },
+        { "id": "section_featured_products", "type": "product-grid" },
+        { "id": "section_craft_story", "type": "promo-banner" },
+        { "id": "section_contact", "type": "contact" },
+        { "id": "store_footer", "type": "footer" }
+      ]
+    },
+    {
+      "id": "page_catalog",
+      "title": "Katalog Produk",
+      "slug": "/catalog/",
+      "components": [
+        { "id": "store_announcement", "type": "announcement" },
+        { "id": "store_header", "type": "navbar" },
+        { "id": "section_catalog_grid", "type": "product-grid" },
+        { "id": "store_footer", "type": "footer" }
+      ]
+    },
+    {
+      "id": "page_category",
+      "title": "Kategori Produk",
+      "slug": "/category/",
+      "components": [
+        { "id": "store_announcement", "type": "announcement" },
+        { "id": "store_header", "type": "navbar" },
+        { "id": "section_category_hero", "type": "product-categories" },
+        { "id": "section_category_products", "type": "product-grid" },
+        { "id": "store_footer", "type": "footer" }
+      ]
+    },
+    {
+      "id": "page_search",
+      "title": "Pencarian Produk",
+      "slug": "/search/",
+      "components": [
+        { "id": "store_announcement", "type": "announcement" },
+        { "id": "store_header", "type": "navbar" },
+        { "id": "section_search", "type": "product-grid" },
+        { "id": "store_footer", "type": "footer" }
+      ]
+    },
+    {
+      "id": "page_product",
+      "title": "Detail Produk",
+      "slug": "/product/",
+      "components": [
+        { "id": "store_announcement", "type": "announcement" },
+        { "id": "store_header", "type": "navbar" },
+        { "id": "section_product_detail", "type": "product-card" },
+        { "id": "section_related_products", "type": "product-grid" },
+        { "id": "store_footer", "type": "footer" }
+      ]
+    },
+    {
+      "id": "page_cart",
+      "title": "Keranjang Belanja",
+      "slug": "/cart/",
+      "components": [
+        { "id": "store_announcement", "type": "announcement" },
+        { "id": "store_header", "type": "navbar" },
+        { "id": "section_cart", "type": "product-grid" },
+        { "id": "store_footer", "type": "footer" }
+      ]
+    },
+    {
+      "id": "page_checkout",
+      "title": "Checkout & Pengiriman",
+      "slug": "/checkout/",
+      "components": [
+        { "id": "store_announcement", "type": "announcement" },
+        { "id": "store_header", "type": "navbar" },
+        { "id": "section_checkout", "type": "contact" },
+        { "id": "store_footer", "type": "footer" }
+      ]
+    },
+    {
+      "id": "page_order_confirmation",
+      "title": "Konfirmasi Pesanan",
+      "slug": "/order-confirmation/",
+      "components": [
+        { "id": "store_announcement", "type": "announcement" },
+        { "id": "store_header", "type": "navbar" },
+        { "id": "section_order_confirmation", "type": "contact" },
+        { "id": "store_footer", "type": "footer" }
+      ]
+    },
+    {
+      "id": "page_about",
+      "title": "Tentang Bengkel",
+      "slug": "/about/",
+      "components": [
+        { "id": "store_announcement", "type": "announcement" },
+        { "id": "store_header", "type": "navbar" },
+        { "id": "section_about_hero", "type": "promo-banner" },
+        { "id": "store_footer", "type": "footer" }
+      ]
+    },
+    {
+      "id": "page_contact",
+      "title": "Hubungi Kami",
+      "slug": "/contact/",
+      "components": [
+        { "id": "store_announcement", "type": "announcement" },
+        { "id": "store_header", "type": "navbar" },
+        { "id": "section_contact", "type": "contact" },
+        { "id": "store_footer", "type": "footer" }
+      ]
+    },
+    {
+      "id": "page_shipping_policy",
+      "title": "Kebijakan Pengiriman",
+      "slug": "/shipping-policy/",
+      "components": [
+        { "id": "store_announcement", "type": "announcement" },
+        { "id": "store_header", "type": "navbar" },
+        { "id": "section_shipping_policy", "type": "promo-banner" },
+        { "id": "store_footer", "type": "footer" }
+      ]
+    },
+    {
+      "id": "page_return_policy",
+      "title": "Kebijakan Pengembalian",
+      "slug": "/return-policy/",
+      "components": [
+        { "id": "store_announcement", "type": "announcement" },
+        { "id": "store_header", "type": "navbar" },
+        { "id": "section_return_policy", "type": "promo-banner" },
+        { "id": "store_footer", "type": "footer" }
+      ]
+    }
+  ]
+}

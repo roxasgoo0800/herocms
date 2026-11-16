@@ -1,0 +1,23 @@
+{
+  "type": "promo-banner",
+  "label": "Pita Kampanye & Standar Bengkel",
+  "category": "marketing",
+  "description": "Seksi cerita bengkel, standar material, pengiriman, dan garansi.",
+  "capabilities": ["content", "design", "layout", "interactions", "responsive", "advanced", "inline-edit", "hide", "lock"],
+  "defaultContent": {
+    "kicker": "BENGKEL & STANDAR MATERIAL",
+    "title": "Dirancang untuk Pemakaian Harian Bertahun-Tahun",
+    "description": "Kami bekerja langsung dengan empat mitra pengrajin independen di Jawa Barat dan Aceh Tengah tanpa stok berlebih atau perantara.",
+    "ctaLabel": "Kenali Bengkel Kami",
+    "ctaUrl": "/about/",
+    "imageUrl": "./images/detail-alas-meja-roll.jpg"
+  },
+  "fields": [
+    { "key": "kicker", "label": "Kicker", "type": "text" },
+    { "key": "title", "label": "Judul Kampanye", "type": "text" },
+    { "key": "description", "label": "Narasi Singkat", "type": "textarea" },
+    { "key": "ctaLabel", "label": "Label Tombol", "type": "text" },
+    { "key": "ctaUrl", "label": "Tautan Tombol", "type": "text" },
+    { "key": "imageUrl", "label": "Foto Kampanye", "type": "image" }
+  ]
+}
