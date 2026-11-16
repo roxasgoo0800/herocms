@@ -1,0 +1,27 @@
+{
+  "type": "cta",
+  "label": "Banner CTA",
+  "category": "marketing",
+  "description": "Banner ajakan aksi konversi.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "interactions",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "title": "Siap Memulai?",
+    "subtitle": "",
+    "buttonText": "Hubungi Kami",
+    "buttonUrl": "/contact/"
+  },
+  "fields": []
+}

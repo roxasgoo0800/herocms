@@ -1,0 +1,18 @@
+@media (max-width: 1024px) {
+  .craft-split { grid-template-columns: 1fr; }
+  .three-col-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 768px) {
+  .desktop-nav { display: none; }
+  .mobile-menu-toggle { display: inline-flex; }
+  .two-col-grid, .three-col-grid, .umkm-outlet-facts { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .header-inner { gap: 8px; }
+  .brand-link { font-size: 0.9rem; gap: 8px; min-width: 0; overflow: hidden; }
+  .brand-link span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  .btn-icon { min-width: 36px; min-height: 36px; padding: 0 9px; font-size: 0.78rem; }
+}
+@media (max-width: 390px) {
+  .container { padding: 0 14px; }
+}

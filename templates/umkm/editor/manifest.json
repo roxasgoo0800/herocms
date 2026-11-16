@@ -1,0 +1,88 @@
+{
+  "templateId": "tpl_business_catalog",
+  "slug": "umkm",
+  "name": "Showcase Bisnis, Agency & UMKM",
+  "version": "1.0.0",
+  "editorCompatVersion": "2.0",
+  "category": "business",
+  "supportsLiveBridge": true,
+  "supportsResponsive": true,
+  "supportsCustomBlocks": true,
+  "supportsInlineEdit": true,
+  "defaultThemeMode": "light",
+  "designTokens": {
+    "accentColor": "#1b4332",
+    "headingFont": "Georgia",
+    "bodyFont": "Plus Jakarta Sans"
+  },
+  "assetRequirements": [
+    "galleryImage"
+  ],
+  "pages": [
+    {
+      "id": "page_home",
+      "title": "Beranda",
+      "slug": "/",
+      "isHomepage": true,
+      "components": [
+        "navbar",
+        "hero",
+        "products-services",
+        "gallery",
+        "business-info",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_menu",
+      "title": "Menu & Paket",
+      "slug": "/menu/",
+      "components": [
+        "navbar",
+        "products-services",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_about",
+      "title": "Cerita Usaha",
+      "slug": "/about/",
+      "components": [
+        "navbar",
+        "hero",
+        "gallery",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_location",
+      "title": "Lokasi & Jam",
+      "slug": "/location/",
+      "components": [
+        "navbar",
+        "business-info",
+        "contact",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_order",
+      "title": "Pesan & Reservasi",
+      "slug": "/order/",
+      "components": [
+        "navbar",
+        "contact",
+        "footer"
+      ]
+    }
+  ],
+  "components": [
+    "navbar",
+    "hero",
+    "products-services",
+    "gallery",
+    "business-info",
+    "contact",
+    "footer"
+  ]
+}

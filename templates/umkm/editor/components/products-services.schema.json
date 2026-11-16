@@ -1,0 +1,26 @@
+{
+  "type": "products-services",
+  "label": "Menu & Layanan UMKM",
+  "category": "products",
+  "description": "Daftar menu sajian atau paket layanan usaha.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "interactions",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "title": "Sajian Favorit",
+    "subtitle": "",
+    "items": []
+  },
+  "fields": []
+}

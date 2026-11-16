@@ -1,0 +1,11 @@
+.lms-display {
+  font-size: clamp(1.9rem, 3.5vw, 2.9rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.lms-section-title { font-size: clamp(1.4rem, 2.4vw, 1.95rem); font-weight: 700; line-height: 1.25; }
+.course-title { font-size: 1.1rem; font-weight: 700; line-height: 1.35; }
+.lead-copy { font-size: 1.02rem; line-height: 1.65; color: var(--text-secondary); }
+.body-copy { font-size: 0.92rem; line-height: 1.6; color: var(--text-muted); }
+.level-tag { font-size: 0.75rem; font-weight: 700; color: var(--teal); background: var(--teal-bg); padding: 4px 10px; border-radius: 6px; width: fit-content; }

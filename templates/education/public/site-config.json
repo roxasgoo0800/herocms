@@ -1,0 +1,19 @@
+{
+  "siteName": "Akademi Sistem",
+  "roleOrHeadline": "Belajar Rekayasa Cloud, Basis Data, dan Keamanan Web Secara Praktis",
+  "bioIntro": "Kurikulum modular yang disusun oleh praktisi industri untuk membantu pengembang memahami fondasi infrastruktur produksi langkah demi langkah.",
+  "accentColor": "#312e81",
+  "themeMode": "light",
+  "supportEmail": "akademik@akademisistem.id",
+  "pwa": {
+    "enabled": true,
+    "name": "Akademi Sistem LMS & Kursus",
+    "shortName": "AkademiSistem",
+    "description": "Katalog kursus, silabus modul, catatan belajar lokal, dan dasbor progres siswa.",
+    "themeColor": "#312e81",
+    "backgroundColor": "#f8fafc",
+    "display": "standalone",
+    "startUrl": "/",
+    "iconUrl": "icons/icon-512.png"
+  }
+}

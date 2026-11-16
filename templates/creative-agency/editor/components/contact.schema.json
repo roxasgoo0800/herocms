@@ -1,0 +1,30 @@
+{
+  "type": "contact",
+  "label": "Kontak & Konsultasi",
+  "category": "forms",
+  "description": "Area kontak resmi, telepon, alamat, dan tombol aksi.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "interactions",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "title": "Hubungi Kami",
+    "description": "",
+    "ctaLabel": "Kirim Pesan",
+    "ctaUrl": "/contact/",
+    "email": "",
+    "phone": "",
+    "address": ""
+  },
+  "fields": []
+}

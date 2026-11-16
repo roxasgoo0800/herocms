@@ -1,0 +1,12 @@
+@media (max-width: 1024px) {
+  .three-col-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lesson-layout, .lms-hero-split { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .desktop-nav { display: none; }
+  .mobile-menu-toggle { display: inline-flex; }
+  .two-col-grid, .three-col-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 390px) {
+  .container { padding: 0 16px; }
+}

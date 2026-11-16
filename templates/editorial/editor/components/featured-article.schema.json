@@ -1,0 +1,28 @@
+{
+  "type": "featured-article",
+  "label": "Artikel Utama",
+  "category": "content",
+  "description": "Sorotan esai utama publikasi editorial.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "interactions",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "category": "ARSITEKTUR",
+    "title": "Judul Artikel",
+    "excerpt": "",
+    "author": "",
+    "readTime": "5 mnt"
+  },
+  "fields": []
+}

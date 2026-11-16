@@ -1,0 +1,86 @@
+{
+  "templateId": "tpl_creative_agency",
+  "slug": "creative-agency",
+  "name": "Studio Desain Kreatif & Pengalaman Web",
+  "version": "1.0.0",
+  "editorCompatVersion": "2.0",
+  "category": "portfolio",
+  "supportsLiveBridge": true,
+  "supportsResponsive": true,
+  "supportsCustomBlocks": true,
+  "supportsInlineEdit": true,
+  "defaultThemeMode": "light",
+  "designTokens": {
+    "accentColor": "#e11d48",
+    "headingFont": "Syne",
+    "bodyFont": "Plus Jakarta Sans"
+  },
+  "assetRequirements": [],
+  "pages": [
+    {
+      "id": "page_home",
+      "title": "Beranda Studio",
+      "slug": "/",
+      "isHomepage": true,
+      "components": [
+        "navbar",
+        "hero",
+        "projects",
+        "gallery",
+        "contact",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_works",
+      "title": "Arsip Karya",
+      "slug": "/works/",
+      "components": [
+        "navbar",
+        "projects",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_work_detail",
+      "title": "Detail Karya",
+      "slug": "/work-detail/",
+      "components": [
+        "navbar",
+        "case-studies",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_studio",
+      "title": "Tentang Studio",
+      "slug": "/studio/",
+      "components": [
+        "navbar",
+        "hero",
+        "testimonials",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_contact",
+      "title": "Kontak Brief",
+      "slug": "/contact/",
+      "components": [
+        "navbar",
+        "contact",
+        "footer"
+      ]
+    }
+  ],
+  "components": [
+    "navbar",
+    "hero",
+    "projects",
+    "gallery",
+    "case-studies",
+    "testimonials",
+    "contact",
+    "footer"
+  ]
+}

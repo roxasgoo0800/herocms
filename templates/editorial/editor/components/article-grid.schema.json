@@ -1,0 +1,25 @@
+{
+  "type": "article-grid",
+  "label": "Grid Artikel",
+  "category": "cards",
+  "description": "Kisi kartu artikel editorial.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "interactions",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "title": "Artikel Terbaru",
+    "items": []
+  },
+  "fields": []
+}

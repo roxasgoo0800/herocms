@@ -1,0 +1,36 @@
+@media (max-width: 1024px) {
+  .desktop-nav { display: none; }
+  .mobile-menu-toggle { display: inline-flex; }
+  .asymmetric-grid { grid-template-columns: 1fr; }
+  .atelier-manifesto-plate { grid-template-columns: 1fr; padding: 28px; }
+  .four-col-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spec-cell:nth-child(2) { border-right: none; }
+  .spec-cell:nth-child(1), .spec-cell:nth-child(2) { border-bottom: 1px solid var(--rule-line); }
+  .detail-spec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 768px) {
+  .two-col-grid { grid-template-columns: 1fr; }
+  .detail-plate-media { aspect-ratio: 16 / 10; }
+}
+@media (max-width: 520px) {
+  .header-inner { gap: 8px; }
+  .brand-link { font-size: 0.9rem; gap: 8px; min-width: 0; overflow: hidden; }
+  .brand-link span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  .btn-icon { min-width: 36px; min-height: 36px; padding: 0 9px; font-size: 0.78rem; }
+  .four-col-strip { grid-template-columns: 1fr; }
+  .spec-cell { border-right: none; border-bottom: 1px solid var(--rule-line); }
+  .spec-cell:last-child { border-bottom: none; }
+  .detail-spec-grid { grid-template-columns: 1fr; }
+  .detail-spec-item { border-right: none; border-bottom: 1px solid var(--rule-soft); }
+  .detail-spec-item:last-child { border-bottom: none; }
+}
+@media (max-width: 420px) {
+  .brand-link { font-size: 0.84rem; gap: 6px; }
+  .header-actions { gap: 6px; }
+  .btn-icon { min-width: 34px; min-height: 36px; padding: 0 7px; font-size: 0.74rem; }
+}
+@media (max-width: 390px) {
+  .container { padding: 0 14px; }
+  .atelier-hero-section { padding: 32px 0 28px; }
+  .atelier-manifesto-plate { padding: 22px; }
+}

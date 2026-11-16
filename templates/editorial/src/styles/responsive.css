@@ -1,0 +1,17 @@
+@media (max-width: 1024px) {
+  .broadsheet-grid, .feature-essay-grid { grid-template-columns: 1fr; }
+  .sidebar-index { border-left: none; padding-left: 0; border-top: 1px solid var(--rule-hairline); padding-top: 24px; }
+  .articles-grid, .articles-archive-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 768px) {
+  .masthead-nav { display: none; }
+  .mobile-menu-toggle { display: inline-flex; }
+  .articles-grid, .articles-archive-two { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 390px) {
+  .container {
+    padding: 0 16px;
+  }
+}

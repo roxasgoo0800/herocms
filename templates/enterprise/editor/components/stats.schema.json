@@ -1,0 +1,26 @@
+{
+  "type": "stats",
+  "label": "Statistik & Metrik",
+  "category": "content",
+  "description": "Grid metrik operasional dan angka pencapaian.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "interactions",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "badge": "METRIK",
+    "title": "Statistik Utama",
+    "items": []
+  },
+  "fields": []
+}

@@ -1,0 +1,23 @@
+{
+  "type": "footer",
+  "label": "Footer Situs",
+  "category": "footer",
+  "description": "Bagian bawah halaman berisi informasi kontak dan hak cipta.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "advanced",
+    "inline-edit",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "brandName": "Brand Studio",
+    "address": "",
+    "email": "",
+    "phone": "",
+    "copyright": ""
+  },
+  "fields": []
+}

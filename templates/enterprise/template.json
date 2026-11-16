@@ -1,0 +1,59 @@
+{
+  "id": "tpl_corporate_multipage",
+  "slug": "enterprise",
+  "name": "Enterprise Corporate & Service Suite (Multi-Page Figma Architecture)",
+  "category": "business",
+  "tier": "Bespoke Enterprise",
+  "priceText": "Multi-Page Ready",
+  "isPro": false,
+  "isFeatured": true,
+  "version": "2.0.0",
+  "status": "ready",
+  "framework": "Vue 3 + TypeScript + Pinia + Vue Router + PWA",
+  "projectPath": "templates/enterprise",
+  "entryPoint": "index.html",
+  "distDir": "dist",
+  "author": "Hero Core Studio",
+  "accentColor": "#1d4ed8",
+  "fontFamily": "Plus Jakarta Sans",
+  "defaultRole": "Solusi Rekayasa Cloud & Infrastruktur Enterprise",
+  "defaultBio": "Membangun ekosistem perangkat lunak modern tingkat tinggi dengan isolasi kontainer aman, arsitektur modular, dan keandalan operasional terukur.",
+  "layoutType": "multi-page",
+  "isMultiPage": true,
+  "tags": ["Vue 3", "PWA", "Multi-Page", "Enterprise", "Native CSS", "Independent Project"],
+  "features": [
+    "Struktur Multi-Halaman Lengkap (/, /about/, /services/, /service-detail/, /portfolio/, /contact/)",
+    "Arsitektur CSS3 Native Terisolasi Tanpa Framework Eksternal",
+    "Navigasi Responsif Desktop & Mobile Drawer Aksesibel",
+    "Studi Kasus Teknis & Detail Layanan Interaktif",
+    "Formulir Konsultasi dengan Validasi Klien & Konfigurasi Runtime"
+  ],
+  "pages": [
+    { "id": "page_home", "title": "Beranda", "path": "/" },
+    { "id": "page_about", "title": "Tentang Perusahaan", "path": "/about/" },
+    { "id": "page_services", "title": "Layanan", "path": "/services/" },
+    { "id": "page_service_detail", "title": "Detail Layanan", "path": "/service-detail/" },
+    { "id": "page_portfolio", "title": "Studi Kasus", "path": "/portfolio/" },
+    { "id": "page_contact", "title": "Kontak", "path": "/contact/" }
+  ],
+  "lighthouse": {
+    "measured": false,
+    "score": null,
+    "note": "Belum diaudit Lighthouse pada runtime live"
+  },
+  "preview": {
+    "enabled": true,
+    "url": "/preview/templates/enterprise/"
+  },
+  "editableFields": [
+    { "key": "siteName", "label": "Nama Perusahaan / Brand", "type": "text" },
+    { "key": "roleOrHeadline", "label": "Headline Utama Beranda", "type": "text" },
+    { "key": "bioIntro", "label": "Subjudul & Deskripsi Perusahaan", "type": "textarea" },
+    { "key": "accentColor", "label": "Warna Aksen Utama", "type": "color" },
+    { "key": "themeMode", "label": "Tema Tampilan (light / dark)", "type": "select", "options": ["light", "dark"] },
+    { "key": "ctaLabel", "label": "Label Tombol CTA Utama", "type": "text" },
+    { "key": "contactEmail", "label": "Email Resmi Perusahaan", "type": "text" },
+    { "key": "contactPhone", "label": "Telepon / WhatsApp", "type": "text" },
+    { "key": "officeAddress", "label": "Alamat Kantor", "type": "text" }
+  ]
+}

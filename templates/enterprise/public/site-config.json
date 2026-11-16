@@ -1,0 +1,23 @@
+{
+  "siteName": "Nusantara Cloud Systems",
+  "tagline": "Rekayasa Infrastruktur & Perangkat Lunak Enterprise",
+  "roleOrHeadline": "Arsitektur Cloud Andal untuk Sistem Bisnis Kritis",
+  "bioIntro": "Kami merancang, membangun, dan memelihara infrastruktur perangkat lunak terdistribusi dengan standar isolasi tinggi dan tata kelola yang dapat diaudit.",
+  "accentColor": "#1d4ed8",
+  "themeMode": "light",
+  "ctaLabel": "Jadwalkan Tinjauan Arsitektur",
+  "contactEmail": "arsitektur@nusantaracloud.id",
+  "contactPhone": "+62 21 5098 4410",
+  "officeAddress": "Menara Karya Lantai 14, Jl. H.R. Rasuna Said, Jakarta Selatan",
+  "pwa": {
+    "enabled": true,
+    "name": "Nusantara Cloud Systems Enterprise",
+    "shortName": "NusantaraCloud",
+    "description": "Mitra rekayasa infrastruktur cloud, basis data multi-tenant, dan keamanan aplikasi enterprise.",
+    "themeColor": "#1d4ed8",
+    "backgroundColor": "#f6f7f9",
+    "display": "standalone",
+    "startUrl": "/",
+    "iconUrl": "icons/icon-512.png"
+  }
+}

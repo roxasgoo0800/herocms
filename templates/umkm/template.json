@@ -1,0 +1,57 @@
+{
+  "id": "tpl_business_catalog",
+  "slug": "umkm",
+  "name": "Showcase Bisnis, Agency & UMKM",
+  "category": "business",
+  "tier": "Pro Template",
+  "priceText": "Termasuk di Paket Pro",
+  "isPro": true,
+  "isFeatured": true,
+  "version": "2.0.0",
+  "status": "ready",
+  "framework": "vue3-vite-ts-pwa",
+  "projectPath": "templates/umkm",
+  "entryPoint": "index.html",
+  "distDir": "dist",
+  "author": "Hero Commercial Core",
+  "accentColor": "#1b4332",
+  "fontFamily": "Georgia, Plus Jakarta Sans",
+  "defaultRole": "Kedai Kopi, Roti Panggang & Layanan Lokal",
+  "defaultBio": "Menyajikan seduhan kopi Nusantara dan roti panggang harian dari bahan petani lokal, lengkap dengan jadwal buka, peta lokasi, dan pemesanan WhatsApp.",
+  "layoutType": "multi-page-umkm",
+  "isMultiPage": true,
+  "tags": ["Vue 3", "UMKM", "F&B Lokal", "WhatsApp Order", "PWA", "Native CSS"],
+  "features": [
+    "5 Halaman Usaha Lokal (Beranda, Daftar Menu & Layanan, Cerita Usaha, Lokasi & Jam Buka, Pemesanan)",
+    "Identitas Visual Hangat Forest Pine & Linen yang Berbeda dari Enterprise maupun Toko",
+    "Filter Daftar Menu Harian & Paket Katering Acara",
+    "Komposer Pesanan & Reservasi Langsung ke WhatsApp Pemilik Usaha",
+    "Tata Letak Responsif Penuh dari 360px hingga Desktop"
+  ],
+  "pages": [
+    { "id": "page_home", "title": "Beranda", "path": "/" },
+    { "id": "page_menu", "title": "Menu & Paket", "path": "/menu/" },
+    { "id": "page_about", "title": "Cerita Usaha", "path": "/about/" },
+    { "id": "page_location", "title": "Lokasi & Jam", "path": "/location/" },
+    { "id": "page_order", "title": "Pesan & Reservasi", "path": "/order/" }
+  ],
+  "lighthouse": {
+    "measured": false,
+    "score": null,
+    "note": "Belum diaudit Lighthouse pada runtime live"
+  },
+  "preview": {
+    "enabled": true,
+    "url": "/preview/templates/umkm/"
+  },
+  "editableFields": [
+    { "key": "siteName", "label": "Nama Usaha / Kedai", "type": "text" },
+    { "key": "roleOrHeadline", "label": "Judul Utama Beranda", "type": "text" },
+    { "key": "bioIntro", "label": "Deskripsi Usaha", "type": "textarea" },
+    { "key": "accentColor", "label": "Warna Utama Brand", "type": "color" },
+    { "key": "themeMode", "label": "Tema Tampilan (light / dark)", "type": "select", "options": ["light", "dark"] },
+    { "key": "whatsappNumber", "label": "Nomor WhatsApp Usaha (628...)", "type": "text" },
+    { "key": "businessAddress", "label": "Alamat Outlet", "type": "text" },
+    { "key": "openingHours", "label": "Jam Operasional", "type": "text" }
+  ]
+}

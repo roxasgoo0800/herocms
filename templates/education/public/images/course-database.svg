@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Ilustrasi Kelas PostgreSQL Row-Level Security">
+  <defs>
+    <linearGradient id="dbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#dbg)"/>
+  <g opacity="0.2" stroke="#818cf8" stroke-width="1">
+    <line x1="0" y1="90" x2="800" y2="90"/>
+    <line x1="0" y1="180" x2="800" y2="180"/>
+    <line x1="0" y1="270" x2="800" y2="270"/>
+    <line x1="0" y1="360" x2="800" y2="360"/>
+  </g>
+  <rect x="86" y="74" width="628" height="302" rx="14" fill="#0f172a" stroke="#4f46e5" stroke-width="2"/>
+  <rect x="116" y="106" width="270" height="238" rx="10" fill="#1e293b" stroke="#312e81" stroke-width="1.5"/>
+  <text x="140" y="138" fill="#a5b4fc" font-family="ui-monospace,monospace" font-size="11" font-weight="700">POSTGRESQL ENGINE GATE</text>
+  <rect x="140" y="158" width="222" height="44" rx="8" fill="#312e81"/>
+  <text x="251" y="185" text-anchor="middle" fill="#ffffff" font-family="ui-monospace,monospace" font-size="11" font-weight="700">POLICY tenant_isolation</text>
+  <rect x="140" y="216" width="222" height="44" rx="8" fill="#064e3b" stroke="#0d9488"/>
+  <text x="251" y="243" text-anchor="middle" fill="#5eead4" font-family="ui-monospace,monospace" font-size="11" font-weight="700">USING (tenant_id = app.tid)</text>
+  <rect x="140" y="274" width="222" height="44" rx="8" fill="#0f172a" stroke="#475569"/>
+  <text x="251" y="301" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">NOBYPASSRLS ROLE ENFORCED</text>
+
+  <rect x="414" y="106" width="270" height="110" rx="10" fill="#111827" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="438" y="138" fill="#5eead4" font-family="ui-monospace,monospace" font-size="11" font-weight="700">REDIS KEYSPACE SYNC</text>
+  <text x="438" y="166" fill="#e2e8f0" font-family="ui-monospace,monospace" font-size="11">tenant:01:courses -&gt; HIT 0.4ms</text>
+  <text x="438" y="190" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">tenant:01:notes   -&gt; ISOLATED</text>
+
+  <rect x="414" y="234" width="270" height="110" rx="10" fill="#111827" stroke="#4f46e5" stroke-width="1.5"/>
+  <text x="438" y="266" fill="#a5b4fc" font-family="ui-monospace,monospace" font-size="11" font-weight="700">LAB SQL BENCHMARK</text>
+  <text x="438" y="294" fill="#34d399" font-family="ui-monospace,monospace" font-size="12" font-weight="700">0 Cross-Tenant Row Leaks</text>
+  <text x="438" y="318" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">MODUL 02 • BASIS DATA PRODUKSI</text>
+</svg>

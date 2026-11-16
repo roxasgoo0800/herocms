@@ -1,0 +1,25 @@
+{
+  "type": "experience",
+  "label": "Pengalaman Kerja",
+  "category": "template-specific",
+  "description": "Lini masa pengalaman profesional.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "interactions",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "title": "Pengalaman Profesional",
+    "items": []
+  },
+  "fields": []
+}

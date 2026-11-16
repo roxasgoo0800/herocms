@@ -1,0 +1,55 @@
+{
+  "id": "tpl_blog_editorial",
+  "slug": "editorial",
+  "name": "Editorial Media & Tech Publishing",
+  "category": "blog",
+  "tier": "Included in Plan",
+  "priceText": "Gratis dalam Kuota",
+  "isPro": false,
+  "isFeatured": true,
+  "version": "2.0.0",
+  "status": "ready",
+  "framework": "Vue 3 + TypeScript + Pinia + Vue Router + PWA",
+  "projectPath": "templates/editorial",
+  "entryPoint": "index.html",
+  "distDir": "dist",
+  "author": "Aether Core Publishing Lab",
+  "accentColor": "#991b1b",
+  "fontFamily": "Georgia, Inter",
+  "defaultRole": "Jurnal Riset Sistem, Keamanan & Rekayasa Web",
+  "defaultBio": "Publikasi berkala berisi esai arsitektur perangkat lunak, kajian isolasi kernel Linux, serta catatan implementasi infrastruktur produksi.",
+  "layoutType": "multi-page-broadsheet",
+  "isMultiPage": true,
+  "tags": ["Vue 3", "PWA", "Editorial", "Publikasi Teknis", "Reading Progress", "Native CSS"],
+  "features": [
+    "Tata Letak Broadsheet Masthead Klasik dengan Tipografi Editorial Serif",
+    "5 Halaman Lengkap (Beranda, Indeks Artikel, Bacaan Artikel, Kategori, Profil Penulis)",
+    "Pencarian Artikel Instan & Penyaringan Kategori Topik",
+    "Indikator Progres Baca Real-Time & Estimasi Menit Baca Terhitung",
+    "Rekomendasi Artikel Terkait & Arsip Penulis Terhubung"
+  ],
+  "pages": [
+    { "id": "page_home", "title": "Edisi Utama", "path": "/" },
+    { "id": "page_articles", "title": "Daftar Artikel", "path": "/articles/" },
+    { "id": "page_article", "title": "Baca Artikel", "path": "/article/" },
+    { "id": "page_category", "title": "Kategori Topik", "path": "/category/" },
+    { "id": "page_author", "title": "Profil Redaksi", "path": "/author/" }
+  ],
+  "lighthouse": {
+    "measured": false,
+    "score": null,
+    "note": "Belum diaudit Lighthouse pada runtime live"
+  },
+  "preview": {
+    "enabled": true,
+    "url": "/preview/templates/editorial/"
+  },
+  "editableFields": [
+    { "key": "siteName", "label": "Nama Publikasi / Media", "type": "text" },
+    { "key": "roleOrHeadline", "label": "Slogan Redaksi", "type": "text" },
+    { "key": "bioIntro", "label": "Deskripsi Publikasi", "type": "textarea" },
+    { "key": "accentColor", "label": "Warna Aksen Rubrik", "type": "color" },
+    { "key": "themeMode", "label": "Tema Tampilan (light / dark)", "type": "select", "options": ["light", "dark"] },
+    { "key": "editionLabel", "label": "Label Edisi / Volume", "type": "text" }
+  ]
+}

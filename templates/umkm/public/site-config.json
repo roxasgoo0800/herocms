@@ -1,0 +1,21 @@
+{
+  "siteName": "Kedai Sinar Pagi",
+  "roleOrHeadline": "Seduhan Kopi Nusantara & Roti Panggang Hangat Setiap Pagi",
+  "bioIntro": "Kami memanggang roti ragi alami dan menyeduh biji kopi sangrai lokal sejak pukul 06.30 WIB untuk mengawali hari warga sekitar dan pekerja kreatif.",
+  "accentColor": "#1b4332",
+  "themeMode": "light",
+  "whatsappNumber": "6281234567890",
+  "businessAddress": "Jl. Cendana No. 28, Cihapit, Kota Bandung",
+  "openingHours": "Setiap Hari, 06.30 - 20.00 WIB",
+  "pwa": {
+    "enabled": true,
+    "name": "Kedai Sinar Pagi | Kopi Nusantara & Roti Panggang",
+    "shortName": "SinarPagi",
+    "description": "Katalog menu kopi Nusantara, roti panggang harian, jadwal buka outlet, dan komposer pesanan WhatsApp.",
+    "themeColor": "#1b4332",
+    "backgroundColor": "#f5f0e8",
+    "display": "standalone",
+    "startUrl": "/",
+    "iconUrl": "icons/icon-512.png"
+  }
+}

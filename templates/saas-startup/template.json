@@ -1,0 +1,55 @@
+{
+  "id": "tpl_saas_startup",
+  "slug": "saas-startup",
+  "name": "SaaS Product Landing & Cloud Platform",
+  "category": "business",
+  "tier": "Pro Template",
+  "priceText": "Termasuk di Paket Pro",
+  "isPro": true,
+  "isFeatured": true,
+  "version": "2.0.0",
+  "status": "ready",
+  "framework": "vue3-vite-ts-pwa",
+  "projectPath": "templates/saas-startup",
+  "entryPoint": "index.html",
+  "distDir": "dist",
+  "author": "Hero Cloud Ecosystem",
+  "accentColor": "#0284c7",
+  "fontFamily": "Inter",
+  "defaultRole": "Platform Orkestrasi Kontainer & Edge Runtime",
+  "defaultBio": "Deploy aplikasi kontainer terisolasi dengan batas sumber daya deterministik, sertifikat TLS otomatis, dan dokumentasi API yang jelas.",
+  "layoutType": "multi-page-saas",
+  "isMultiPage": true,
+  "tags": ["Vue 3", "SaaS", "Cloud Platform", "Pricing Calculator", "PWA", "Native CSS"],
+  "features": [
+    "5 Halaman SaaS Lengkap (Beranda, Kapabilitas, Kalkulator Harga, Dokumentasi API, Kontak)",
+    "Kalkulator Biaya Bulanan/Tahunan & Jumlah Node Interaktif",
+    "Penjelajah Cuplikan API dengan Salin Kode Sekali Klik",
+    "FAQ Teknis Accordion Aksesibel & Tema Terang/Gelap",
+    "Arsitektur CSS3 Native Tanpa Framework Eksternal"
+  ],
+  "pages": [
+    { "id": "page_home", "title": "Beranda Produk", "path": "/" },
+    { "id": "page_features", "title": "Kapabilitas", "path": "/features/" },
+    { "id": "page_pricing", "title": "Harga & Kuota", "path": "/pricing/" },
+    { "id": "page_docs", "title": "Dokumentasi API", "path": "/docs/" },
+    { "id": "page_contact", "title": "Hubungi Kami", "path": "/contact/" }
+  ],
+  "lighthouse": {
+    "measured": false,
+    "score": null,
+    "note": "Belum diaudit Lighthouse pada runtime live"
+  },
+  "preview": {
+    "enabled": true,
+    "url": "/preview/templates/saas-startup/"
+  },
+  "editableFields": [
+    { "key": "siteName", "label": "Nama Produk SaaS", "type": "text" },
+    { "key": "roleOrHeadline", "label": "Headline Utama Produk", "type": "text" },
+    { "key": "bioIntro", "label": "Ringkasan Nilai Produk", "type": "textarea" },
+    { "key": "accentColor", "label": "Warna Aksen", "type": "color" },
+    { "key": "themeMode", "label": "Tema Tampilan (light / dark)", "type": "select", "options": ["light", "dark"] },
+    { "key": "contactEmail", "label": "Email Tim Produk", "type": "text" }
+  ]
+}

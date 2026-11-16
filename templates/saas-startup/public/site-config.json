@@ -1,0 +1,19 @@
+{
+  "siteName": "Katalis Cloud",
+  "roleOrHeadline": "Orkestrasi Kontainer Produksi Tanpa Konfigurasi Server Manual",
+  "bioIntro": "Sediakan kontainer terisolasi dengan batas memori cgroups v2, sertifikat TLS otomatis, dan telemetri runtime yang dapat diaudit.",
+  "accentColor": "#0284c7",
+  "themeMode": "light",
+  "contactEmail": "tim@kataliscloud.id",
+  "pwa": {
+    "enabled": true,
+    "name": "Katalis Cloud | Orkestrasi Kontainer & Edge Runtime",
+    "shortName": "KatalisCloud",
+    "description": "Platform SaaS orkestrasi kontainer produksi dengan batas cgroups v2, kalkulator kuota, dan referensi REST API.",
+    "themeColor": "#0284c7",
+    "backgroundColor": "#ffffff",
+    "display": "standalone",
+    "startUrl": "/",
+    "iconUrl": "icons/icon-512.png"
+  }
+}

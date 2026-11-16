@@ -1,0 +1,3 @@
+@media (prefers-reduced-motion: no-preference) {
+  .craft-card { transition: transform 0.16s ease; }
+}

@@ -1,0 +1,55 @@
+{
+  "id": "tpl_edu_lms",
+  "slug": "education",
+  "name": "Pusat Edukasi & Dokumentasi LMS",
+  "category": "education",
+  "tier": "Pro Template",
+  "priceText": "Termasuk di Paket Pro",
+  "isPro": true,
+  "isFeatured": false,
+  "version": "2.0.0",
+  "status": "ready",
+  "framework": "vue3-vite-ts-pwa",
+  "projectPath": "templates/education",
+  "entryPoint": "index.html",
+  "distDir": "dist",
+  "author": "Hero LMS Solutions",
+  "accentColor": "#312e81",
+  "fontFamily": "Outfit, Plus Jakarta Sans",
+  "defaultRole": "Akademi Rekayasa Sistem & Infrastruktur Praktis",
+  "defaultBio": "Program pelatihan terstruktur dengan silabus bertingkat, ruang belajar video interaktif, dan pelacakan progres siswa di browser.",
+  "layoutType": "multi-page-lms",
+  "isMultiPage": true,
+  "tags": ["Vue 3", "LMS", "Kursus Online", "Progres Belajar", "PWA", "Native CSS"],
+  "features": [
+    "5 Halaman Terpadu (Beranda, Katalog Kursus, Ruang Belajar & Video, Profil Pengajar, Dasbor Siswa)",
+    "Pelacakan Progres Modul Persisten (localStorage) Terhitung Otomatis",
+    "Silabus Kurikulum Interaktif dengan Catatan Belajar",
+    "Filter Katalog Kursus Berdasarkan Kategori & Tingkat Kesulitan",
+    "Antarmuka CSS3 Native Tanpa Framework Eksternal"
+  ],
+  "pages": [
+    { "id": "page_home", "title": "Beranda Akademi", "path": "/" },
+    { "id": "page_courses", "title": "Katalog Kursus", "path": "/courses/" },
+    { "id": "page_course", "title": "Ruang Belajar", "path": "/course/" },
+    { "id": "page_instructor", "title": "Profil Pengajar", "path": "/instructor/" },
+    { "id": "page_dashboard", "title": "Dasbor Siswa", "path": "/dashboard/" }
+  ],
+  "lighthouse": {
+    "measured": false,
+    "score": null,
+    "note": "Belum diaudit Lighthouse pada runtime live"
+  },
+  "preview": {
+    "enabled": true,
+    "url": "/preview/templates/education/"
+  },
+  "editableFields": [
+    { "key": "siteName", "label": "Nama Akademi / Platform", "type": "text" },
+    { "key": "roleOrHeadline", "label": "Headline Program Utama", "type": "text" },
+    { "key": "bioIntro", "label": "Deskripsi Akademi", "type": "textarea" },
+    { "key": "accentColor", "label": "Warna Aksen Utama", "type": "color" },
+    { "key": "themeMode", "label": "Tema Tampilan (light / dark)", "type": "select", "options": ["light", "dark"] },
+    { "key": "supportEmail", "label": "Email Akademik", "type": "text" }
+  ]
+}

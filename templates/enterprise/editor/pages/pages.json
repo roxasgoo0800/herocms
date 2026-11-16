@@ -1,0 +1,73 @@
+{
+  "pages": [
+    {
+      "id": "page_home",
+      "title": "Beranda",
+      "slug": "/",
+      "isHomepage": true,
+      "components": [
+        "navbar",
+        "hero",
+        "services",
+        "case-studies",
+        "contact",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_about",
+      "title": "Tentang Perusahaan",
+      "slug": "/about/",
+      "components": [
+        "navbar",
+        "hero",
+        "stats",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_services",
+      "title": "Layanan",
+      "slug": "/services/",
+      "components": [
+        "navbar",
+        "hero",
+        "services",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_service_detail",
+      "title": "Detail Layanan",
+      "slug": "/service-detail/",
+      "components": [
+        "navbar",
+        "hero",
+        "features",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_portfolio",
+      "title": "Studi Kasus",
+      "slug": "/portfolio/",
+      "components": [
+        "navbar",
+        "hero",
+        "case-studies",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_contact",
+      "title": "Kontak",
+      "slug": "/contact/",
+      "components": [
+        "navbar",
+        "hero",
+        "contact",
+        "footer"
+      ]
+    }
+  ]
+}

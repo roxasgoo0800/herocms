@@ -1,0 +1,25 @@
+{
+  "type": "skills",
+  "label": "Keahlian & Stack",
+  "category": "template-specific",
+  "description": "Matriks kompetensi teknis.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "interactions",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "title": "Kompetensi Inti",
+    "items": []
+  },
+  "fields": []
+}

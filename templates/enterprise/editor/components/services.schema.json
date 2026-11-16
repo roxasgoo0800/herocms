@@ -1,0 +1,26 @@
+{
+  "type": "services",
+  "label": "Layanan & Pilar",
+  "category": "features",
+  "description": "Daftar pilar layanan dengan judul, deskripsi, dan tautan detail.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "interactions",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "badge": "KAPABILITAS",
+    "title": "Layanan Kami",
+    "items": []
+  },
+  "fields": []
+}

@@ -1,0 +1,58 @@
+{
+  "pages": [
+    {
+      "id": "page_home",
+      "title": "Edisi Utama",
+      "slug": "/",
+      "isHomepage": true,
+      "components": [
+        "navbar",
+        "featured-article",
+        "article-grid",
+        "author-profile",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_articles",
+      "title": "Daftar Artikel",
+      "slug": "/articles/",
+      "components": [
+        "navbar",
+        "article-grid",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_article",
+      "title": "Baca Artikel",
+      "slug": "/article/",
+      "components": [
+        "navbar",
+        "featured-article",
+        "author-profile",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_category",
+      "title": "Kategori Topik",
+      "slug": "/category/",
+      "components": [
+        "navbar",
+        "article-grid",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_author",
+      "title": "Profil Redaksi",
+      "slug": "/author/",
+      "components": [
+        "navbar",
+        "author-profile",
+        "footer"
+      ]
+    }
+  ]
+}

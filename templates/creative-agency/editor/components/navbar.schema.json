@@ -1,0 +1,26 @@
+{
+  "type": "navbar",
+  "label": "Navbar & Navigasi",
+  "category": "navigation",
+  "description": "Header navigasi situs dengan logo, menu tautan, dan CTA.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "interactions",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "brandName": "Brand Studio",
+    "brandMark": "BS",
+    "ctaLabel": "Kontak",
+    "ctaUrl": "/contact/",
+    "sticky": true,
+    "links": []
+  },
+  "fields": []
+}

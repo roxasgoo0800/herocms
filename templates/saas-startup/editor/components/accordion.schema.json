@@ -1,0 +1,26 @@
+{
+  "type": "accordion",
+  "label": "Accordion FAQ",
+  "category": "content",
+  "description": "Daftar tanya jawab interaktif.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "interactions",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "badge": "FAQ",
+    "title": "Pertanyaan Umum",
+    "items": []
+  },
+  "fields": []
+}

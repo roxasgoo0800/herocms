@@ -1,0 +1,55 @@
+{
+  "id": "tpl_creative_agency",
+  "slug": "creative-agency",
+  "name": "Studio Desain Kreatif & Pengalaman Web",
+  "category": "portfolio",
+  "tier": "Pro Template",
+  "priceText": "Termasuk di Paket Pro",
+  "isPro": true,
+  "isFeatured": false,
+  "version": "2.0.0",
+  "status": "ready",
+  "framework": "vue3-vite-ts-pwa",
+  "projectPath": "templates/creative-agency",
+  "entryPoint": "index.html",
+  "distDir": "dist",
+  "author": "Studio Avant-Garde",
+  "accentColor": "#e11d48",
+  "fontFamily": "Syne, Plus Jakarta Sans",
+  "defaultRole": "Studio Desain Identitas & Tipografi Digital",
+  "defaultBio": "Membangun sistem identitas visual, arah seni editorial, dan situs pameran digital dengan komposisi asimetris yang tegas.",
+  "layoutType": "multi-page-atelier",
+  "isMultiPage": true,
+  "tags": ["Vue 3", "Creative Studio", "Galeri Karya", "Editorial Grid", "PWA", "Native CSS"],
+  "features": [
+    "5 Halaman Studio (Beranda, Arsip Karya, Detail Studi Karya, Profil Studio, Kontak)",
+    "Tata Letak Galeri Asimetris Terinspirasi Poster Swiss Modern",
+    "Filter Arsip Karya Berdasarkan Disiplin Desain",
+    "Formulir Brief Proyek Interaktif dengan Validasi",
+    "Arsitektur CSS3 Native Terisolasi Tanpa Framework"
+  ],
+  "pages": [
+    { "id": "page_home", "title": "Beranda Studio", "path": "/" },
+    { "id": "page_works", "title": "Arsip Karya", "path": "/works/" },
+    { "id": "page_work_detail", "title": "Detail Karya", "path": "/work-detail/" },
+    { "id": "page_studio", "title": "Tentang Studio", "path": "/studio/" },
+    { "id": "page_contact", "title": "Kontak Brief", "path": "/contact/" }
+  ],
+  "lighthouse": {
+    "measured": false,
+    "score": null,
+    "note": "Belum diaudit Lighthouse pada runtime live"
+  },
+  "preview": {
+    "enabled": true,
+    "url": "/preview/templates/creative-agency/"
+  },
+  "editableFields": [
+    { "key": "siteName", "label": "Nama Studio Desain", "type": "text" },
+    { "key": "roleOrHeadline", "label": "Pernyataan Utama Studio", "type": "text" },
+    { "key": "bioIntro", "label": "Deskripsi Praktik Desain", "type": "textarea" },
+    { "key": "accentColor", "label": "Warna Aksen Utama", "type": "color" },
+    { "key": "themeMode", "label": "Tema Tampilan (light / dark)", "type": "select", "options": ["light", "dark"] },
+    { "key": "contactEmail", "label": "Email Studio", "type": "text" }
+  ]
+}

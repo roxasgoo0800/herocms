@@ -1,0 +1,27 @@
+{
+  "type": "profile-hero",
+  "label": "Profile Hero",
+  "category": "hero",
+  "description": "Hero profil personal atau engineer profesional.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "interactions",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "kicker": "ENGINEER",
+    "name": "Nama Lengkap",
+    "headline": "Spesialisasi",
+    "bio": ""
+  },
+  "fields": []
+}

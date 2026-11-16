@@ -1,0 +1,58 @@
+{
+  "pages": [
+    {
+      "id": "page_home",
+      "title": "Beranda Akademi",
+      "slug": "/",
+      "isHomepage": true,
+      "components": [
+        "navbar",
+        "hero",
+        "course-catalog",
+        "curriculum",
+        "instructor",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_courses",
+      "title": "Katalog Kursus",
+      "slug": "/courses/",
+      "components": [
+        "navbar",
+        "course-catalog",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_course",
+      "title": "Ruang Belajar",
+      "slug": "/course/",
+      "components": [
+        "navbar",
+        "curriculum",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_instructor",
+      "title": "Profil Pengajar",
+      "slug": "/instructor/",
+      "components": [
+        "navbar",
+        "instructor",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_dashboard",
+      "title": "Dasbor Siswa",
+      "slug": "/dashboard/",
+      "components": [
+        "navbar",
+        "stats",
+        "footer"
+      ]
+    }
+  ]
+}

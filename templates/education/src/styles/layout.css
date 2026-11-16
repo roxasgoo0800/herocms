@@ -1,0 +1,21 @@
+.container { width: 100%; max-width: var(--container-max); margin: 0 auto; padding: 0 24px; }
+.lms-header {
+  position: sticky; top: 0; z-index: 40; height: var(--nav-height);
+  background: var(--bg-nav); border-bottom: 1px solid var(--border-subtle); backdrop-filter: blur(10px);
+}
+.header-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.brand-link { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 1.05rem; white-space: nowrap; flex-shrink: 0; }
+.brand-badge {
+  width: 32px; height: 32px; border-radius: 8px; background: var(--accent); color: var(--accent-contrast);
+  display: grid; place-items: center; font-weight: 800; font-size: 0.85rem; flex-shrink: 0;
+}
+.desktop-nav { display: flex; align-items: center; gap: 20px; }
+.nav-link { text-decoration: none; font-size: 0.88rem; font-weight: 600; color: var(--text-muted); padding: 6px 2px; border-bottom: 2px solid transparent; white-space: nowrap; }
+.nav-link:hover, .nav-link[aria-current="page"] { color: var(--text-primary); border-bottom-color: var(--accent); }
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.section-block { padding: 56px 0; }
+.three-col-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.two-col-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.lesson-layout { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 28px; align-items: start; }
+.lms-footer { background: var(--bg-surface); border-top: 1px solid var(--border-subtle); padding: 36px 0; margin-top: 40px; }
+.footer-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; font-size: 0.86rem; color: var(--text-muted); }

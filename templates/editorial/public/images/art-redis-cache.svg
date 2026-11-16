@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Diagram Pola Invalidasi Cache Redis Berbasis Prefiks">
+  <rect width="800" height="450" fill="#f4efe6"/>
+  <rect x="44" y="44" width="712" height="362" fill="#faf8f3" stroke="#1c1917" stroke-width="2"/>
+  <line x1="44" y1="96" x2="756" y2="96" stroke="#1c1917" stroke-width="1"/>
+  <text x="68" y="76" fill="#991b1b" font-family="ui-monospace,monospace" font-size="12" font-weight="700">FIG. 04 — DETERMINISTIC KEYSPACE INVALIDATION</text>
+
+  <rect x="76" y="136" width="176" height="196" fill="#ffffff" stroke="#1c1917" stroke-width="1.5"/>
+  <text x="164" y="166" text-anchor="middle" fill="#1c1917" font-family="Georgia,serif" font-size="15" font-weight="700">PostgreSQL Write</text>
+  <line x1="98" y1="184" x2="230" y2="184" stroke="#d6d3d1"/>
+  <text x="164" y="212" text-anchor="middle" fill="#44403c" font-family="ui-monospace,monospace" font-size="11">UPDATE pages</text>
+  <text x="164" y="232" text-anchor="middle" fill="#44403c" font-family="ui-monospace,monospace" font-size="11">SET status = 'live'</text>
+  <rect x="98" y="264" width="132" height="36" fill="#991b1b"/>
+  <text x="164" y="287" text-anchor="middle" fill="#ffffff" font-family="ui-monospace,monospace" font-size="11" font-weight="700">TX COMMITTED</text>
+
+  <path d="M252 234 L318 234" stroke="#991b1b" stroke-width="2.5"/>
+  <polygon points="318,228 332,234 318,240" fill="#991b1b"/>
+
+  <rect x="336" y="136" width="388" height="196" fill="#1c1917"/>
+  <text x="360" y="168" fill="#fca5a5" font-family="ui-monospace,monospace" font-size="12" font-weight="700">REDIS KEYSPACE [TENANT_A49F]</text>
+  <rect x="360" y="188" width="340" height="34" fill="#292524" stroke="#991b1b" stroke-width="1.5"/>
+  <text x="376" y="210" fill="#fafaf9" font-family="ui-monospace,monospace" font-size="11">DEL cache:a49f:pages:list -&gt; PURGED</text>
+  <rect x="360" y="234" width="340" height="34" fill="#292524" stroke="#991b1b" stroke-width="1.5"/>
+  <text x="376" y="256" fill="#fafaf9" font-family="ui-monospace,monospace" font-size="11">DEL cache:a49f:article:*  -&gt; PURGED</text>
+  <rect x="360" y="280" width="340" height="34" fill="#292524" stroke="#57534e"/>
+  <text x="376" y="302" fill="#a8a29e" font-family="ui-monospace,monospace" font-size="11">KEEP cache:b12c:*         -&gt; UNTOUCHED</text>
+
+  <text x="68" y="376" fill="#57534e" font-family="Georgia,serif" font-style="italic" font-size="13">WartaTek Jurnal — Edisi Riset Sistem Produksi</text>
+</svg>

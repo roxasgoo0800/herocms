@@ -1,0 +1,85 @@
+{
+  "templateId": "tpl_blog_editorial",
+  "slug": "editorial",
+  "name": "Editorial Media & Tech Publishing",
+  "version": "1.0.0",
+  "editorCompatVersion": "2.0",
+  "category": "blog",
+  "supportsLiveBridge": true,
+  "supportsResponsive": true,
+  "supportsCustomBlocks": true,
+  "supportsInlineEdit": true,
+  "defaultThemeMode": "light",
+  "designTokens": {
+    "accentColor": "#991b1b",
+    "headingFont": "Georgia",
+    "bodyFont": "Inter"
+  },
+  "assetRequirements": [
+    "coverImage"
+  ],
+  "pages": [
+    {
+      "id": "page_home",
+      "title": "Edisi Utama",
+      "slug": "/",
+      "isHomepage": true,
+      "components": [
+        "navbar",
+        "featured-article",
+        "article-grid",
+        "author-profile",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_articles",
+      "title": "Daftar Artikel",
+      "slug": "/articles/",
+      "components": [
+        "navbar",
+        "article-grid",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_article",
+      "title": "Baca Artikel",
+      "slug": "/article/",
+      "components": [
+        "navbar",
+        "featured-article",
+        "author-profile",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_category",
+      "title": "Kategori Topik",
+      "slug": "/category/",
+      "components": [
+        "navbar",
+        "article-grid",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_author",
+      "title": "Profil Redaksi",
+      "slug": "/author/",
+      "components": [
+        "navbar",
+        "author-profile",
+        "footer"
+      ]
+    }
+  ],
+  "components": [
+    "navbar",
+    "featured-article",
+    "article-grid",
+    "author-profile",
+    "cta",
+    "footer"
+  ]
+}

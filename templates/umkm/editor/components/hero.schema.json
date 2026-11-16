@@ -1,0 +1,32 @@
+{
+  "type": "hero",
+  "label": "Hero Section",
+  "category": "hero",
+  "description": "Banner pembuka halaman utama dengan judul, deskripsi, gambar, dan CTA.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "interactions",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "children",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "badge": "",
+    "title": "Judul Utama",
+    "description": "Deskripsi utama halaman.",
+    "primaryCtaLabel": "Mulai",
+    "primaryCtaUrl": "#main",
+    "secondaryCtaLabel": "",
+    "secondaryCtaUrl": "",
+    "imageUrl": ""
+  },
+  "fields": []
+}

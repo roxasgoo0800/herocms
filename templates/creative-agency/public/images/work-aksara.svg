@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520" role="img" aria-label="Studi Identitas Visual &amp; Sistem Tipografi Penerbit Aksara">
+  <defs>
+    <pattern id="swissGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#d4d4ce" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <rect width="800" height="520" fill="#f4f4f0" />
+  <rect width="800" height="520" fill="url(#swissGrid)" />
+
+  <!-- Top Editorial Folio Rule -->
+  <line x1="40" y1="44" x2="760" y2="44" stroke="#111111" stroke-width="2" />
+  <text x="40" y="34" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="800" letter-spacing="2" fill="#111111">MONOGRAPH 02 / PENERBIT AKSARA</text>
+  <text x="760" y="34" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#e11d48">GRID 12-COL // PRINT &amp; WEB</text>
+
+  <!-- Large Constructivist Typographic Spread -->
+  <rect x="40" y="68" width="340" height="412" fill="#111111" />
+  <rect x="58" y="86" width="84" height="84" fill="#e11d48" />
+  <text x="100" y="144" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="44" font-weight="900" fill="#ffffff">Ak</text>
+
+  <!-- Book Spine Specimen Lines -->
+  <line x1="58" y1="204" x2="362" y2="204" stroke="#333333" stroke-width="1" />
+  <text x="58" y="248" font-family="ui-sans-serif, system-ui, sans-serif" font-size="38" font-weight="800" letter-spacing="-1.2" fill="#f4f4f0">AKSARA</text>
+  <text x="58" y="284" font-family="ui-sans-serif, system-ui, sans-serif" font-size="38" font-weight="800" letter-spacing="-1.2" fill="#e11d48">PRESS 26</text>
+
+  <line x1="58" y1="322" x2="362" y2="322" stroke="#333333" stroke-width="1" />
+  <text x="58" y="352" font-family="ui-monospace, monospace" font-size="11" fill="#a3a39e">SERIF &amp; GROTESK PAIRING</text>
+  <text x="58" y="374" font-family="ui-monospace, monospace" font-size="11" fill="#a3a39e">BASELINE RATIO: 1.414 (DIN)</text>
+  <text x="58" y="396" font-family="ui-monospace, monospace" font-size="11" fill="#f4f4f0">42 TITLES / UNIFIED SPINE</text>
+
+  <!-- Color Swatches inside Spine Card -->
+  <rect x="58" y="424" width="60" height="34" fill="#f4f4f0" />
+  <rect x="126" y="424" width="60" height="34" fill="#e11d48" />
+  <rect x="194" y="424" width="60" height="34" fill="#2a2a2a" stroke="#555555" />
+
+  <!-- Right Column: Modular Specimen Plates -->
+  <rect x="404" y="68" width="356" height="196" fill="#ffffff" stroke="#111111" stroke-width="2" />
+  <text x="424" y="98" font-family="ui-monospace, monospace" font-size="10" font-weight="700" letter-spacing="1.5" fill="#e11d48">SPECIMEN PLATE I — DISPLAY SCALE</text>
+  <text x="424" y="182" font-family="ui-sans-serif, system-ui, sans-serif" font-size="88" font-weight="900" letter-spacing="-4" fill="#111111">AaBb</text>
+  <line x1="424" y1="204" x2="740" y2="204" stroke="#e11d48" stroke-width="2" />
+  <text x="424" y="232" font-family="ui-monospace, monospace" font-size="11" fill="#525252">x-height 520 · cap 710 · optical kerning</text>
+
+  <!-- Bottom Right Editorial Block Grid -->
+  <rect x="404" y="284" width="168" height="196" fill="#e11d48" />
+  <text x="422" y="324" font-family="ui-sans-serif, system-ui, sans-serif" font-size="52" font-weight="900" fill="#ffffff">01</text>
+  <line x1="422" y1="342" x2="554" y2="342" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.5" />
+  <text x="422" y="372" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Sistem Edisi</text>
+  <text x="422" y="394" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#ffe4e6">Tipografi Katalog</text>
+  <text x="422" y="454" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#ffffff">JAKARTA · YOGYA</text>
+
+  <rect x="592" y="284" width="168" height="196" fill="#ffffff" stroke="#111111" stroke-width="2" />
+  <rect x="610" y="302" width="132" height="72" fill="#111111" />
+  <circle cx="642" cy="338" r="18" fill="#e11d48" />
+  <rect x="672" y="320" width="52" height="36" fill="#f4f4f0" />
+  <text x="610" y="408" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="800" fill="#111111">Buku Saku &amp; Web</text>
+  <text x="610" y="430" font-family="ui-monospace, monospace" font-size="11" fill="#525252">WCAG AA Contrast</text>
+  <text x="610" y="452" font-family="ui-monospace, monospace" font-size="11" fill="#111111">CSS Subgrid System</text>
+</svg>

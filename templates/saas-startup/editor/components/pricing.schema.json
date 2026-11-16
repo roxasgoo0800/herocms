@@ -1,0 +1,26 @@
+{
+  "type": "pricing",
+  "label": "Tabel Harga",
+  "category": "marketing",
+  "description": "Perbandingan paket harga langganan.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "interactions",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "badge": "HARGA",
+    "title": "Paket Layanan",
+    "items": []
+  },
+  "fields": []
+}

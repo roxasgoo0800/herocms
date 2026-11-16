@@ -1,0 +1,58 @@
+{
+  "id": "tpl_portfolio_pro",
+  "slug": "portfolio",
+  "name": "Portofolio Teknis & Cloud Engineer",
+  "category": "portfolio",
+  "tier": "Included in Plan",
+  "priceText": "Gratis dalam Kuota",
+  "isPro": false,
+  "isFeatured": true,
+  "version": "2.0.0",
+  "status": "ready",
+  "framework": "Vue 3 + TypeScript + Pinia + Vue Router + PWA",
+  "projectPath": "templates/portfolio",
+  "entryPoint": "index.html",
+  "distDir": "dist",
+  "author": "Aether Core Platform",
+  "accentColor": "#0284c7",
+  "fontFamily": "Inter",
+  "defaultRole": "Senior Cloud & Systems Engineer",
+  "defaultBio": "Merancang sistem terdistribusi, orkestrasi kontainer Linux terisolasi, dan jalur rilis yang dapat diaudit.",
+  "layoutType": "multi-page-monograph",
+  "isMultiPage": true,
+  "tags": ["Vue 3", "PWA", "Cloud Engineer", "Portofolio Teknis", "Multi-Page", "Native CSS"],
+  "features": [
+    "7 Halaman Lengkap (Beranda, Profil, Pengalaman, Keahlian, Proyek, Studi Kasus, Kontak)",
+    "Generator Unduh CV Teks Terstruktur Langsung di Browser",
+    "Matriks Kompetensi & Lini Masa Pengalaman Terfilter",
+    "Dukungan Tema Gelap & Terang Penuh dengan Kontras Terjaga",
+    "Tautan Repositori GitHub & Formulir Kolaborasi Tervalidasi"
+  ],
+  "pages": [
+    { "id": "page_home", "title": "Beranda", "path": "/" },
+    { "id": "page_about", "title": "Tentang", "path": "/about/" },
+    { "id": "page_experience", "title": "Pengalaman", "path": "/experience/" },
+    { "id": "page_skills", "title": "Keahlian", "path": "/skills/" },
+    { "id": "page_projects", "title": "Proyek", "path": "/projects/" },
+    { "id": "page_project_detail", "title": "Studi Kasus", "path": "/project-detail/" },
+    { "id": "page_contact", "title": "Kontak", "path": "/contact/" }
+  ],
+  "lighthouse": {
+    "measured": false,
+    "score": null,
+    "note": "Belum diaudit Lighthouse pada runtime live"
+  },
+  "preview": {
+    "enabled": true,
+    "url": "/preview/templates/portfolio/"
+  },
+  "editableFields": [
+    { "key": "siteName", "label": "Nama Lengkap / Pemilik Portofolio", "type": "text" },
+    { "key": "roleOrHeadline", "label": "Jabatan / Spesialisasi", "type": "text" },
+    { "key": "bioIntro", "label": "Ringkasan Profil Teknis", "type": "textarea" },
+    { "key": "accentColor", "label": "Warna Aksen", "type": "color" },
+    { "key": "themeMode", "label": "Tema Tampilan (dark / light)", "type": "select", "options": ["dark", "light"] },
+    { "key": "contactEmail", "label": "Email Kontak", "type": "text" },
+    { "key": "githubUrl", "label": "Tautan Profil GitHub", "type": "text" }
+  ]
+}

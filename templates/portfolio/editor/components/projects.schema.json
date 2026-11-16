@@ -1,0 +1,26 @@
+{
+  "type": "projects",
+  "label": "Showcase Proyek",
+  "category": "cards",
+  "description": "Daftar kartu proyek dan karya pilihan.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "interactions",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "title": "Proyek Pilihan",
+    "subtitle": "",
+    "items": []
+  },
+  "fields": []
+}

@@ -1,0 +1,20 @@
+{
+  "siteName": "Rizal Pratama",
+  "roleOrHeadline": "Senior Cloud & Systems Engineer",
+  "bioIntro": "Merancang platform kontainer terisolasi, layanan backend Go berkecepatan tinggi, serta arsitektur multi-tenant berbasis PostgreSQL RLS.",
+  "accentColor": "#0284c7",
+  "themeMode": "dark",
+  "contactEmail": "contact@rizalpratama.cloud",
+  "githubUrl": "https://github.com/rizalfahmi",
+  "pwa": {
+    "enabled": true,
+    "name": "Rizal Pratama Portfolio & Case Studies",
+    "shortName": "RizalCloud",
+    "description": "Portofolio teknis, pengalaman, keahlian, dan studi kasus arsitektur sistem.",
+    "themeColor": "#0284c7",
+    "backgroundColor": "#09090b",
+    "display": "standalone",
+    "startUrl": "/",
+    "iconUrl": "icons/icon-512.png"
+  }
+}

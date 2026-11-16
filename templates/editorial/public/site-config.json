@@ -1,0 +1,19 @@
+{
+  "siteName": "WartaTek Jurnal",
+  "roleOrHeadline": "Jurnal Riset Sistem, Keamanan & Rekayasa Web",
+  "bioIntro": "Publikasi berkala berisi esai arsitektur perangkat lunak, kajian isolasi kernel Linux, serta catatan implementasi infrastruktur produksi.",
+  "accentColor": "#991b1b",
+  "themeMode": "light",
+  "editionLabel": "Edisi 14 • November 2026",
+  "pwa": {
+    "enabled": true,
+    "name": "WartaTek Jurnal Editorial Media",
+    "shortName": "WartaTek",
+    "description": "Jurnal Riset Sistem, Keamanan & Rekayasa Web siap baca offline.",
+    "themeColor": "#991b1b",
+    "backgroundColor": "#fafaf9",
+    "display": "standalone",
+    "startUrl": "/",
+    "iconUrl": "icons/icon-512.png"
+  }
+}

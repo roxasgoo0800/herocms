@@ -1,0 +1,25 @@
+{
+  "type": "curriculum",
+  "label": "Silabus Kurikulum",
+  "category": "template-specific",
+  "description": "Daftar modul dan silabus pembelajaran.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "interactions",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "title": "Struktur Silabus",
+    "modules": []
+  },
+  "fields": []
+}

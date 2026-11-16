@@ -1,0 +1,25 @@
+{
+  "type": "author-profile",
+  "label": "Profil Penulis",
+  "category": "template-specific",
+  "description": "Informasi penulis dan dewan redaksi.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "name": "Dewan Redaksi",
+    "role": "Editor",
+    "bio": ""
+  },
+  "fields": []
+}

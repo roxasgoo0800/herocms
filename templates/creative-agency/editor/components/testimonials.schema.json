@@ -1,0 +1,26 @@
+{
+  "type": "testimonials",
+  "label": "Testimoni",
+  "category": "testimonials",
+  "description": "Kutipan ulasan klien atau mitra.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "interactions",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "badge": "TESTIMONI",
+    "title": "Ulasan Klien",
+    "items": []
+  },
+  "fields": []
+}

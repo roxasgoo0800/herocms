@@ -1,0 +1,26 @@
+{
+  "type": "instructor",
+  "label": "Profil Instruktur",
+  "category": "template-specific",
+  "description": "Kartu pengajar atau mentor akademi.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "name": "Instruktur",
+    "credential": "",
+    "bio": "",
+    "email": ""
+  },
+  "fields": []
+}

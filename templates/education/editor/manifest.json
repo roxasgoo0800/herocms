@@ -1,0 +1,86 @@
+{
+  "templateId": "tpl_edu_lms",
+  "slug": "education",
+  "name": "Pusat Edukasi & Dokumentasi LMS",
+  "version": "1.0.0",
+  "editorCompatVersion": "2.0",
+  "category": "education",
+  "supportsLiveBridge": true,
+  "supportsResponsive": true,
+  "supportsCustomBlocks": true,
+  "supportsInlineEdit": true,
+  "defaultThemeMode": "light",
+  "designTokens": {
+    "accentColor": "#312e81",
+    "headingFont": "Outfit",
+    "bodyFont": "Plus Jakarta Sans"
+  },
+  "assetRequirements": [
+    "avatarUrl"
+  ],
+  "pages": [
+    {
+      "id": "page_home",
+      "title": "Beranda Akademi",
+      "slug": "/",
+      "isHomepage": true,
+      "components": [
+        "navbar",
+        "hero",
+        "course-catalog",
+        "curriculum",
+        "instructor",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_courses",
+      "title": "Katalog Kursus",
+      "slug": "/courses/",
+      "components": [
+        "navbar",
+        "course-catalog",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_course",
+      "title": "Ruang Belajar",
+      "slug": "/course/",
+      "components": [
+        "navbar",
+        "curriculum",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_instructor",
+      "title": "Profil Pengajar",
+      "slug": "/instructor/",
+      "components": [
+        "navbar",
+        "instructor",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_dashboard",
+      "title": "Dasbor Siswa",
+      "slug": "/dashboard/",
+      "components": [
+        "navbar",
+        "stats",
+        "footer"
+      ]
+    }
+  ],
+  "components": [
+    "navbar",
+    "hero",
+    "course-catalog",
+    "curriculum",
+    "instructor",
+    "stats",
+    "footer"
+  ]
+}

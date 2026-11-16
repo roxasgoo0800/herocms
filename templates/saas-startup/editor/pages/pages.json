@@ -1,0 +1,60 @@
+{
+  "pages": [
+    {
+      "id": "page_home",
+      "title": "Beranda Produk",
+      "slug": "/",
+      "isHomepage": true,
+      "components": [
+        "navbar",
+        "hero",
+        "features",
+        "pricing",
+        "accordion",
+        "cta",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_features",
+      "title": "Kapabilitas",
+      "slug": "/features/",
+      "components": [
+        "navbar",
+        "features",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_pricing",
+      "title": "Harga & Kuota",
+      "slug": "/pricing/",
+      "components": [
+        "navbar",
+        "pricing",
+        "accordion",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_docs",
+      "title": "Dokumentasi API",
+      "slug": "/docs/",
+      "components": [
+        "navbar",
+        "features",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_contact",
+      "title": "Hubungi Kami",
+      "slug": "/contact/",
+      "components": [
+        "navbar",
+        "contact",
+        "footer"
+      ]
+    }
+  ]
+}

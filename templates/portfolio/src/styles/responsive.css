@@ -1,0 +1,13 @@
+@media (max-width: 1024px) {
+  .three-col-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .port-hero-grid, .flagship-split-card { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .desktop-nav { display: none; }
+  .mobile-menu-toggle { display: inline-flex; }
+  .two-col-grid, .three-col-grid, .port-exp-row-grid { grid-template-columns: 1fr; }
+  .section-block, .port-hero-band { padding: 44px 0; }
+}
+@media (max-width: 390px) {
+  .container { padding: 0 16px; }
+}

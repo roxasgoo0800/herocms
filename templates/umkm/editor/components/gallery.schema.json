@@ -1,0 +1,26 @@
+{
+  "type": "gallery",
+  "label": "Galeri Visual",
+  "category": "gallery",
+  "description": "Grid galeri foto produk atau tempat usaha.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "interactions",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "title": "Galeri Visual",
+    "subtitle": "",
+    "items": []
+  },
+  "fields": []
+}

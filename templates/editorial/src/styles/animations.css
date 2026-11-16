@@ -1,0 +1,3 @@
+@media (prefers-reduced-motion: no-preference) {
+  .article-card { transition: opacity 0.2s ease; }
+}

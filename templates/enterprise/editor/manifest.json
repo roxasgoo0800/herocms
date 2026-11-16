@@ -1,0 +1,102 @@
+{
+  "templateId": "tpl_corporate_multipage",
+  "slug": "enterprise",
+  "name": "Enterprise Corporate & Service Suite",
+  "version": "1.0.0",
+  "editorCompatVersion": "2.0",
+  "category": "business",
+  "supportsLiveBridge": true,
+  "supportsResponsive": true,
+  "supportsCustomBlocks": true,
+  "supportsInlineEdit": true,
+  "defaultThemeMode": "light",
+  "designTokens": {
+    "accentColor": "#1d4ed8",
+    "headingFont": "Plus Jakarta Sans",
+    "bodyFont": "Plus Jakarta Sans"
+  },
+  "assetRequirements": [
+    "brandMark"
+  ],
+  "pages": [
+    {
+      "id": "page_home",
+      "title": "Beranda",
+      "slug": "/",
+      "isHomepage": true,
+      "components": [
+        "navbar",
+        "hero",
+        "services",
+        "case-studies",
+        "contact",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_about",
+      "title": "Tentang Perusahaan",
+      "slug": "/about/",
+      "components": [
+        "navbar",
+        "hero",
+        "stats",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_services",
+      "title": "Layanan",
+      "slug": "/services/",
+      "components": [
+        "navbar",
+        "hero",
+        "services",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_service_detail",
+      "title": "Detail Layanan",
+      "slug": "/service-detail/",
+      "components": [
+        "navbar",
+        "hero",
+        "features",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_portfolio",
+      "title": "Studi Kasus",
+      "slug": "/portfolio/",
+      "components": [
+        "navbar",
+        "hero",
+        "case-studies",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_contact",
+      "title": "Kontak",
+      "slug": "/contact/",
+      "components": [
+        "navbar",
+        "hero",
+        "contact",
+        "footer"
+      ]
+    }
+  ],
+  "components": [
+    "navbar",
+    "hero",
+    "services",
+    "stats",
+    "case-studies",
+    "testimonials",
+    "contact",
+    "footer"
+  ]
+}

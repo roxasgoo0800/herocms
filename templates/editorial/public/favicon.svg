@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Kala Jurnal">
+  <rect width="128" height="128" rx="28" fill="#1c1917"/>
+  <rect width="128" height="18" rx="0" fill="#047857"/>
+  <text x="64" y="80" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="44" font-weight="800" fill="#fafaf9">KL</text>
+</svg>

@@ -1,0 +1,19 @@
+{
+  "siteName": "Ruang Bentuk Atelier",
+  "roleOrHeadline": "Identitas Visual, Sistem Tipografi & Pengalaman Web yang Tegas",
+  "bioIntro": "Studio desain independen yang memadukan presisi grid tipografi dengan rekayasa antarmuka web modern berkecepatan tinggi.",
+  "accentColor": "#e11d48",
+  "themeMode": "light",
+  "contactEmail": "halo@ruangbentuk.studio",
+  "pwa": {
+    "enabled": true,
+    "name": "Ruang Bentuk Atelier | Studio Desain & Tipografi Digital",
+    "shortName": "RuangBentuk",
+    "description": "Arsip karya editorial Swiss grid, identitas visual, studi kasus, dan formulir brief studio desain.",
+    "themeColor": "#e11d48",
+    "backgroundColor": "#f4f4f0",
+    "display": "standalone",
+    "startUrl": "/",
+    "iconUrl": "icons/icon-512.png"
+  }
+}

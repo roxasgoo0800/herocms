@@ -1,0 +1,7 @@
+@media (prefers-reduced-motion: no-preference) {
+  .panel-enter { animation: portFade 0.3s ease both; }
+}
+@keyframes portFade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}

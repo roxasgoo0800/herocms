@@ -1,0 +1,26 @@
+{
+  "type": "features",
+  "label": "Features Grid",
+  "category": "features",
+  "description": "Grid fitur dan keunggulan utama.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "interactions",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "badge": "FITUR",
+    "title": "Keunggulan",
+    "items": []
+  },
+  "fields": []
+}

@@ -1,0 +1,26 @@
+{
+  "type": "course-catalog",
+  "label": "Katalog Kursus",
+  "category": "cards",
+  "description": "Daftar kursus LMS terstruktur.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "interactions",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "title": "Katalog Kursus",
+    "subtitle": "",
+    "courses": []
+  },
+  "fields": []
+}

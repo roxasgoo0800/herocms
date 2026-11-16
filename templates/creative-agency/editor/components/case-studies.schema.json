@@ -1,0 +1,26 @@
+{
+  "type": "case-studies",
+  "label": "Studi Kasus",
+  "category": "cards",
+  "description": "Kartu studi kasus implementasi proyek nyata.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "interactions",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "badge": "REKAM IMPLEMENTASI",
+    "title": "Studi Kasus Terpilih",
+    "items": []
+  },
+  "fields": []
+}

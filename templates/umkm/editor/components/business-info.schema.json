@@ -1,0 +1,26 @@
+{
+  "type": "business-info",
+  "label": "Info Lokasi & Jam Buka",
+  "category": "template-specific",
+  "description": "Panel alamat outlet, jam operasional, dan kontak WhatsApp.",
+  "capabilities": [
+    "content",
+    "design",
+    "layout",
+    "responsive",
+    "advanced",
+    "inline-edit",
+    "duplicate",
+    "delete",
+    "reorder",
+    "hide",
+    "lock"
+  ],
+  "defaultContent": {
+    "title": "Kunjungan & Jam Buka",
+    "address": "",
+    "hours": "",
+    "whatsappNumber": ""
+  },
+  "fields": []
+}

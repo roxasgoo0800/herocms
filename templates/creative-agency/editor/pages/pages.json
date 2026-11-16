@@ -1,0 +1,59 @@
+{
+  "pages": [
+    {
+      "id": "page_home",
+      "title": "Beranda Studio",
+      "slug": "/",
+      "isHomepage": true,
+      "components": [
+        "navbar",
+        "hero",
+        "projects",
+        "gallery",
+        "contact",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_works",
+      "title": "Arsip Karya",
+      "slug": "/works/",
+      "components": [
+        "navbar",
+        "projects",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_work_detail",
+      "title": "Detail Karya",
+      "slug": "/work-detail/",
+      "components": [
+        "navbar",
+        "case-studies",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_studio",
+      "title": "Tentang Studio",
+      "slug": "/studio/",
+      "components": [
+        "navbar",
+        "hero",
+        "testimonials",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_contact",
+      "title": "Kontak Brief",
+      "slug": "/contact/",
+      "components": [
+        "navbar",
+        "contact",
+        "footer"
+      ]
+    }
+  ]
+}

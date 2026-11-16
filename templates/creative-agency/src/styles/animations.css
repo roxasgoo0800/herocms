@@ -1,0 +1,3 @@
+@media (prefers-reduced-motion: no-preference) {
+  .poster-card { transition: transform 0.16s ease; }
+}

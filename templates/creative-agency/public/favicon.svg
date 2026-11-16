@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Studio Atelier">
+  <rect width="128" height="128" rx="28" fill="#18181b"/>
+  <rect width="128" height="18" rx="0" fill="#e11d48"/>
+  <text x="64" y="80" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="44" font-weight="800" fill="#ffffff">AT</text>
+</svg>

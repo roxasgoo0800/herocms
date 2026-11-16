@@ -1,0 +1,109 @@
+{
+  "templateId": "tpl_portfolio_pro",
+  "slug": "portfolio",
+  "name": "Portofolio Teknis & Cloud Engineer",
+  "version": "1.0.0",
+  "editorCompatVersion": "2.0",
+  "category": "portfolio",
+  "supportsLiveBridge": true,
+  "supportsResponsive": true,
+  "supportsCustomBlocks": true,
+  "supportsInlineEdit": true,
+  "defaultThemeMode": "dark",
+  "designTokens": {
+    "accentColor": "#0284c7",
+    "headingFont": "Inter",
+    "bodyFont": "Inter",
+    "themeMode": "dark"
+  },
+  "assetRequirements": [
+    "avatarUrl"
+  ],
+  "pages": [
+    {
+      "id": "page_home",
+      "title": "Beranda",
+      "slug": "/",
+      "isHomepage": true,
+      "components": [
+        "navbar",
+        "profile-hero",
+        "projects",
+        "skills",
+        "contact",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_about",
+      "title": "Tentang",
+      "slug": "/about/",
+      "components": [
+        "navbar",
+        "profile-hero",
+        "experience",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_experience",
+      "title": "Pengalaman",
+      "slug": "/experience/",
+      "components": [
+        "navbar",
+        "experience",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_skills",
+      "title": "Keahlian",
+      "slug": "/skills/",
+      "components": [
+        "navbar",
+        "skills",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_projects",
+      "title": "Proyek",
+      "slug": "/projects/",
+      "components": [
+        "navbar",
+        "projects",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_project_detail",
+      "title": "Studi Kasus",
+      "slug": "/project-detail/",
+      "components": [
+        "navbar",
+        "case-studies",
+        "footer"
+      ]
+    },
+    {
+      "id": "page_contact",
+      "title": "Kontak",
+      "slug": "/contact/",
+      "components": [
+        "navbar",
+        "contact",
+        "footer"
+      ]
+    }
+  ],
+  "components": [
+    "navbar",
+    "profile-hero",
+    "skills",
+    "experience",
+    "projects",
+    "case-studies",
+    "contact",
+    "footer"
+  ]
+}
