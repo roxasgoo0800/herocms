@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-16T16:16:23.684Z",
+  "generatedAt": "2026-11-17T00:08:35.898Z",
   "count": 8,
   "templates": [
     {
@@ -115,7 +115,7 @@
       "distReady": true,
       "builtFileCount": 19,
       "bundleSizeBytes": 436603,
-      "updatedAt": "2026-11-16T16:16:23.676Z"
+      "updatedAt": "2026-11-17T00:08:35.893Z"
     },
     {
       "id": "tpl_blog_editorial",
@@ -229,7 +229,7 @@
       "distReady": true,
       "builtFileCount": 20,
       "bundleSizeBytes": 603418,
-      "updatedAt": "2026-11-16T16:16:23.678Z"
+      "updatedAt": "2026-11-17T00:08:35.894Z"
     },
     {
       "id": "tpl_edu_lms",
@@ -343,7 +343,7 @@
       "distReady": true,
       "builtFileCount": 19,
       "bundleSizeBytes": 468080,
-      "updatedAt": "2026-11-16T16:16:23.679Z"
+      "updatedAt": "2026-11-17T00:08:35.895Z"
     },
     {
       "templateId": "tpl_corporate_multipage",
@@ -497,7 +497,7 @@
       "distReady": true,
       "builtFileCount": 53,
       "bundleSizeBytes": 3255863,
-      "updatedAt": "2026-11-16T16:16:23.680Z"
+      "updatedAt": "2026-11-17T00:08:35.896Z"
     },
     {
       "id": "tpl_portfolio_pro",
@@ -626,7 +626,7 @@
       "distReady": true,
       "builtFileCount": 20,
       "bundleSizeBytes": 669098,
-      "updatedAt": "2026-11-16T16:16:23.681Z"
+      "updatedAt": "2026-11-17T00:08:35.896Z"
     },
     {
       "id": "tpl_saas_startup",
@@ -740,7 +740,7 @@
       "distReady": true,
       "builtFileCount": 17,
       "bundleSizeBytes": 208472,
-      "updatedAt": "2026-11-16T16:16:23.682Z"
+      "updatedAt": "2026-11-17T00:08:35.897Z"
     },
     {
       "id": "tpl_ecommerce_store",
@@ -963,9 +963,9 @@
         }
       ],
       "distReady": true,
-      "builtFileCount": 64,
-      "bundleSizeBytes": 3616411,
-      "updatedAt": "2026-11-16T16:16:23.683Z"
+      "builtFileCount": 67,
+      "bundleSizeBytes": 3020622,
+      "updatedAt": "2026-11-17T00:08:35.898Z"
     },
     {
       "id": "tpl_business_catalog",
@@ -1089,7 +1089,7 @@
       "distReady": true,
       "builtFileCount": 20,
       "bundleSizeBytes": 841494,
-      "updatedAt": "2026-11-16T16:16:23.684Z"
+      "updatedAt": "2026-11-17T00:08:35.898Z"
     }
   ]
 }
