@@ -14,7 +14,6 @@ export const microserviceVersions: MicroserviceVersion[] = [
   {
     id: '02-dashboard-cms',
     name: 'Service 02: Dashboard Studio & Go BFF',
-    version: 'v1.45.0',
     version: 'v1.46.0',
     serviceFolder: 'services/02-dashboard-cms',
     badge: 'Latest',
@@ -112,7 +111,6 @@ export const changelogReleases: ChangelogRelease[] = [
     releaseDate: '16 November 2026',
     title: 'Penyempurnaan Template Toko E-Commerce (Phase 04B & Phase 05: Katalog Multi-Facet, Galeri Produk & Konsistensi Multi-Tenant)',
     summary: 'Meningkatkan template toko online independen (templates/toko) dengan galeri detail produk interaktif, cerita material & FAQ jujur, katalog 14 produk berserta paginasi bernomor, sidebar & drawer filter mobile, penjagaan pemilihan varian saat quick-add, wishlist persisten per tenant, serta integrasi penuh skema Visual CMS dan branding multi-tenant.',
-    badge: 'Latest',
     badge: 'Stable',
     author: 'HeroCMS Dev / AI Agent',
     items: [
