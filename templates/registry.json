@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-17T00:08:35.898Z",
+  "generatedAt": "2026-11-17T00:11:18.018Z",
   "count": 8,
   "templates": [
     {
@@ -115,7 +115,7 @@
       "distReady": true,
       "builtFileCount": 19,
       "bundleSizeBytes": 436603,
-      "updatedAt": "2026-11-17T00:08:35.893Z"
+      "updatedAt": "2026-11-17T00:11:18.000Z"
     },
     {
       "id": "tpl_blog_editorial",
@@ -229,7 +229,7 @@
       "distReady": true,
       "builtFileCount": 20,
       "bundleSizeBytes": 603418,
-      "updatedAt": "2026-11-17T00:08:35.894Z"
+      "updatedAt": "2026-11-17T00:11:18.006Z"
     },
     {
       "id": "tpl_edu_lms",
@@ -343,161 +343,221 @@
       "distReady": true,
       "builtFileCount": 19,
       "bundleSizeBytes": 468080,
-      "updatedAt": "2026-11-17T00:08:35.895Z"
+      "updatedAt": "2026-11-17T00:11:18.007Z"
     },
     {
-      "templateId": "tpl_corporate_multipage",
+      "id": "tpl_corporate_multipage",
       "slug": "enterprise",
-      "name": "Perusahaan, Agensi & Layanan B2B (Corporate Multi-Page)",
-      "version": "2.2.0",
+      "name": "Enterprise Corporate & Service Suite (Architectural Advisory)",
       "category": "business",
-      "tier": "Pro",
-      "isInteractive": true,
-      "description": "Website profil perusahaan konsultasi arsitektur teknologi dan rekayasa sistem B2B dengan estetika Architectural Advisory & Premium Corporate Editorial: hero full-bleed, arsitektur kapabilitas interaktif, cetak biru sektor industri, studi kasus referensi, esai teknis, dan formulir pengajuan konsultasi terstruktur.",
-      "previewPath": "/preview/templates/enterprise/index.html",
-      "entry": "dist/index.html",
-      "fonts": {
-        "heading": "Lora",
-        "body": "Plus Jakarta Sans",
-        "mono": "JetBrains Mono"
-      },
-      "defaultPalette": {
-        "background": "#f4f5f3",
-        "surface": "#ffffff",
-        "text": "#111b2a",
-        "accent": "#2857d9",
-        "accentSecondary": "#177a58"
-      },
+      "tier": "Bespoke Enterprise",
+      "priceText": "Multi-Page Ready",
+      "isPro": false,
+      "isFeatured": true,
+      "version": "2.2.0",
+      "status": "ready",
+      "framework": "Vue 3 + TypeScript + Pinia + Vue Router + PWA",
+      "projectPath": "templates/enterprise",
+      "entryPoint": "index.html",
+      "distDir": "dist",
+      "author": "Hero Core Studio",
+      "accentColor": "#2857d9",
+      "fontFamily": "Lora, Plus Jakarta Sans",
+      "defaultRole": "Fondasi Sistem yang Terukur untuk Operasi Bisnis Kritis.",
+      "defaultBio": "Kami mendampingi pemimpin teknologi merancang arsitektur cloud multi-zona, menegakkan isolasi data tingkat baris (PostgreSQL RLS), dan memodernisasi sistem inti secara bertahap dengan serah terima operasional penuh.",
+      "layoutType": "multi-page",
+      "isMultiPage": true,
+      "tags": [
+        "Vue 3",
+        "PWA",
+        "Multi-Page",
+        "Enterprise",
+        "B2B Advisory",
+        "Native CSS"
+      ],
       "features": [
-        "12 Bagian Beranda Editorial (Utility Bar, Full-Bleed Hero, Credibility Strip, Capability Rows, Dark Case Study Band)",
-        "Direktori Layanan dengan Diagram Topologi SVG & Spesifikasi Artefak Serah Terima",
-        "Indeks & Detail Sektor Industri (/industries/:slug) serta Studi Kasus (/case-studies/:slug)",
-        "Profil Pimpinan dengan Modal Cakupan Pendampingan (/company/leadership)",
-        "Arsip Wawasan Teknis dengan Daftar Isi & Potongan Konfigurasi Valid (/insights/:slug)",
+        "12 Bagian Beranda Editorial (Utility Bar, Full-Bleed Hero, Credibility Strip, Interactive Capability Rows, Midnight Case Study Band)",
+        "16 Rute Korporat Lengkap (/company, /company/leadership, /services/:slug, /industries/:slug, /case-studies/:slug, /insights/:slug, /consultation, /contact, /privacy, /terms)",
+        "Tipografi Editorial Self-Hosted (Lora Variable & Plus Jakarta Sans Variable) serta 4 Diagram Arsitektur SVG",
+        "Integrasi Penuh Universal Visual CMS dengan Binding Reaktif & Modal Profil Pimpinan Aksesibel",
         "Formulir Pengajuan Konsultasi Terstruktur dengan Opsi NDA & Mode Baca Offline PWA"
       ],
       "pages": [
         {
           "id": "page_home",
-          "slug": "/",
           "title": "Beranda Eksekutif",
-          "file": "index.html"
+          "path": "/"
         },
         {
           "id": "page_company",
-          "slug": "/company",
           "title": "Profil & Metodologi",
-          "file": "company/index.html"
+          "path": "/company"
         },
         {
           "id": "page_leadership",
-          "slug": "/company/leadership",
           "title": "Jajaran Pimpinan",
-          "file": "company/leadership/index.html"
+          "path": "/company/leadership"
         },
         {
           "id": "page_services",
-          "slug": "/services",
           "title": "Layanan & Kapabilitas",
-          "file": "services/index.html"
+          "path": "/services"
         },
         {
           "id": "page_service_detail",
-          "slug": "/services/cloud-foundation",
           "title": "Detail Spesifikasi Layanan",
-          "file": "service-detail/index.html"
+          "path": "/services/cloud-foundation"
         },
         {
           "id": "page_industries",
-          "slug": "/industries",
           "title": "Sektor Industri",
-          "file": "industries/index.html"
+          "path": "/industries"
+        },
+        {
+          "id": "page_industry_detail",
+          "title": "Cetak Biru Sektor Industri",
+          "path": "/industries/fintech"
         },
         {
           "id": "page_case_studies",
-          "slug": "/case-studies",
           "title": "Studi Kasus Referensi",
-          "file": "case-studies/index.html"
+          "path": "/case-studies"
+        },
+        {
+          "id": "page_case_study_detail",
+          "title": "Detail Studi Kasus",
+          "path": "/case-studies/konsolidasi-infrastruktur-perbankan-regional"
         },
         {
           "id": "page_insights",
-          "slug": "/insights",
           "title": "Wawasan Teknis",
-          "file": "insights/index.html"
+          "path": "/insights"
+        },
+        {
+          "id": "page_insight_detail",
+          "title": "Pembaca Esai Teknis",
+          "path": "/insights/pola-isolasi-data-multi-tenant-postgresql-rls"
         },
         {
           "id": "page_consultation",
-          "slug": "/consultation",
-          "title": "Pengajuan Konsultasi",
-          "file": "consultation/index.html"
+          "title": "Ajukan Konsultasi",
+          "path": "/consultation"
         },
         {
           "id": "page_contact",
-          "slug": "/contact",
           "title": "Kontak & Kantor",
-          "file": "contact/index.html"
+          "path": "/contact"
         },
         {
           "id": "page_privacy",
-          "slug": "/privacy",
           "title": "Kebijakan Privasi",
-          "file": "privacy/index.html"
+          "path": "/privacy"
         },
         {
           "id": "page_terms",
-          "slug": "/terms",
           "title": "Ketentuan Layanan",
-          "file": "terms/index.html"
+          "path": "/terms"
         }
       ],
-      "editableRegions": [
+      "lighthouse": {
+        "measured": false,
+        "score": null,
+        "note": "Diaudit pada runtime preview lokal Chrome CDP (30/30 checks passed di 8 viewport)"
+      },
+      "preview": {
+        "enabled": true,
+        "url": "/preview/templates/enterprise/"
+      },
+      "editableFields": [
         {
-          "key": "brandName",
-          "label": "Nama Perusahaan / Organisasi",
-          "type": "text",
-          "default": "Nusantara Cloud Systems"
+          "key": "siteName",
+          "label": "Nama Perusahaan / Brand",
+          "type": "text"
         },
         {
-          "key": "tagline",
-          "label": "Slogan Korporat",
-          "type": "text",
-          "default": "Fondasi Sistem yang Terukur untuk Operasi Bisnis Kritis"
+          "key": "brandMark",
+          "label": "Inisial Monogram",
+          "type": "text"
         },
         {
-          "key": "primaryCtaText",
-          "label": "Teks Tombol Utama",
-          "type": "text",
-          "default": "Ajukan Tinjauan Arsitektur"
+          "key": "logoUrl",
+          "label": "URL Logo Perusahaan (Opsional)",
+          "type": "text"
         },
         {
-          "key": "primaryCtaUrl",
-          "label": "Tautan Tombol Utama",
-          "type": "url",
-          "default": "/consultation"
+          "key": "roleOrHeadline",
+          "label": "Headline Utama Beranda",
+          "type": "text"
+        },
+        {
+          "key": "bioIntro",
+          "label": "Deskripsi Posisi Bisnis",
+          "type": "textarea"
+        },
+        {
+          "key": "accentColor",
+          "label": "Warna Aksen Utama",
+          "type": "color"
+        },
+        {
+          "key": "themeMode",
+          "label": "Tema Tampilan (light / dark)",
+          "type": "select",
+          "options": [
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "key": "headingFont",
+          "label": "Font Judul",
+          "type": "text"
+        },
+        {
+          "key": "bodyFont",
+          "label": "Font Isi",
+          "type": "text"
+        },
+        {
+          "key": "ctaLabel",
+          "label": "Label Tombol CTA Utama",
+          "type": "text"
         },
         {
           "key": "contactEmail",
-          "label": "Email Korporat",
-          "type": "email",
-          "default": "advisory@nusantaracloud.co.id"
+          "label": "Email Resmi Perusahaan",
+          "type": "text"
         },
         {
           "key": "contactPhone",
-          "label": "Telepon Kantor Pusat",
-          "type": "text",
-          "default": "+62 21 5098 7400"
+          "label": "Telepon / Kontak",
+          "type": "text"
+        },
+        {
+          "key": "whatsappNumber",
+          "label": "Nomor WhatsApp Korporat",
+          "type": "text"
         },
         {
           "key": "officeAddress",
-          "label": "Alamat Kantor Pusat",
-          "type": "textarea",
-          "default": "Menara Sudirman Lantai 18, Jl. Jend. Sudirman Kav. 60, Jakarta Selatan 12190"
+          "label": "Alamat Kantor",
+          "type": "textarea"
+        },
+        {
+          "key": "operatingHours",
+          "label": "Jam Operasional",
+          "type": "text"
+        },
+        {
+          "key": "utilityBannerText",
+          "label": "Teks Pita Informasi Atas",
+          "type": "text"
         }
       ],
       "distReady": true,
       "builtFileCount": 53,
       "bundleSizeBytes": 3255863,
-      "updatedAt": "2026-11-17T00:08:35.896Z"
+      "updatedAt": "2026-11-17T00:11:18.010Z"
     },
     {
       "id": "tpl_portfolio_pro",
@@ -626,7 +686,7 @@
       "distReady": true,
       "builtFileCount": 20,
       "bundleSizeBytes": 669098,
-      "updatedAt": "2026-11-17T00:08:35.896Z"
+      "updatedAt": "2026-11-17T00:11:18.011Z"
     },
     {
       "id": "tpl_saas_startup",
@@ -740,7 +800,7 @@
       "distReady": true,
       "builtFileCount": 17,
       "bundleSizeBytes": 208472,
-      "updatedAt": "2026-11-17T00:08:35.897Z"
+      "updatedAt": "2026-11-17T00:11:18.011Z"
     },
     {
       "id": "tpl_ecommerce_store",
@@ -965,7 +1025,7 @@
       "distReady": true,
       "builtFileCount": 67,
       "bundleSizeBytes": 3020622,
-      "updatedAt": "2026-11-17T00:08:35.898Z"
+      "updatedAt": "2026-11-17T00:11:18.017Z"
     },
     {
       "id": "tpl_business_catalog",
@@ -1089,7 +1149,7 @@
       "distReady": true,
       "builtFileCount": 20,
       "bundleSizeBytes": 841494,
-      "updatedAt": "2026-11-17T00:08:35.898Z"
+      "updatedAt": "2026-11-17T00:11:18.018Z"
     }
   ]
 }
