@@ -86,7 +86,7 @@ export const microservicesList: MicroserviceMeta[] = [
   {
     id: "02-dashboard-cms",
     name: "Service 02: Dashboard Studio & Go BFF",
-    version: "v1.50.0",
+    version: "v1.51.0",
     path: "services/02-dashboard-cms",
     stack: "Vue 3 • Vite • Pinia • Gin Golang (Port 8085) • Redis • MinIO",
     pic: "Irgi, Rizal, Andalusia & Paijo (QA)",
@@ -180,7 +180,7 @@ export const microservicesList: MicroserviceMeta[] = [
   {
     id: "07-docs",
     name: "Service 07: Team SOP & Enterprise Documentation Hub",
-    version: "v1.7.1",
+    version: "v1.7.2",
     path: "services/07-docs",
     stack: "Vue 3 • Vite • Pinia • Go BFF (Port 8087) • SQLite (WAL)",
     pic: "Rizal & Paijo (QA)",
