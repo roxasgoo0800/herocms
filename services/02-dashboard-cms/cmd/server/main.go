@@ -192,9 +192,11 @@ func SetupRouter(cfg *config.Config, repo *repository.Repository, rdb *redis.Cli
 			protected.PATCH("/webhooks/:id", h.ToggleWebhook)
 			protected.DELETE("/webhooks/:id", h.DeleteWebhook)
 
-			// Real-Time Analytics & Top-Views (Traefik v3 + Redis ZSET)
+			// Real-Time Analytics & Top-Views (Traefik v3 + Redis ZSET + 08-logs Loki/Alloy)
 			protected.GET("/analytics/fleet", h.GetFleetTelemetry)
 			protected.GET("/analytics/pod/:id", h.GetPodAnalytics)
+			protected.GET("/analytics/logs", h.GetCentralizedLogs)
+			protected.GET("/analytics/logs/labels", h.GetCentralizedLogLabels)
 			protected.GET("/analytics/top-views", h.GetTopViews)
 			protected.POST("/analytics/hit", h.RecordHit)
 

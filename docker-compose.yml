@@ -246,6 +246,7 @@ services:
       TRAEFIK_API_URL: ${TRAEFIK_API_URL:-http://traefik:8080}
       TRAEFIK_METRICS_URL: ${TRAEFIK_METRICS_URL:-http://traefik:8082/metrics}
       TRAEFIK_ACCESS_LOG_PATH: ${TRAEFIK_ACCESS_LOG_PATH:-/var/log/traefik/access.log}
+      LOGS_GATEWAY_URL: ${LOGS_GATEWAY_URL:-http://logs-gateway:8088}
       DB_HOST: postgres
       DB_PORT: 5432
       DB_USERNAME: ${DB_USERNAME:-cloudcms_user}
@@ -377,6 +378,64 @@ services:
     depends_on:
       - postgres
 
+  # ---------------------------------------------------------------------------
+  # 13. Service 08: Centralized Observability (Grafana Loki + Alloy + Log Gateway)
+  # ---------------------------------------------------------------------------
+  loki:
+    image: grafana/loki:3.3.2
+    container_name: herocms_loki
+    restart: unless-stopped
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - ./services/08-logs/loki/loki-config.yml:/etc/loki/local-config.yaml:ro
+      - loki_data:/loki
+    networks:
+      - herocms_internal_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:3100/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  alloy:
+    image: grafana/alloy:v1.5.1
+    container_name: herocms_alloy
+    restart: unless-stopped
+    command: run --server.http.listen-addr=0.0.0.0:12345 /etc/alloy/config.alloy
+    environment:
+      LOKI_PUSH_URL: http://loki:3100/loki/api/v1/push
+    volumes:
+      - ./services/08-logs/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - traefik_logs:/var/log/traefik:ro
+    networks:
+      - herocms_internal_net
+    depends_on:
+      loki:
+        condition: service_healthy
+
+  logs-gateway:
+    image: roxas0800/herocms-logs:latest
+    build:
+      context: ./services/08-logs
+      dockerfile: Dockerfile
+    container_name: herocms_logs_gateway
+    restart: unless-stopped
+    ports:
+      - "${LOGS_PORT:-8089}:8088"
+    environment:
+      PORT: 8088
+      LOKI_URL: http://loki:3100
+      INTERNAL_SECRET: ${INTERNAL_SECRET_TOKEN:-herocms_internal_secret_key_v1}
+      TRAEFIK_ACCESS_LOG_PATH: /var/log/traefik/access.log
+    volumes:
+      - traefik_logs:/var/log/traefik:ro
+    networks:
+      - herocms_internal_net
+    depends_on:
+      loki:
+        condition: service_healthy
+
 networks:
   herocms_edge_net:
     name: herocms_edge_net
@@ -400,3 +459,5 @@ volumes:
     name: herocms_tenant_storage
   traefik_logs:
     name: herocms_traefik_logs
+  loki_data:
+    name: herocms_loki_data

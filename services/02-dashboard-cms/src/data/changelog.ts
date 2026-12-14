@@ -14,7 +14,7 @@ export const microserviceVersions: MicroserviceVersion[] = [
   {
     id: '02-dashboard-cms',
     name: 'Service 02: Dashboard Studio & Go BFF',
-    version: 'v1.48.0',
+    version: 'v1.49.0',
     serviceFolder: 'services/02-dashboard-cms',
     badge: 'Latest',
     stack: 'Vue 3 • Vite • Pinia • Go Gin (8085)',
@@ -75,13 +75,37 @@ export const microserviceVersions: MicroserviceVersion[] = [
 
 export const changelogReleases: ChangelogRelease[] = [
   {
+    version: 'v1.49.0',
+    service: '02-dashboard-cms',
+    serviceName: 'Service 02: Dashboard Studio & Go BFF',
+    releaseDate: '14 Desember 2026',
+    title: 'Integrasi Observabilitas Log Terpusat Grafana Loki + Alloy (Service 08-Logs)',
+    summary: 'Menghubungkan Konsol Audit Log Telemetri Real-Time pada Dashboard Studio ke layanan baru services/08-logs (Grafana Loki + Alloy + Go Log Gateway) sehingga pengguna dapat memfilter log kontainer Docker dan Traefik Edge secara interaktif.',
+    badge: 'Latest',
+    author: 'HeroCMS Dev / AI Agent',
+    items: [
+      {
+        id: 'c-02dash-14900-1',
+        type: 'feature',
+        scope: 'Klien & Endpoint Proxy 08-Logs Go BFF',
+        description: 'Menambahkan internal/logs/client.go serta endpoint GET /api/analytics/logs dan GET /api/analytics/logs/labels pada Dashboard Studio BFF dengan pengamanan X-HeroCMS-Internal-Secret dan fallback aman saat gateway offline.'
+      },
+      {
+        id: 'c-02dash-14900-2',
+        type: 'feature',
+        scope: 'Konsol LogQL Interaktif (AnalyticsTelemetryModule.vue)',
+        description: 'Memperbarui Konsol Audit Log Telemetri Real-Time dengan filter interaktif Source (Docker Kontainer vs Traefik Edge), dropdown Kontainer dinamis, Severity Level, Timeframe, serta pencarian teks bebas berbasis LogQL.'
+      }
+    ]
+  },
+  {
     version: 'v1.48.0',
     service: '02-dashboard-cms',
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '14 Desember 2026',
     title: 'Audit & Sinkronisasi 1:1 PostgreSQL, Redis, Go BFF, dan Seluruh Menu Frontend',
     summary: 'Memastikan konsistensi penuh 1:1 antara database PostgreSQL, cache/telemetri Redis, dan state frontend di seluruh menu studio (Kontainer, Editor, Media, Domain, Tiket, Tagihan/Faktur, dan Webhooks).',
-    badge: 'Latest',
+    badge: 'Stable',
     author: 'HeroCMS Dev / AI Agent',
     items: [
       {

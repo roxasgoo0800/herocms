@@ -197,11 +197,31 @@ export const studioApi = {
   deleteWebhook: (id: string) =>
     apiFetch(`/webhooks/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 
-  // Real-time Analytics (Traefik v3 + Redis ZSET)
+  // Real-time Analytics (Traefik v3 + Redis ZSET + 08-logs Loki/Alloy)
   getFleetTelemetry: (scope: string = 'all', timeframe: '24h' | '7d' | '30d' = '24h') =>
     apiFetch(`/analytics/fleet?scope=${encodeURIComponent(scope)}&timeframe=${encodeURIComponent(timeframe)}`),
   getPodAnalytics: (id: string, timeframe: '24h' | '7d' | '30d' = '24h') =>
     apiFetch(`/analytics/pod/${encodeURIComponent(id)}?timeframe=${encodeURIComponent(timeframe)}`),
+  getCentralizedLogs: (params: {
+    source?: string;
+    level?: string;
+    container?: string;
+    service?: string;
+    search?: string;
+    timeframe?: string;
+    limit?: number;
+  }) => {
+    const q = new URLSearchParams();
+    if (params.source && params.source !== 'all') q.set('source', params.source);
+    if (params.level && params.level !== 'all') q.set('level', params.level);
+    if (params.container && params.container !== 'all') q.set('container', params.container);
+    if (params.service && params.service !== 'all') q.set('service', params.service);
+    if (params.search?.trim()) q.set('search', params.search.trim());
+    if (params.timeframe) q.set('timeframe', params.timeframe);
+    if (params.limit) q.set('limit', String(params.limit));
+    return apiFetch(`/analytics/logs?${q.toString()}`);
+  },
+  getCentralizedLogLabels: () => apiFetch('/analytics/logs/labels'),
   getTopViews: () => apiFetch('/analytics/top-views'),
   recordHit: (path: string) => apiFetch('/analytics/hit', { method: 'POST', body: JSON.stringify({ path }) }),
 

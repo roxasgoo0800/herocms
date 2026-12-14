@@ -7,6 +7,8 @@ import {
   Terminal,
   Play,
   Pause,
+  Search,
+  RefreshCw,
   TrendingUp,
   Download,
   CheckCircle2,
@@ -48,6 +50,34 @@ const selectedScope = ref<string>('all');
 const selectedTimeframe = ref<'24h' | '7d' | '30d'>('24h');
 const selectedLogCategory = ref<'all' | 'security' | 'error' | 'latency' | 'edge'>('all');
 const isStreamPaused = ref(false);
+
+// Centralized 08-logs (Grafana Loki + Alloy) state
+interface CentralizedLogEntry {
+  id: string;
+  timestamp: string;
+  source: string;
+  level: string;
+  service: string;
+  container?: string;
+  statusCode?: number;
+  latencyMs?: number;
+  message: string;
+}
+
+const logSourceFilter = ref<'all' | 'container' | 'traefik'>('all');
+const logLevelFilter = ref<'all' | 'error' | 'warn' | 'info'>('all');
+const logContainerFilter = ref<string>('all');
+const logTimeframeFilter = ref<'15m' | '1h' | '24h' | '7d'>('24h');
+const logSearchQuery = ref('');
+const logEntries = ref<CentralizedLogEntry[]>([]);
+const logContainers = ref<string[]>([]);
+const isFetchingLogs = ref(false);
+const logEngineMeta = ref({
+  gatewayConnected: false,
+  lokiConnected: false,
+  sourceMode: 'offline_degraded',
+  logql: ''
+});
 
 // Active Report Computation (Live Traefik v3 API, Prometheus, Access Log, PostgreSQL & Redis)
 const liveReport = ref<FleetTelemetryReport | null>(null);
@@ -270,8 +300,101 @@ const updateFleetChart = () => {
   fleetChartInstance.setOption(option, true);
 };
 
-// Filtered Live Stream Logs
+// Filtered Live Stream Logs (Prioritizes live 08-logs Loki+Alloy; falls back to fleet auditLogs only if unfiltered & empty)
+const fetchCentralizedLogs = async () => {
+  isFetchingLogs.value = true;
+  try {
+    const res = await studioApi.getCentralizedLogs({
+      source: logSourceFilter.value,
+      level: logLevelFilter.value,
+      container: logContainerFilter.value,
+      search: logSearchQuery.value,
+      timeframe: logTimeframeFilter.value,
+      limit: 100
+    });
+    if (res && Array.isArray(res.entries)) {
+      logEntries.value = res.entries;
+      logEngineMeta.value = {
+        gatewayConnected: Boolean(res.gatewayConnected),
+        lokiConnected: Boolean(res.lokiConnected),
+        sourceMode: res.sourceMode || 'offline_degraded',
+        logql: res.logql || ''
+      };
+    }
+  } catch {
+    // Non-blocking fallback
+  } finally {
+    isFetchingLogs.value = false;
+  }
+};
+
+const fetchCentralizedLabels = async () => {
+  try {
+    const summary = await studioApi.getCentralizedLogLabels();
+    if (summary && Array.isArray(summary.containers)) {
+      logContainers.value = summary.containers;
+    }
+  } catch {
+    // Ignore when 08-logs is offline
+  }
+};
+
+const hasActiveLogFilter = computed(() =>
+  logSourceFilter.value !== 'all' ||
+  logLevelFilter.value !== 'all' ||
+  logContainerFilter.value !== 'all' ||
+  logSearchQuery.value.trim() !== '' ||
+  selectedLogCategory.value !== 'all'
+);
+
 const filteredLogs = computed(() => {
+  if (logEntries.value.length > 0 || (logEngineMeta.value.gatewayConnected && hasActiveLogFilter.value)) {
+    return logEntries.value
+      .map(entry => {
+        const tag = entry.source === 'container'
+          ? (entry.container || entry.service || 'DOCKER').toUpperCase()
+          : `TRAEFIK${entry.statusCode ? ` ${entry.statusCode}` : ''}`;
+        const color = entry.level === 'error'
+          ? 'red'
+          : entry.level === 'warn'
+            ? 'amber'
+            : entry.source === 'container'
+              ? 'green'
+              : 'blue';
+        const timeStr = entry.timestamp
+          ? new Date(entry.timestamp).toLocaleTimeString('id-ID', { hour12: false })
+          : '--:--:--';
+        const metaParts = [
+          entry.level?.toUpperCase() || 'INFO',
+          entry.service || entry.source
+        ];
+        if (entry.latencyMs) metaParts.push(`${entry.latencyMs}ms`);
+
+        const inferredCategory =
+          entry.level === 'error' || (entry.statusCode && entry.statusCode >= 500)
+            ? 'error'
+            : (entry.statusCode === 403 || entry.statusCode === 429)
+              ? 'security'
+              : (entry.latencyMs && entry.latencyMs > 250)
+                ? 'latency'
+                : 'edge';
+
+        return {
+          id: entry.id,
+          time: timeStr,
+          tag,
+          color,
+          text: entry.message,
+          meta: metaParts.join(' • '),
+          category: inferredCategory
+        };
+      })
+      .filter(row => {
+        if (selectedLogCategory.value === 'all') return true;
+        return row.category === selectedLogCategory.value;
+      });
+  }
+
   if (selectedLogCategory.value === 'all') return report.value.auditLogs;
   return report.value.auditLogs.filter(l => l.category === selectedLogCategory.value);
 });
@@ -307,9 +430,12 @@ onMounted(() => {
     activeViewMode.value = 'pod';
   }
   fetchFleetTelemetry();
+  fetchCentralizedLabels();
+  fetchCentralizedLogs();
   telemetryPollTimer = setInterval(() => {
     if (!isStreamPaused.value && activeViewMode.value === 'fleet') {
       fetchFleetTelemetry();
+      fetchCentralizedLogs();
     }
   }, 10000);
   nextTick(() => {
@@ -335,6 +461,10 @@ onUnmounted(() => {
 
 watch([selectedScope, selectedTimeframe], () => {
   fetchFleetTelemetry();
+});
+
+watch([logSourceFilter, logLevelFilter, logContainerFilter, logTimeframeFilter], () => {
+  fetchCentralizedLogs();
 });
 
 watch([report, activeViewMode], () => {
@@ -1371,53 +1501,75 @@ const exportAuditReport = () => {
         </div>
       </div>
 
-      <!-- 10. Kafka Live Streaming Telemetry Audit Console -->
+      <!-- 10. Centralized Observability Audit Console (08-logs: Grafana Loki + Alloy + Traefik) -->
       <div class="pro-panel kafka-terminal-panel" style="margin-top: 22px;">
-        <div class="terminal-ctrl-header">
+        <div class="terminal-ctrl-header" style="flex-wrap: wrap; gap: 12px;">
           <div class="terminal-title-flex">
             <Terminal :size="16" color="#38bdf8" />
             <div>
-              <h3>Konsol Audit Log Telemetri Real-Time (Kafka Event Ingestion)</h3>
-              <span>Cluster: Redpanda v24.1 • Topic: <code>tenant.fleet.analytics</code> • Throughput: <strong>{{ report.infraHealth.kafkaThroughputPerSec }} events/detik</strong></span>
+              <h3>Konsol Audit Log Telemetri Real-Time (Grafana Loki + Alloy)</h3>
+              <span>
+                Engine: <strong>{{ logEngineMeta.lokiConnected ? 'Loki 3.3 + Alloy Connected' : (logEngineMeta.gatewayConnected ? '08-Logs Gateway (Traefik Fallback)' : 'Edge Fallback Buffer') }}</strong>
+                • Scope: <code>{{ logSourceFilter === 'all' ? 'Docker Containers + Traefik Edge' : logSourceFilter }}</code>
+                • Events: <strong>{{ filteredLogs.length }} baris</strong>
+              </span>
             </div>
           </div>
 
-          <div class="terminal-actions">
+          <div class="terminal-actions" style="flex-wrap: wrap; gap: 8px;">
             <!-- Log Category Pills (Fully styled for dark terminal) -->
             <div style="display: flex; gap: 6px;">
               <button
                 type="button"
                 class="terminal-filter-pill"
-                :class="{ active: selectedLogCategory === 'all' }"
-                @click="selectedLogCategory = 'all'"
+                :class="{ active: logSourceFilter === 'all' }"
+                @click="logSourceFilter = 'all'"
               >
-                Semua Log
+                Semua Source
+              </button>
+              <button
+                type="button"
+                class="terminal-filter-pill"
+                :class="{ active: logSourceFilter === 'container' }"
+                @click="logSourceFilter = 'container'"
+              >
+                Docker Kontainer
+              </button>
+              <button
+                type="button"
+                class="terminal-filter-pill"
+                :class="{ active: logSourceFilter === 'traefik' }"
+                @click="logSourceFilter = 'traefik'"
+              >
+                Traefik Edge
+              </button>
+              <button
+                type="button"
+                class="terminal-filter-pill"
+                :class="{ active: logLevelFilter === 'error' }"
+                @click="logLevelFilter = logLevelFilter === 'error' ? 'all' : 'error'"
+              >
+                Errors Only
               </button>
               <button
                 type="button"
                 class="terminal-filter-pill"
                 :class="{ active: selectedLogCategory === 'security' }"
-                @click="selectedLogCategory === 'security'"
+                @click="selectedLogCategory = selectedLogCategory === 'security' ? 'all' : 'security'"
               >
-                Keamanan (WAF/429)
-              </button>
-              <button
-                type="button"
-                class="terminal-filter-pill"
-                :class="{ active: selectedLogCategory === 'latency' }"
-                @click="selectedLogCategory === 'latency'"
-              >
-                cgroups & Latensi
-              </button>
-              <button
-                type="button"
-                class="terminal-filter-pill"
-                :class="{ active: selectedLogCategory === 'edge' }"
-                @click="selectedLogCategory === 'edge'"
-              >
-                Edge Proxy
+                WAF/429
               </button>
             </div>
+
+            <button
+              type="button"
+              class="btn-pause-stream"
+              @click="fetchCentralizedLogs"
+              title="Muat Ulang Log dari Loki/Alloy"
+            >
+              <RefreshCw :size="12" />
+              <span>{{ isFetchingLogs ? 'Sync...' : 'Query' }}</span>
+            </button>
 
             <button
               class="btn-pause-stream"
@@ -1430,6 +1582,48 @@ const exportAuditReport = () => {
             </button>
             <div class="live-stream-dot" :class="{ paused: isStreamPaused }"></div>
           </div>
+        </div>
+
+        <!-- Interactive LogQL Filter Toolbar -->
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 18px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); background: rgba(15, 23, 42, 0.45);">
+          <div style="position: relative; flex: 1; min-width: 220px;">
+            <Search :size="13" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #94a3b8;" />
+            <input
+              v-model="logSearchQuery"
+              type="text"
+              placeholder="Cari teks log, path HTTP, status code, atau pesan error (tekan Enter)..."
+              @keyup.enter="fetchCentralizedLogs"
+              style="width: 100%; background: rgba(15, 23, 42, 0.85); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 6px; padding: 6px 10px 6px 30px; font-size: 0.74rem; outline: none;"
+            />
+          </div>
+
+          <select
+            v-model="logContainerFilter"
+            style="background: rgba(15, 23, 42, 0.85); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 6px; padding: 6px 10px; font-size: 0.74rem;"
+          >
+            <option value="all">Semua Kontainer ({{ logContainers.length }})</option>
+            <option v-for="cName in logContainers" :key="cName" :value="cName">{{ cName }}</option>
+          </select>
+
+          <select
+            v-model="logLevelFilter"
+            style="background: rgba(15, 23, 42, 0.85); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 6px; padding: 6px 10px; font-size: 0.74rem;"
+          >
+            <option value="all">Semua Level</option>
+            <option value="error">ERROR / 5xx</option>
+            <option value="warn">WARN / 4xx</option>
+            <option value="info">INFO / 2xx</option>
+          </select>
+
+          <select
+            v-model="logTimeframeFilter"
+            style="background: rgba(15, 23, 42, 0.85); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 6px; padding: 6px 10px; font-size: 0.74rem;"
+          >
+            <option value="15m">15 Menit Terakhir</option>
+            <option value="1h">1 Jam Terakhir</option>
+            <option value="24h">24 Jam Terakhir</option>
+            <option value="7d">7 Hari Terakhir</option>
+          </select>
         </div>
 
         <div class="terminal-screen-stage">
@@ -1445,11 +1639,16 @@ const exportAuditReport = () => {
               {{ log.meta }}
             </span>
           </div>
+          <div v-if="filteredLogs.length === 0" style="padding: 20px; text-align: center; color: #94a3b8; font-size: 0.78rem;">
+            Belum ada log yang cocok dengan filter LogQL saat ini.
+          </div>
         </div>
 
         <div class="terminal-footer-meta">
-          <span>SLA Audit Status: <strong style="color: #10b981;">100% Zero Consumer Lag</strong></span>
-          <span class="text-green">● Non-Blocking Asynchronous Edge Ingestion</span>
+          <span>
+            LogQL: <code style="color: #38bdf8;">{{ logEngineMeta.logql || '{cluster="herocms-prod"}' }}</code>
+          </span>
+          <span class="text-green">● Pipeline: Docker Socket + Traefik Access Log → Alloy → Loki → 08-Logs Gateway</span>
         </div>
       </div>
     </section>

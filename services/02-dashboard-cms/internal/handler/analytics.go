@@ -2,7 +2,9 @@ package handler
 
 import (
 	"net/http"
+	"strconv"
 
+	"github.com/cloudcms/dashboard-cms-backend/internal/logs"
 	"github.com/gin-gonic/gin"
 )
 
@@ -32,4 +34,38 @@ func (h *Handler) GetPodAnalytics(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, report)
+}
+
+// GetCentralizedLogs proxies interactive log searches to services/08-logs (Loki + Alloy).
+func (h *Handler) GetCentralizedLogs(c *gin.Context) {
+	limit := 100
+	if raw := c.Query("limit"); raw != "" {
+		if parsed, err := strconv.Atoi(raw); err == nil {
+			limit = parsed
+		}
+	}
+
+	params := logs.QueryParams{
+		TenantID:  c.Query("tenant_id"),
+		Service:   c.Query("service"),
+		Container: c.Query("container"),
+		Source:    c.DefaultQuery("source", "all"),
+		Level:     c.DefaultQuery("level", "all"),
+		Search:    c.Query("search"),
+		Timeframe: c.DefaultQuery("timeframe", "24h"),
+		Limit:     limit,
+	}
+
+	res, statusCode, err := h.Services.Logs.Query(c.Request.Context(), params)
+	if err != nil {
+		c.JSON(statusCode, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, res)
+}
+
+// GetCentralizedLogLabels fetches discovered containers, services, and severity levels from 08-logs.
+func (h *Handler) GetCentralizedLogLabels(c *gin.Context) {
+	summary := h.Services.Logs.Labels(c.Request.Context())
+	c.JSON(http.StatusOK, summary)
 }

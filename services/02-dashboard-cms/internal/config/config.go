@@ -29,6 +29,9 @@ type Config struct {
 	TraefikMetricsURL    string
 	TraefikAccessLogPath string
 
+	// Centralized Log Observability (Service 08: Grafana Loki + Alloy Go Gateway)
+	LogsGatewayURL string
+
 	// MinIO / S3 Configuration
 	S3Endpoint  string
 	S3AccessKey string
@@ -152,6 +155,10 @@ func LoadConfig() *Config {
 	if traefikAccessLogPath == "" {
 		traefikAccessLogPath = "/var/log/traefik/access.log"
 	}
+	logsGatewayURL := strings.TrimSpace(os.Getenv("LOGS_GATEWAY_URL"))
+	if logsGatewayURL == "" {
+		logsGatewayURL = "http://127.0.0.1:8088"
+	}
 
 	jwtSecretStr := os.Getenv("JWT_SECRET")
 	var jwtSecret []byte
@@ -260,6 +267,7 @@ func LoadConfig() *Config {
 		TraefikAPIURL:              traefikAPIURL,
 		TraefikMetricsURL:          traefikMetricsURL,
 		TraefikAccessLogPath:       traefikAccessLogPath,
+		LogsGatewayURL:             logsGatewayURL,
 		S3Endpoint:           s3Endpoint,
 		S3AccessKey:          s3AccessKey,
 		S3SecretKey:          s3SecretKey,

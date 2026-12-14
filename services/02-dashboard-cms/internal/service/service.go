@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/cloudcms/dashboard-cms-backend/internal/config"
+	"github.com/cloudcms/dashboard-cms-backend/internal/logs"
 	"github.com/cloudcms/dashboard-cms-backend/internal/orchestrator"
 	"github.com/cloudcms/dashboard-cms-backend/internal/redis"
 	"github.com/cloudcms/dashboard-cms-backend/internal/repository"
@@ -45,6 +46,7 @@ type Services struct {
 	Orchestrator *orchestrator.Client
 	Templates    *templates.Registry
 	Traefik      *traefik.Client
+	Logs         *logs.Client
 	JWTSecret    []byte
 }
 
@@ -52,6 +54,7 @@ func NewServices(cfg *config.Config, repo *repository.Repository, rdb *redis.Cli
 	orchClient := orchestrator.NewClient(cfg)
 	tplReg := templates.NewRegistry("")
 	traefikClient := traefik.NewClient(cfg.TraefikAPIURL, cfg.TraefikMetricsURL, cfg.TraefikAccessLogPath)
+	logsClient := logs.NewClient(cfg.LogsGatewayURL, cfg.OrchestratorInternalSecret)
 	return &Services{
 		Config:       cfg,
 		Repo:         repo,
@@ -60,6 +63,7 @@ func NewServices(cfg *config.Config, repo *repository.Repository, rdb *redis.Cli
 		Orchestrator: orchClient,
 		Templates:    tplReg,
 		Traefik:      traefikClient,
+		Logs:         logsClient,
 		JWTSecret:    cfg.JWTSecret,
 	}
 }
