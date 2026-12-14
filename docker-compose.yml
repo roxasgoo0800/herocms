@@ -70,7 +70,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./deploy/traefik/acme.json:/acme.json
       - ./deploy/traefik/dynamic:/etc/traefik/dynamic:ro
-      - traefik_logs:/var/log/traefik
+      - ./deploy/traefik/logs:/var/log/traefik
     networks:
       - herocms_edge_net
     healthcheck:
@@ -234,7 +234,7 @@ services:
     restart: unless-stopped
     volumes:
       - ./templates:/app/templates:ro
-      - traefik_logs:/var/log/traefik:ro
+      - ./deploy/traefik/logs:/var/log/traefik:ro
     networks:
       - herocms_internal_net
       - herocms_edge_net
@@ -386,6 +386,8 @@ services:
     container_name: herocms_loki
     restart: unless-stopped
     command: -config.file=/etc/loki/local-config.yaml
+    ports:
+      - "127.0.0.1:3100:3100"
     volumes:
       - ./services/08-logs/loki/loki-config.yml:/etc/loki/local-config.yaml:ro
       - loki_data:/loki
@@ -407,7 +409,7 @@ services:
     volumes:
       - ./services/08-logs/alloy/config.alloy:/etc/alloy/config.alloy:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - traefik_logs:/var/log/traefik:ro
+      - ./deploy/traefik/logs:/var/log/traefik:ro
     networks:
       - herocms_internal_net
     depends_on:
@@ -429,7 +431,7 @@ services:
       INTERNAL_SECRET: ${INTERNAL_SECRET_TOKEN:-herocms_internal_secret_key_v1}
       TRAEFIK_ACCESS_LOG_PATH: /var/log/traefik/access.log
     volumes:
-      - traefik_logs:/var/log/traefik:ro
+      - ./deploy/traefik/logs:/var/log/traefik:ro
     networks:
       - herocms_internal_net
     depends_on:
@@ -457,7 +459,5 @@ volumes:
     name: herocms_n8n_data
   tenant_storage:
     name: herocms_tenant_storage
-  traefik_logs:
-    name: herocms_traefik_logs
   loki_data:
     name: herocms_loki_data
