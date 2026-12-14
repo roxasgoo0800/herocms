@@ -98,3 +98,53 @@ func TestApplyTemplateAPI_RejectsUnknownTemplate(t *testing.T) {
 		t.Fatalf("expected 400 for invalid templateId, got %d (%s)", w.Code, w.Body.String())
 	}
 }
+
+func TestAnalyticsFleetAndPodRoutes_AuthAndResponse(t *testing.T) {
+	// 1. Strict mode (AllowDevAuthBypass: false) must reject unauthenticated requests
+	strictCfg := &config.Config{
+		Port:               "8085",
+		JWTSecret:          []byte("test-secret-key-32-bytes-minimum"),
+		Environment:        "production",
+		AllowDevAuthBypass: false,
+	}
+	repo := repository.NewInMemoryRepository()
+	strictSvc := service.NewServices(strictCfg, repo, nil, nil)
+	strictRouter := SetupRouter(strictCfg, repo, nil, nil, handler.NewHandler(strictSvc))
+
+	for _, path := range []string{"/api/analytics/fleet", "/api/analytics/pod/site-1"} {
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		w := httptest.NewRecorder()
+		strictRouter.ServeHTTP(w, req)
+		if w.Code != http.StatusUnauthorized {
+			t.Fatalf("expected 401 for unauthenticated %s, got %d", path, w.Code)
+		}
+	}
+
+	// 2. Authorized request returns structured FleetTelemetryReport JSON
+	router := setupTestRouter()
+	req := httptest.NewRequest(http.MethodGet, "/api/analytics/fleet?scope=all&timeframe=24h", nil)
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200 from /api/analytics/fleet, got %d (%s)", w.Code, w.Body.String())
+	}
+
+	var payload map[string]interface{}
+	if err := json.Unmarshal(w.Body.Bytes(), &payload); err != nil {
+		t.Fatalf("invalid JSON from /api/analytics/fleet: %v", err)
+	}
+	for _, key := range []string{"dataSource", "sla", "httpStatus", "security", "benchmarks", "hourlyTraffic", "infraHealth"} {
+		if _, ok := payload[key]; !ok {
+			t.Errorf("missing expected key %q in /api/analytics/fleet response", key)
+		}
+	}
+
+	// 3. Unknown pod ID returns 404
+	podReq := httptest.NewRequest(http.MethodGet, "/api/analytics/pod/nonexistent-pod", nil)
+	podW := httptest.NewRecorder()
+	router.ServeHTTP(podW, podReq)
+	if podW.Code != http.StatusNotFound {
+		t.Fatalf("expected 404 for unknown pod, got %d", podW.Code)
+	}
+}

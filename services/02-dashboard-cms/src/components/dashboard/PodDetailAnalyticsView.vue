@@ -34,7 +34,7 @@ import {
   Wrench
 } from 'lucide-vue-next';
 import type { ContainerSite } from '../../types/dashboard';
-import { generatePodAnalytics } from '../../data/pod-analytics';
+import { generatePodAnalytics, type PodAnalyticsReport } from '../../data/pod-analytics';
 import { studioApi } from '../../services/apiClient';
 
 const props = defineProps<{
@@ -112,9 +112,32 @@ const emit = defineEmits<{
 }>();
 
 const timeframe = ref<'24h' | '7d' | '30d'>('24h');
+const livePodTelemetry = ref<Partial<PodAnalyticsReport> | null>(null);
 
-const report = computed(() => {
-  return generatePodAnalytics(props.container);
+const fetchPodAnalytics = async () => {
+  if (!props.container?.id) return;
+  try {
+    const data = await studioApi.getPodAnalytics(props.container.id, timeframe.value);
+    if (data && typeof data.totalRequests === 'number') {
+      livePodTelemetry.value = data as Partial<PodAnalyticsReport>;
+    }
+  } catch {
+    // Graceful fallback when Go BFF or Traefik is offline
+  }
+};
+
+const report = computed<PodAnalyticsReport>(() => {
+  const base = generatePodAnalytics(props.container);
+  if (!livePodTelemetry.value) return base;
+  const live = livePodTelemetry.value;
+  return {
+    ...base,
+    ...live,
+    deepResources: {
+      ...base.deepResources,
+      ...(live.deepResources || {})
+    }
+  };
 });
 
 const currentPoints = computed(() => {
@@ -383,7 +406,11 @@ const updateChart = () => {
 
 onMounted(() => {
   fetchLiveStats();
-  statsPollInterval = setInterval(fetchLiveStats, 5000);
+  fetchPodAnalytics();
+  statsPollInterval = setInterval(() => {
+    fetchLiveStats();
+    fetchPodAnalytics();
+  }, 5000);
   nextTick(() => {
     initChart();
     if (chartContainerRef.value) {
@@ -405,7 +432,14 @@ onUnmounted(() => {
   chartInstance = null;
 });
 
-watch(timeframe, () => {
+watch([timeframe, () => props.container?.id], () => {
+  fetchPodAnalytics();
+  nextTick(() => {
+    updateChart();
+  });
+});
+
+watch(livePodTelemetry, () => {
   nextTick(() => {
     updateChart();
   });
@@ -457,6 +491,13 @@ const exportTelemetry = () => {
           <span class="divider">/</span>
           <span style="font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.72rem; color: #64748b;">
             #{{ container.id }}
+          </span>
+          <span
+            class="nav-badge"
+            :class="report.dataSource?.traefikConnected ? 'badge-success' : 'badge-warning'"
+            style="font-size: 0.68rem; margin-left: 6px;"
+          >
+            {{ report.dataSource?.traefikConnected ? 'Traefik Live' : 'Fallback' }}
           </span>
         </div>
       </div>

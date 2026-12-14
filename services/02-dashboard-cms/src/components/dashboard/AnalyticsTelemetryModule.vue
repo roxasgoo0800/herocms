@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
+import * as echarts from 'echarts';
 import {
   Globe,
   Zap,
@@ -16,10 +17,13 @@ import {
   Monitor,
   Compass,
   Radio,
-  Database
+  Database,
+  RotateCw,
+  BarChart3
 } from 'lucide-vue-next';
 import { useDashboardData } from '../../composables/useDashboardData';
-import { generateFleetTelemetry } from '../../data/fleet-telemetry';
+import { generateFleetTelemetry, type FleetTelemetryReport } from '../../data/fleet-telemetry';
+import { studioApi } from '../../services/apiClient';
 import PodDetailAnalyticsView from './PodDetailAnalyticsView.vue';
 import type { ContainerSite } from '../../types/dashboard';
 
@@ -45,10 +49,226 @@ const selectedTimeframe = ref<'24h' | '7d' | '30d'>('24h');
 const selectedLogCategory = ref<'all' | 'security' | 'error' | 'latency' | 'edge'>('all');
 const isStreamPaused = ref(false);
 
-// Active Report Computation (100% Real PostgreSQL & Service 03 Orchestrator Data)
-const report = computed(() => {
-  return generateFleetTelemetry(containers.value, selectedScope.value, selectedTimeframe.value, articles.value);
+// Active Report Computation (Live Traefik v3 API, Prometheus, Access Log, PostgreSQL & Redis)
+const liveReport = ref<FleetTelemetryReport | null>(null);
+const isLoadingTelemetry = ref(false);
+let telemetryPollTimer: ReturnType<typeof setInterval> | null = null;
+
+const fetchFleetTelemetry = async () => {
+  isLoadingTelemetry.value = true;
+  try {
+    const data = await studioApi.getFleetTelemetry(selectedScope.value, selectedTimeframe.value);
+    if (data && data.sla) {
+      liveReport.value = data as FleetTelemetryReport;
+    }
+  } catch {
+    // Graceful fallback when Go BFF or Traefik is offline
+  } finally {
+    isLoadingTelemetry.value = false;
+  }
+};
+
+const report = computed<FleetTelemetryReport>(() => {
+  const base = liveReport.value || generateFleetTelemetry(containers.value, selectedScope.value, selectedTimeframe.value, articles.value);
+  // Ensure Fleet Health Matrix stays 100% consistent with active containers list & live cgroups/status
+  const activeMap = new Map(containers.value.map(c => [c.id, c]));
+  const syncedBenchmarks = (base.benchmarks || [])
+    .filter(b => activeMap.size === 0 || activeMap.has(b.id))
+    .map(b => {
+      const liveC = activeMap.get(b.id);
+      if (!liveC) return b;
+      const ramLimit = liveC.ramLimit || b.ramLimitMB || 256;
+      const ramUsage = typeof liveC.ramUsage === 'number' ? liveC.ramUsage : b.ramUsageMB;
+      const ramPct = Math.round((ramUsage / ramLimit) * 100);
+      let oomRisk: 'Aman' | 'Waspada' | 'Kritis' = 'Aman';
+      let oomRiskBadge: 'safe' | 'warning' | 'danger' = 'safe';
+      if (ramPct >= 85) {
+        oomRisk = 'Kritis';
+        oomRiskBadge = 'danger';
+      } else if (ramPct >= 65) {
+        oomRisk = 'Waspada';
+        oomRiskBadge = 'warning';
+      }
+      const cleanUptime = liveC.status === 'stopped'
+        ? 'Standby • Offline'
+        : (!liveC.uptime || liveC.uptime.includes('Kontainer Mati') || liveC.uptime.includes('Offline'))
+          ? (liveC.status === 'maintenance' ? 'Mode Pemeliharaan' : 'Online • Active')
+          : liveC.uptime;
+
+      return {
+        ...b,
+        status: liveC.status,
+        uptime: cleanUptime,
+        peakCpuPct: typeof liveC.cpuUsage === 'number' ? liveC.cpuUsage : b.peakCpuPct,
+        ramUsageMB: ramUsage,
+        ramLimitMB: ramLimit,
+        ramUsagePct: ramPct,
+        oomRisk,
+        oomRiskBadge
+      };
+    });
+
+  return {
+    ...base,
+    benchmarks: syncedBenchmarks
+  };
 });
+
+const totalHourlyRequests = computed(() => {
+  return (report.value.hourlyTraffic || []).reduce((acc, b) => acc + (b.requests || 0), 0);
+});
+
+const peakHourInfo = computed(() => {
+  const pts = report.value.hourlyTraffic || [];
+  let maxReqs = 0;
+  let hour = '';
+  for (const b of pts) {
+    if (b.requests > maxReqs) {
+      maxReqs = b.requests;
+      hour = b.hour;
+    }
+  }
+  return {
+    hour: hour ? `${hour}:00` : '-',
+    requests: maxReqs,
+    label: hour ? `Puncak beban pada pukul ${hour}:00 (${maxReqs.toLocaleString('id-ID')} req)` : 'Belum ada trafik masuk pada rentang waktu ini'
+  };
+});
+
+// Apache ECharts 24h Traffic Chart Instance
+const fleetChartRef = ref<HTMLDivElement | null>(null);
+let fleetChartInstance: echarts.ECharts | null = null;
+let fleetChartObserver: ResizeObserver | null = null;
+
+const updateFleetChart = () => {
+  if (!fleetChartRef.value) return;
+  if (totalHourlyRequests.value <= 0) {
+    if (fleetChartInstance) {
+      fleetChartInstance.dispose();
+      fleetChartInstance = null;
+    }
+    return;
+  }
+
+  if (!fleetChartInstance) {
+    fleetChartInstance = echarts.init(fleetChartRef.value, undefined, { renderer: 'canvas' });
+  }
+
+  const pts = report.value.hourlyTraffic || [];
+  const labels = pts.map(p => `${p.hour}:00`);
+  const cachedSeries = pts.map(p => p.cached || 0);
+  const errorSeries = pts.map(p => p.errors || 0);
+  const okSeries = pts.map(p => Math.max(0, (p.requests || 0) - (p.cached || 0) - (p.errors || 0)));
+  const latencySeries = pts.map(p => p.latencyP95 || 0);
+
+  const option: echarts.EChartsOption = {
+    animationDuration: 550,
+    grid: {
+      left: '14px',
+      right: '16px',
+      top: '20px',
+      bottom: '8px',
+      containLabel: true
+    },
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      backgroundColor: 'rgba(15, 23, 42, 0.96)',
+      borderColor: 'rgba(255, 255, 255, 0.12)',
+      borderWidth: 1,
+      padding: [10, 14],
+      extraCssText: 'border-radius: 10px; box-shadow: 0 14px 32px rgba(15,23,42,0.35);',
+      formatter: (params: any) => {
+        if (!Array.isArray(params) || params.length === 0) return '';
+        const idx = params[0].dataIndex;
+        const pt = pts[idx];
+        if (!pt) return '';
+        const okCount = Math.max(0, pt.requests - pt.cached - pt.errors);
+        return `
+          <div style="font-family: inherit; font-size: 12px; color: #f8fafc; min-width: 210px;">
+            <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.12); padding-bottom:6px; margin-bottom:7px; font-weight:700;">
+              <span>Pukul ${pt.hour}:00 – ${String((Number(pt.hour) + 2) % 24).padStart(2, '0')}:00</span>
+              <span style="color:#38bdf8;">${pt.requests.toLocaleString('id-ID')} req</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:4px; font-size:11.5px;">
+              <div style="display:flex; justify-content:space-between;"><span style="color:#6ee7b7;">● 2xx Sukses</span><strong>${okCount.toLocaleString('id-ID')}</strong></div>
+              <div style="display:flex; justify-content:space-between;"><span style="color:#93c5fd;">● 3xx Cache Hit</span><strong>${pt.cached.toLocaleString('id-ID')}</strong></div>
+              <div style="display:flex; justify-content:space-between;"><span style="color:#fca5a5;">● Error 4xx/5xx</span><strong>${pt.errors.toLocaleString('id-ID')}</strong></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-top:7px; padding-top:6px; border-top:1px solid rgba(255,255,255,0.1); font-size:11px; color:#94a3b8;">
+              <span>Peak: <strong style="color:#fff;">${pt.peakRps} rps</strong></span>
+              <span>p95: <strong style="color:#c4b5fd;">${pt.latencyP95} ms</strong></span>
+              <span>BW: <strong style="color:#fff;">${pt.bandwidthMB} MB</strong></span>
+            </div>
+          </div>
+        `;
+      }
+    },
+    xAxis: {
+      type: 'category',
+      data: labels,
+      axisLine: { lineStyle: { color: '#e2e8f0' } },
+      axisTick: { show: false },
+      axisLabel: { color: '#64748b', fontSize: 11, fontFamily: 'ui-monospace, monospace' }
+    },
+    yAxis: [
+      {
+        type: 'value',
+        name: 'Req',
+        nameTextStyle: { color: '#94a3b8', fontSize: 10 },
+        minInterval: 1,
+        splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
+        axisLabel: { color: '#64748b', fontSize: 11 }
+      },
+      {
+        type: 'value',
+        name: 'ms',
+        nameTextStyle: { color: '#94a3b8', fontSize: 10 },
+        splitLine: { show: false },
+        axisLabel: { color: '#8b5cf6', fontSize: 10, formatter: '{value}ms' }
+      }
+    ],
+    series: [
+      {
+        name: '2xx Sukses',
+        type: 'bar',
+        stack: 'traffic',
+        barMaxWidth: 28,
+        itemStyle: { color: '#10b981', borderRadius: [0, 0, 0, 0] },
+        data: okSeries
+      },
+      {
+        name: '3xx Cache Hit',
+        type: 'bar',
+        stack: 'traffic',
+        barMaxWidth: 28,
+        itemStyle: { color: '#3b82f6' },
+        data: cachedSeries
+      },
+      {
+        name: 'Error 4xx/5xx',
+        type: 'bar',
+        stack: 'traffic',
+        barMaxWidth: 28,
+        itemStyle: { color: '#ef4444', borderRadius: [4, 4, 0, 0] },
+        data: errorSeries
+      },
+      {
+        name: 'Latensi p95 (ms)',
+        type: 'line',
+        yAxisIndex: 1,
+        smooth: 0.35,
+        symbol: 'circle',
+        symbolSize: 6,
+        lineStyle: { color: '#8b5cf6', width: 2.2 },
+        itemStyle: { color: '#8b5cf6', borderColor: '#ffffff', borderWidth: 1.5 },
+        data: latencySeries
+      }
+    ]
+  };
+
+  fleetChartInstance.setOption(option, true);
+};
 
 // Filtered Live Stream Logs
 const filteredLogs = computed(() => {
@@ -85,6 +305,49 @@ onMounted(() => {
   if (selectedContainerForDetail.value) {
     selectedPodContainer.value = selectedContainerForDetail.value;
     activeViewMode.value = 'pod';
+  }
+  fetchFleetTelemetry();
+  telemetryPollTimer = setInterval(() => {
+    if (!isStreamPaused.value && activeViewMode.value === 'fleet') {
+      fetchFleetTelemetry();
+    }
+  }, 10000);
+  nextTick(() => {
+    updateFleetChart();
+    if (fleetChartRef.value) {
+      fleetChartObserver = new ResizeObserver(() => {
+        fleetChartInstance?.resize();
+      });
+      fleetChartObserver.observe(fleetChartRef.value);
+    }
+  });
+});
+
+onUnmounted(() => {
+  if (telemetryPollTimer) {
+    clearInterval(telemetryPollTimer);
+    telemetryPollTimer = null;
+  }
+  fleetChartObserver?.disconnect();
+  fleetChartInstance?.dispose();
+  fleetChartInstance = null;
+});
+
+watch([selectedScope, selectedTimeframe], () => {
+  fetchFleetTelemetry();
+});
+
+watch([report, activeViewMode], () => {
+  if (activeViewMode.value === 'fleet') {
+    nextTick(() => {
+      updateFleetChart();
+      if (fleetChartRef.value && !fleetChartObserver) {
+        fleetChartObserver = new ResizeObserver(() => {
+          fleetChartInstance?.resize();
+        });
+        fleetChartObserver.observe(fleetChartRef.value);
+      }
+    });
   }
 });
 
@@ -280,6 +543,56 @@ const exportAuditReport = () => {
             </button>
           </div>
         </div>
+      </div>
+
+      <!-- Live Production Telemetry Data Source Status Strip -->
+      <div class="pro-panel" style="margin-bottom: 16px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span
+            class="nav-badge"
+            :class="report.dataSource?.traefikConnected ? 'badge-success' : 'badge-warning'"
+            style="font-size: 0.72rem; display: inline-flex; align-items: center; gap: 6px;"
+          >
+            <span class="mini-status-dot" :class="report.dataSource?.traefikConnected ? 'running' : 'maintenance'"></span>
+            <span>
+              {{ report.dataSource?.traefikConnected
+                ? `Traefik ${report.dataSource.traefikVersion || 'v3'} Live Telemetry (${report.dataSource.activeRouters} Router)`
+                : 'Mode Fallback (Traefik API Tidak Terjangkau)' }}
+            </span>
+          </span>
+
+          <div style="display: flex; gap: 6px; flex-wrap: wrap; font-size: 0.7rem;">
+            <span class="nav-badge" :class="{ 'badge-success': report.dataSource?.traefikApiConnected }">
+              API {{ report.dataSource?.traefikApiConnected ? 'OK' : 'Off' }}
+            </span>
+            <span class="nav-badge" :class="{ 'badge-success': report.dataSource?.prometheusConnected }">
+              Prometheus {{ report.dataSource?.prometheusConnected ? 'OK' : 'Off' }}
+            </span>
+            <span class="nav-badge" :class="{ 'badge-success': report.dataSource?.accessLogConnected }">
+              Access Log {{ report.dataSource?.accessLogConnected ? 'OK' : 'Off' }}
+            </span>
+            <span class="nav-badge" :class="{ 'badge-success': report.dataSource?.postgresConnected }">
+              PostgreSQL {{ report.dataSource?.postgresConnected ? 'OK' : 'Off' }}
+            </span>
+            <span class="nav-badge" :class="{ 'badge-success': report.dataSource?.redisConnected }">
+              Redis {{ report.dataSource?.redisConnected ? 'OK' : 'Off' }}
+            </span>
+            <span class="nav-badge" :class="{ 'badge-success': report.dataSource?.orchestratorConnected }">
+              Orchestrator {{ report.dataSource?.orchestratorConnected ? 'OK' : 'Off' }}
+            </span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="btn-ghost-sm"
+          :disabled="isLoadingTelemetry"
+          @click="fetchFleetTelemetry"
+          title="Muat ulang telemetri Traefik secara langsung"
+        >
+          <RotateCw :size="13" :class="{ 'spin-anim': isLoadingTelemetry }" />
+          <span>{{ isLoadingTelemetry ? 'Sinkronisasi...' : 'Refresh Live' }}</span>
+        </button>
       </div>
 
       <!-- 1. Executive SLA & Peak Telemetry Strip (4 High-Tech Cards) -->
@@ -518,39 +831,71 @@ const exportAuditReport = () => {
         </div>
       </div>
 
-      <!-- 4. Interactive 24-Hour Traffic Bar Chart & Peak Spikes -->
+      <!-- 4. Interactive 24-Hour Traffic Chart & Peak Analysis (Apache ECharts) -->
       <div class="pro-panel traffic-timeline-panel">
         <div class="timeline-head">
           <div>
             <h3 class="timeline-title">Distribusi Trafik 24 Jam & Analisis Beban Puncak</h3>
             <p class="timeline-sub">
-              Event request HTTP yang diserap oleh Traefik Edge Proxy • Puncak beban terdeteksi pada pukul 14:00 WIB
+              Event request HTTP yang diserap oleh Traefik Edge Proxy • {{ peakHourInfo.label }}
             </p>
           </div>
           <div class="timeline-badges">
-            <span class="tl-chip"><span class="tl-dot emerald"></span> 200 OK (96%)</span>
-            <span class="tl-chip"><span class="tl-dot blue"></span> 304 Cache Hit</span>
-            <span class="tl-chip"><span class="tl-dot purple"></span> Peak RPS Indicator</span>
+            <span class="tl-chip"><span class="tl-dot emerald"></span> 2xx Sukses ({{ report.httpStatus.code2xx.pct }}%)</span>
+            <span class="tl-chip"><span class="tl-dot blue"></span> 3xx Cache ({{ report.httpStatus.code3xx.pct }}%)</span>
+            <span class="tl-chip"><span class="tl-dot" style="background: #ef4444;"></span> Error 4xx/5xx</span>
+            <span class="tl-chip"><span class="tl-dot purple"></span> Latensi p95 (ms)</span>
           </div>
         </div>
 
-        <div class="bars-chart-container">
-          <div
-            v-for="bar in report.hourlyTraffic"
-            :key="bar.hour"
-            class="chart-col"
-          >
-            <div class="bar-fill-track">
-              <div
-                class="bar-fill-actual"
-                :class="bar.hour === '14' ? 'purple' : bar.hour === '12' || bar.hour === '16' ? 'blue' : 'emerald'"
-                :style="{ height: `${Math.min(100, Math.max(12, (bar.requests / 600) * 100))}%` }"
-                :title="`Pukul ${bar.hour}:00 - ${bar.requests} req (Peak: ${bar.peakRps} rps, Latensi: ${bar.latencyP95}ms)`"
-              >
-                <span class="bar-tooltip-val">{{ bar.requests }} req ({{ bar.peakRps }} rps)</span>
-              </div>
+        <!-- 4 Mini KPI Summary Strip above Chart -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 14px 0;">
+          <div style="padding: 10px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
+            <div style="font-size: 0.68rem; font-weight: 700; color: #64748b;">TOTAL REQUEST</div>
+            <div style="font-size: 1.05rem; font-weight: 800; color: #0f172a; margin-top: 2px;">
+              {{ totalHourlyRequests.toLocaleString('id-ID') }} <span style="font-size: 0.72rem; font-weight: 600; color: #64748b;">req</span>
             </div>
-            <span class="col-hour-lbl">{{ bar.hour }}:00</span>
+          </div>
+          <div style="padding: 10px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
+            <div style="font-size: 0.68rem; font-weight: 700; color: #64748b;">JAM TERSIBUK</div>
+            <div style="font-size: 1.05rem; font-weight: 800; color: #2563eb; margin-top: 2px;">
+              {{ peakHourInfo.hour }} <span style="font-size: 0.72rem; font-weight: 600; color: #64748b;">({{ peakHourInfo.requests.toLocaleString('id-ID') }} req)</span>
+            </div>
+          </div>
+          <div style="padding: 10px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
+            <div style="font-size: 0.68rem; font-weight: 700; color: #64748b;">PEAK RPS</div>
+            <div style="font-size: 1.05rem; font-weight: 800; color: #7c3aed; margin-top: 2px;">
+              {{ report.sla.peakRps }} <span style="font-size: 0.72rem; font-weight: 600; color: #64748b;">req/detik</span>
+            </div>
+          </div>
+          <div style="padding: 10px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
+            <div style="font-size: 0.68rem; font-weight: 700; color: #64748b;">TOTAL BANDWIDTH</div>
+            <div style="font-size: 1.05rem; font-weight: 800; color: #059669; margin-top: 2px;">
+              {{ report.sla.totalBandwidth }}
+            </div>
+          </div>
+        </div>
+
+        <!-- ECharts Canvas when traffic > 0 -->
+        <div
+          v-show="totalHourlyRequests > 0"
+          ref="fleetChartRef"
+          style="width: 100%; height: 250px;"
+        ></div>
+
+        <!-- Informative Empty State when 0 requests recorded -->
+        <div
+          v-if="totalHourlyRequests === 0"
+          style="padding: 32px 20px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px;"
+        >
+          <div style="width: 40px; height: 40px; border-radius: 10px; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center;">
+            <BarChart3 :size="20" />
+          </div>
+          <div style="font-size: 0.88rem; font-weight: 700; color: #0f172a;">
+            Belum Ada Trafik HTTP Masuk pada Rentang Waktu Ini
+          </div>
+          <div style="font-size: 0.76rem; color: #64748b; max-width: 520px; line-height: 1.5;">
+            Grafik stacked bar (2xx Sukses, 3xx Cache, Error) dan kurva latensi p95 akan tampil otomatis segera setelah pengunjung atau request API melewati Traefik Edge Proxy.
           </div>
         </div>
       </div>
@@ -568,7 +913,7 @@ const exportAuditReport = () => {
                 Pusat perutean anycast Traefik v3 yang melayani request pengguna di berbagai region
               </p>
             </div>
-            <span class="nav-badge badge-primary">5 Region Aktif</span>
+            <span class="nav-badge badge-primary">{{ report.edgePops.length }} Region Aktif</span>
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 8px;">
@@ -1033,7 +1378,7 @@ const exportAuditReport = () => {
             <Terminal :size="16" color="#38bdf8" />
             <div>
               <h3>Konsol Audit Log Telemetri Real-Time (Kafka Event Ingestion)</h3>
-              <span>Cluster: Redpanda v24.1 • Topic: <code>tenant.fleet.analytics</code> • Throughput: <strong>240 events/detik</strong></span>
+              <span>Cluster: Redpanda v24.1 • Topic: <code>tenant.fleet.analytics</code> • Throughput: <strong>{{ report.infraHealth.kafkaThroughputPerSec }} events/detik</strong></span>
             </div>
           </div>
 
@@ -1044,7 +1389,7 @@ const exportAuditReport = () => {
                 type="button"
                 class="terminal-filter-pill"
                 :class="{ active: selectedLogCategory === 'all' }"
-                @click="selectedLogCategory === 'all'"
+                @click="selectedLogCategory = 'all'"
               >
                 Semua Log
               </button>

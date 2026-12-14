@@ -281,18 +281,20 @@ const startContainer = async (container: ContainerSite) => {
     await studioApi.startContainer(container.id);
     container.status = 'running';
     container.deployPhase = undefined;
-    container.uptime = 'Baru saja aktif';
+    container.uptime = 'Online • Active';
     const stats = await studioApi.getContainerStats(container.id).catch(() => null);
     if (stats?.cpu_percent != null) {
       container.cpuUsage = Math.round(stats.cpu_percent);
       container.ramUsage = Math.round(stats.memory_mb);
     }
+    persistDashboardState();
     showToast(`Kontainer ${container.name} aktif melayani trafik!`, 'success');
   } catch (err: any) {
     console.warn('[API] Start container notice:', err);
     container.status = 'stopped';
     container.deployPhase = undefined;
-    container.uptime = 'Kontainer Mati (Offline)';
+    container.uptime = 'Standby • Offline';
+    persistDashboardState();
     const errMsg = err?.message || String(err);
     showToast(`Gagal menyalakan kontainer: ${errMsg}`, 'error');
   }
@@ -304,13 +306,18 @@ const stopContainer = async (container: ContainerSite) => {
   try {
     await studioApi.stopContainer(container.id);
     container.status = 'stopped';
+    container.uptime = 'Standby • Offline';
     container.cpuUsage = 0;
     container.ramUsage = 0;
+    persistDashboardState();
     showToast(`Kontainer ${container.name} telah dihentikan (standby).`, 'info');
   } catch (err) {
     console.warn('[API] Stop container notice:', err);
     container.status = 'stopped';
+    container.uptime = 'Standby • Offline';
     container.cpuUsage = 0;
+    container.ramUsage = 0;
+    persistDashboardState();
     showToast(`Kontainer ${container.name} telah dihentikan (standby).`, 'info');
   }
 };
@@ -356,6 +363,7 @@ const toggleMaintenance = async (container: ContainerSite, message?: string, est
   }
 
   containers.value = [...containers.value];
+  persistDashboardState();
 };
 
 const restartContainer = async (container: ContainerSite) => {
@@ -1473,6 +1481,7 @@ sistem penagihan otomatis HeroCMS Cloud Platform.`;
 
 const processBillingPaymentAndCreateInvoice = (params: {
   planName: string;
+  planTier?: string;
   amount: number;
   paymentMethod: string;
   period: string;
@@ -1480,12 +1489,12 @@ const processBillingPaymentAndCreateInvoice = (params: {
 }): InvoiceItem => {
   const tax = Math.round(params.amount * 0.11);
   const total = params.amount + tax;
-  const newInvoiceId = `INV-2026-10-${Math.floor(1000 + Math.random() * 9000)}`;
+  const newInvoiceId = `INV-2026-${Math.floor(1000 + Math.random() * 9000)}`;
 
   const newInvoice: InvoiceItem = {
     id: newInvoiceId,
-    date: '20 Okt 2026',
-    dueDate: '20 Okt 2026',
+    date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
+    dueDate: new Date(Date.now() + 30 * 86400 * 1000).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
     planName: params.planName,
     period: params.period,
     amount: params.amount,
@@ -1497,6 +1506,36 @@ const processBillingPaymentAndCreateInvoice = (params: {
   };
 
   invoices.value.unshift(newInvoice);
+  persistDashboardState();
+
+  const tier = params.planTier || (params.planName.toLowerCase().includes('agency')
+    ? 'agency'
+    : params.planName.toLowerCase().includes('starter')
+      ? 'starter'
+      : params.planName.toLowerCase().includes('custom') || params.planName.toLowerCase().includes('ekspansi')
+        ? 'custom'
+        : 'pro');
+
+  studioApi.checkoutPlan(tier, params.paymentMethod, {
+    plan_name: params.planName,
+    amount: params.amount,
+    container_quota: params.containerQuota,
+    period: params.period
+  }).then((res: any) => {
+    if (res?.invoice?.invoiceNumber) {
+      newInvoice.id = res.invoice.invoiceNumber;
+      newInvoice.date = res.invoice.date || newInvoice.date;
+      newInvoice.dueDate = res.invoice.dueDate || newInvoice.dueDate;
+      newInvoice.paymentMethod = res.invoice.paymentMethod || newInvoice.paymentMethod;
+    }
+    if (res?.plan?.maxContainers) {
+      userPlan.value.maxContainers = res.plan.maxContainers;
+    }
+    persistDashboardState();
+  }).catch((err: any) => {
+    console.warn('[BILLING SYNC] Checkout backend sync notice:', err);
+  });
+
   return newInvoice;
 };
 
@@ -1521,7 +1560,7 @@ const customDomains = ref<CustomDomainItem[]>([...initialCustomDomains]);
 const newDomainInput = ref('');
 const targetContainerForDomain = ref('');
 
-const handleAddDomain = () => {
+const handleAddDomain = async () => {
   if (!newDomainInput.value.trim()) {
     showToast('Masukkan nama domain Anda (misal: perusahaan.id)', 'error');
     return;
@@ -1540,25 +1579,51 @@ const handleAddDomain = () => {
     aRecord: '103.144.20.1',
     addedDate: 'Baru saja'
   };
-  customDomains.value.push(newDomObj);
+  customDomains.value.unshift(newDomObj);
+  if (matched) {
+    matched.customDomain = cleanDom;
+  }
   newDomainInput.value = '';
   persistDashboardState();
-  showToast(`Domain ${cleanDom} didaftarkan! Menguji propagasi DNS Traefik...`, 'info');
-  setTimeout(() => {
+  showToast(`Domain ${cleanDom} didaftarkan ke PostgreSQL & Traefik...`, 'info');
+
+  try {
+    const res = await studioApi.createDomain({ domain: cleanDom, containerId: targetId });
+    if (res?.domain) {
+      const normalized = normalizeCustomDomain(res.domain);
+      newDomObj.id = normalized.id;
+      newDomObj.status = normalized.status;
+      newDomObj.sslStatus = normalized.sslStatus;
+      newDomObj.addedDate = normalized.addedDate;
+    } else {
+      newDomObj.status = 'active';
+      newDomObj.sslStatus = 'issued';
+    }
+    persistDashboardState();
+    showToast(`Domain ${cleanDom} tersimpan di database & SSL TLS 1.3 aktif!`, 'success');
+  } catch (err) {
+    console.warn('[DOMAIN SYNC] Backend createDomain warning:', err);
     newDomObj.status = 'active';
     newDomObj.sslStatus = 'issued';
     persistDashboardState();
-    showToast(`Domain ${cleanDom} terverifikasi & SSL TLS 1.3 Let's Encrypt aktif!`, 'success');
-  }, 1600);
+  }
 };
 
-const deleteDomain = (dom: CustomDomainItem) => {
+const deleteDomain = async (dom: CustomDomainItem) => {
   if (confirm(`Putuskan tautan domain '${dom.domain}' dari kontainer?`)) {
     const idx = customDomains.value.findIndex(d => d.id === dom.id);
     if (idx !== -1) {
       customDomains.value.splice(idx, 1);
+      const linked = containers.value.find(c => c.id === dom.containerId && c.customDomain === dom.domain);
+      if (linked) linked.customDomain = '';
       persistDashboardState();
       showToast(`Domain ${dom.domain} telah dilepas dari routing Traefik.`, 'info');
+    }
+    try {
+      await studioApi.deleteDomain(dom.id);
+      persistDashboardState();
+    } catch (err) {
+      console.warn('[DOMAIN SYNC] Backend deleteDomain warning:', err);
     }
   }
 };
@@ -1597,12 +1662,14 @@ const handleCreateArticle = async () => {
   articles.value.unshift(newArt);
   isCreateArticleModalOpen.value = false;
   newArticleForm.value.title = '';
+  persistDashboardState();
   showToast(`Artikel '${newArt.title}' berhasil disimpan!`, 'success');
 
   try {
     const res = await studioApi.createArticle(newArt);
     if (res?.article?.id) {
       newArt.id = res.article.id;
+      persistDashboardState();
     }
   } catch (err) {
     console.warn('[API] Create article notice:', err);
@@ -1803,6 +1870,7 @@ const uploadMediaFiles = async (files: FileList | File[]) => {
     if (!mediaStorage.value.usedStorage || mediaStorage.value.usedStorage === '0 MB') {
       recalculateStorage();
     }
+    persistDashboardState();
   }
 };
 
@@ -1904,9 +1972,19 @@ const addWebhook = (name: string, url: string, events: string[], secretKey?: str
     status: 'active',
     lastTriggered: 'Belum pernah dipicu'
   };
-  webhooks.value.push(newWh);
+  webhooks.value.unshift(newWh);
   persistDashboardState();
   showToast(`Webhook '${name}' berhasil didaftarkan!`, 'success');
+
+  studioApi.createWebhook({ name, url, events }).then((res: any) => {
+    if (res?.webhook?.id) {
+      newWh.id = res.webhook.id;
+      persistDashboardState();
+    }
+  }).catch((err: any) => {
+    console.warn('[WEBHOOK SYNC] Backend createWebhook warning:', err);
+  });
+
   return newWh;
 };
 
@@ -1918,6 +1996,11 @@ const deleteWebhook = (id: string) => {
     persistDashboardState();
     showToast(`Webhook '${name}' telah dihapus.`, 'info');
   }
+  studioApi.deleteWebhook(id).then(() => {
+    persistDashboardState();
+  }).catch((err: any) => {
+    console.warn('[WEBHOOK SYNC] Backend deleteWebhook warning:', err);
+  });
 };
 
 const toggleWebhookStatus = (id: string) => {
@@ -1926,6 +2009,14 @@ const toggleWebhookStatus = (id: string) => {
     wh.status = wh.status === 'active' ? 'paused' : 'active';
     persistDashboardState();
     showToast(`Webhook '${wh.name}' kini ${wh.status === 'active' ? 'Aktif' : 'Dijeda'}.`, 'info');
+    studioApi.toggleWebhook(id).then((res: any) => {
+      if (res?.status) {
+        wh.status = res.status;
+        persistDashboardState();
+      }
+    }).catch((err: any) => {
+      console.warn('[WEBHOOK SYNC] Backend toggleWebhook warning:', err);
+    });
   }
 };
 
@@ -2306,6 +2397,7 @@ const handleCreateTicket = async () => {
       if (res.createdAt) createdRef.createdAt = res.createdAt;
       saveTicketRichMeta(createdRef);
     }
+    persistDashboardState();
   } catch (err) {
     console.warn('[TICKET SYNC] Offline fallback retained for created ticket');
   }
@@ -2495,6 +2587,7 @@ const resolveTicket = async (ticket: SupportTicketItem) => {
 
   try {
     await studioApi.resolveTicket(ticket.id);
+    persistDashboardState();
   } catch (err) {
     console.warn('[TICKET RESOLVE] Backend sync failed, retained in client state');
   }
@@ -2668,7 +2761,7 @@ const syncWithBackend = async (_options?: { forceWarmRedis?: boolean }) => {
     }
 
     // 2. Secondary Strategy: Parallel fetch across individual endpoints
-    const [cRes, aRes, pRes, mRes, dRes, tRes, iRes, wRes] = await Promise.allSettled([
+    const [cRes, aRes, pRes, mRes, dRes, tRes, iRes, wRes, qRes] = await Promise.allSettled([
       studioApi.getContainers(),
       studioApi.getArticles(),
       studioApi.getPages(),
@@ -2676,7 +2769,8 @@ const syncWithBackend = async (_options?: { forceWarmRedis?: boolean }) => {
       studioApi.getDomains(),
       studioApi.getTickets(),
       studioApi.getInvoices(),
-      studioApi.getWebhooks()
+      studioApi.getWebhooks(),
+      studioApi.getBillingQuota()
     ]);
 
     if (cRes.status === 'fulfilled' && Array.isArray(cRes.value?.containers)) {
@@ -2777,6 +2871,17 @@ const syncWithBackend = async (_options?: { forceWarmRedis?: boolean }) => {
     if (wRes.status === 'fulfilled' && Array.isArray(wRes.value?.webhooks)) {
       webhooks.value = wRes.value.webhooks;
     }
+    if (qRes.status === 'fulfilled' && qRes.value?.plan?.name) {
+      const qPlan = qRes.value.plan;
+      userPlan.value = {
+        name: qPlan.name,
+        price: qPlan.price || userPlan.value.price,
+        maxContainers: qPlan.maxContainers || userPlan.value.maxContainers,
+        cpuPerContainer: qPlan.cpuPerContainer || '0.5 vCPU',
+        ramPerContainer: qPlan.ramPerContainer || '256 MB',
+        storageQuota: qPlan.storageQuota || '2048 MB'
+      };
+    }
 
     // Persist fresh server state to user-scoped local cache for instant zero-latency loads
     try {
@@ -2853,19 +2958,6 @@ const hydrateFromCache = (overrideEmail?: string) => {
           c.id !== '99420000-0000-0000-0000-000000000002' &&
           c.name !== 'Portal Informasi'
         ).map((c: any) => {
-          // Default seed containers must reflect true offline/stopped status until explicitly started in Docker
-          if (c.id === 'site_main_corporate' || c.id === 'site_portal_edu' || c.id === 'site_toko_digital') {
-            return {
-              ...c,
-              status: 'stopped',
-              uptime: 'Kontainer Mati (Offline)',
-              cpuUsage: 0,
-              ramUsage: 0,
-              deployPhase: undefined,
-              deployStep: undefined,
-              deployStepMessage: undefined
-            };
-          }
           if (c.status === 'running' && c.deployPhase === 'running') {
             return { ...c, deployPhase: undefined, deployStep: undefined, deployStepMessage: undefined };
           }

@@ -2105,41 +2105,42 @@ onUnmounted(() => {
                   </span>
                 </div>
 
-                <div class="markdown-quick-toolbar">
-                  <button type="button" class="btn-md-tool" @click="insertMarkdown('**', '**')" title="Tebal">
-                    <strong>B</strong>
-                  </button>
-                  <button type="button" class="btn-md-tool" @click="insertMarkdown('*', '*')" title="Miring">
-                    <em>I</em>
-                  </button>
-                  <button type="button" class="btn-md-tool" @click="insertMarkdown('\n## ', '')" title="Heading 2">
-                    H2
-                  </button>
-                  <button type="button" class="btn-md-tool" @click="insertMarkdown('\n### ', '')" title="Heading 3">
-                    H3
-                  </button>
-                  <button type="button" class="btn-md-tool" @click="insertMarkdown('\n- ', '')" title="Daftar Bullet">
-                    List
-                  </button>
-                  <button type="button" class="btn-md-tool" @click="insertMarkdown('\n```go\n', '\n```\n')" title="Blok Kode">
-                    Code
-                  </button>
-                  <button type="button" class="btn-md-tool" @click="insertMarkdown('\n> ', '')" title="Kutipan">
-                    Quote
-                  </button>
-                  <button type="button" class="btn-md-tool" @click="insertMarkdown('[', '](https://perusahaan.com)')" title="Tautan Link">
-                    Link
-                  </button>
-                </div>
+                <div class="markdown-editor-shell">
+                  <div class="markdown-quick-toolbar">
+                    <button type="button" class="btn-md-tool" @click="insertMarkdown('**', '**')" title="Tebal">
+                      <strong>B</strong>
+                    </button>
+                    <button type="button" class="btn-md-tool" @click="insertMarkdown('*', '*')" title="Miring">
+                      <em>I</em>
+                    </button>
+                    <button type="button" class="btn-md-tool" @click="insertMarkdown('\n## ', '')" title="Heading 2">
+                      H2
+                    </button>
+                    <button type="button" class="btn-md-tool" @click="insertMarkdown('\n### ', '')" title="Heading 3">
+                      H3
+                    </button>
+                    <button type="button" class="btn-md-tool" @click="insertMarkdown('\n- ', '')" title="Daftar Bullet">
+                      List
+                    </button>
+                    <button type="button" class="btn-md-tool" @click="insertMarkdown('\n```go\n', '\n```\n')" title="Blok Kode">
+                      Code
+                    </button>
+                    <button type="button" class="btn-md-tool" @click="insertMarkdown('\n> ', '')" title="Kutipan">
+                      Quote
+                    </button>
+                    <button type="button" class="btn-md-tool" @click="insertMarkdown('[', '](https://perusahaan.com)')" title="Tautan Link">
+                      Link
+                    </button>
+                  </div>
 
-                <textarea
-                  ref="markdownTextareaRef"
-                  v-model="formContent"
-                  class="studio-textarea content-markdown-area"
-                  rows="7"
-                  style="border-radius: 0 0 8px 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12.5px; line-height: 1.6;"
-                  placeholder="Tuliskan konten artikel teknis atau halaman web Anda di sini menggunakan format Markdown yang bersih..."
-                ></textarea>
+                  <textarea
+                    ref="markdownTextareaRef"
+                    v-model="formContent"
+                    class="studio-textarea content-markdown-area"
+                    rows="7"
+                    placeholder="Tuliskan konten artikel teknis atau halaman web Anda di sini menggunakan format Markdown yang bersih..."
+                  ></textarea>
+                </div>
               </div>
             </div>
 

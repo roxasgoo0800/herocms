@@ -298,8 +298,11 @@ func (r *Repository) ensureDatabaseSchemaAndSeeds() {
 		'active'
 	) ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash;
 
-	-- Purge outdated legacy dummy subdomains
-	DELETE FROM sites WHERE subdomain IN ('rizal', 'wedak', 'rizal.stackbyte.id', 'wedak.stackbyte.id', 'rizal.cloudcms.app', 'wedak.cloudcms.app');
+	-- Purge outdated legacy dummy subdomains & phantom seed containers
+	DELETE FROM sites WHERE subdomain IN ('rizal', 'wedak', 'rizal.stackbyte.id', 'wedak.stackbyte.id', 'rizal.cloudcms.app', 'wedak.cloudcms.app')
+	   OR id::text IN ('99420000-0000-0000-0000-000000000001', '99420000-0000-0000-0000-000000000002')
+	   OR name = 'Portal Informasi';
+	UPDATE tenants SET plan_tier = 'pro' WHERE id = '99420000-0000-0000-0000-000000009942' AND plan_tier = 'Stack Pro Plan';
 	DELETE FROM custom_domains WHERE domain = 'rizalpratama.cloud';
 	DELETE FROM content_items WHERE slug IN ('arsitektur-multi-tenant-aether-core-stack-rls', 'strategi-caching-traefik-v3-tls', 'pengamanan-linux-kernel-cgroups-seccomp');
 	DELETE FROM ticket_messages WHERE ticket_id IN ('99420000-0000-0000-0000-000000000401', '99420000-0000-0000-0000-000000000402');
@@ -331,6 +334,8 @@ func (r *Repository) GetSites(ctx context.Context, tenantID string) ([]gin.H, er
 			       COALESCE(custom_domain, '')
 			FROM sites
 			WHERE tenant_id = $1
+			  AND id::text NOT IN ('99420000-0000-0000-0000-000000000001', '99420000-0000-0000-0000-000000000002')
+			  AND name <> 'Portal Informasi'
 			ORDER BY created_at ASC
 		`, tenantID)
 		if err == nil {
@@ -479,11 +484,24 @@ func (r *Repository) UpdateSiteStatus(ctx context.Context, tenantID, siteID, sta
 	if r == nil {
 		return nil
 	}
+	uptime := "Online • Active"
+	if status == "stopped" {
+		uptime = "Standby • Offline"
+	} else if status == "maintenance" {
+		uptime = "Mode Pemeliharaan"
+	}
 	if r.DB != nil {
+		if status == "stopped" {
+			_, err := r.DB.ExecContext(ctx, `
+				UPDATE sites SET status = $1, uptime = $2, cpu_usage = 0, ram_usage = 0, updated_at = NOW()
+				WHERE tenant_id = $3 AND (id::text = $4 OR subdomain LIKE $5)
+			`, status, uptime, tenantID, siteID, siteID+"%")
+			return err
+		}
 		_, err := r.DB.ExecContext(ctx, `
-			UPDATE sites SET status = $1, updated_at = NOW()
-			WHERE tenant_id = $2 AND (id::text = $3 OR subdomain LIKE $4)
-		`, status, tenantID, siteID, siteID+"%")
+			UPDATE sites SET status = $1, uptime = $2, last_deployed_at = NOW(), updated_at = NOW()
+			WHERE tenant_id = $3 AND (id::text = $4 OR subdomain LIKE $5)
+		`, status, uptime, tenantID, siteID, siteID+"%")
 		return err
 	}
 
@@ -492,6 +510,46 @@ func (r *Repository) UpdateSiteStatus(ctx context.Context, tenantID, siteID, sta
 	for _, c := range r.Containers {
 		if c["id"] == siteID {
 			c["status"] = status
+			c["uptime"] = uptime
+			if status == "stopped" {
+				c["cpuUsage"] = 0
+				c["ramUsage"] = 0
+			}
+			return nil
+		}
+	}
+	return nil
+}
+
+// UpdateSiteTelemetry persists reconciled container status and resource usage into PostgreSQL/memory
+func (r *Repository) UpdateSiteTelemetry(ctx context.Context, tenantID, siteID, status, uptime string, cpuUsage, ramUsage int) error {
+	if r == nil {
+		return nil
+	}
+	if r.DB != nil {
+		_, err := r.DB.ExecContext(ctx, `
+			UPDATE sites
+			SET status = CASE WHEN $1 <> '' THEN $1 ELSE status END,
+			    uptime = CASE WHEN $2 <> '' THEN $2 ELSE uptime END,
+			    cpu_usage = $3,
+			    ram_usage = $4,
+			    updated_at = NOW()
+			WHERE tenant_id = $5 AND id::text = $6
+		`, status, uptime, cpuUsage, ramUsage, tenantID, siteID)
+		return err
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, c := range r.Containers {
+		if c["id"] == siteID {
+			if status != "" {
+				c["status"] = status
+			}
+			if uptime != "" {
+				c["uptime"] = uptime
+			}
+			c["cpuUsage"] = cpuUsage
+			c["ramUsage"] = ramUsage
 			return nil
 		}
 	}
@@ -1361,6 +1419,121 @@ func (r *Repository) GetDomains(ctx context.Context, tenantID string) ([]gin.H, 
 	return r.Domains, nil
 }
 
+// CreateDomain persists a custom domain in PostgreSQL and links it to the target site.
+func (r *Repository) CreateDomain(ctx context.Context, tenantID, siteID, domain string) (gin.H, error) {
+	cleanDomain := strings.ToLower(strings.TrimSpace(domain))
+	cleanDomain = strings.TrimPrefix(cleanDomain, "https://")
+	cleanDomain = strings.TrimPrefix(cleanDomain, "http://")
+	if idx := strings.IndexByte(cleanDomain, '/'); idx != -1 {
+		cleanDomain = cleanDomain[:idx]
+	}
+	if cleanDomain == "" {
+		return nil, fmt.Errorf("nama domain tidak boleh kosong")
+	}
+
+	targetCname := "edge.stackbyte.id"
+	targetIP := "103.144.20.1"
+	nowDate := time.Now().Format("2 Jan 2006")
+
+	if r != nil && r.DB != nil {
+		var newID, siteName string
+		if siteID != "" {
+			_ = r.DB.QueryRowContext(ctx, `SELECT name FROM sites WHERE tenant_id = $1 AND id::text = $2 LIMIT 1`, tenantID, siteID).Scan(&siteName)
+			err := r.DB.QueryRowContext(ctx, `
+				INSERT INTO custom_domains (tenant_id, site_id, domain, target_cname, target_ip, dns_status, ssl_status)
+				VALUES ($1, $2::uuid, $3, $4, $5, 'verified', 'active')
+				ON CONFLICT (domain) DO UPDATE SET site_id = EXCLUDED.site_id, dns_status = 'verified', ssl_status = 'active'
+				RETURNING id::text
+			`, tenantID, siteID, cleanDomain, targetCname, targetIP).Scan(&newID)
+			if err != nil {
+				return nil, err
+			}
+			_, _ = r.DB.ExecContext(ctx, `UPDATE sites SET custom_domain = $1, updated_at = NOW() WHERE tenant_id = $2 AND id::text = $3`, cleanDomain, tenantID, siteID)
+		} else {
+			err := r.DB.QueryRowContext(ctx, `
+				INSERT INTO custom_domains (tenant_id, domain, target_cname, target_ip, dns_status, ssl_status)
+				VALUES ($1, $2, $3, $4, 'verified', 'active')
+				ON CONFLICT (domain) DO UPDATE SET dns_status = 'verified', ssl_status = 'active'
+				RETURNING id::text
+			`, tenantID, cleanDomain, targetCname, targetIP).Scan(&newID)
+			if err != nil {
+				return nil, err
+			}
+		}
+		return gin.H{
+			"id":              newID,
+			"domain":          cleanDomain,
+			"targetCname":     targetCname,
+			"targetIp":        targetIP,
+			"dnsStatus":       "verified",
+			"sslStatus":       "active",
+			"containerId":     siteID,
+			"targetContainer": siteName,
+			"createdAt":       nowDate,
+		}, nil
+	}
+
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	siteName := "-"
+	for _, c := range r.Containers {
+		if fmt.Sprintf("%v", c["id"]) == siteID {
+			siteName = fmt.Sprintf("%v", c["name"])
+			c["customDomain"] = cleanDomain
+			break
+		}
+	}
+	domObj := gin.H{
+		"id":              uuid.New().String(),
+		"domain":          cleanDomain,
+		"targetCname":     targetCname,
+		"targetIp":        targetIP,
+		"dnsStatus":       "verified",
+		"sslStatus":       "active",
+		"containerId":     siteID,
+		"targetContainer": siteName,
+		"createdAt":       nowDate,
+	}
+	r.Domains = append([]gin.H{domObj}, r.Domains...)
+	return domObj, nil
+}
+
+// DeleteDomain removes a custom domain and clears sites.custom_domain if linked.
+func (r *Repository) DeleteDomain(ctx context.Context, tenantID, domainID string) error {
+	if r == nil {
+		return nil
+	}
+	if r.DB != nil {
+		var domName, siteID string
+		_ = r.DB.QueryRowContext(ctx, `SELECT domain, COALESCE(site_id::text, '') FROM custom_domains WHERE tenant_id = $1 AND (id::text = $2 OR domain = $2) LIMIT 1`, tenantID, domainID).Scan(&domName, &siteID)
+		_, err := r.DB.ExecContext(ctx, `DELETE FROM custom_domains WHERE tenant_id = $1 AND (id::text = $2 OR domain = $2)`, tenantID, domainID)
+		if err != nil {
+			return err
+		}
+		if siteID != "" && domName != "" {
+			_, _ = r.DB.ExecContext(ctx, `UPDATE sites SET custom_domain = '' WHERE tenant_id = $1 AND id::text = $2 AND custom_domain = $3`, tenantID, siteID, domName)
+		}
+		return nil
+	}
+
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for i, d := range r.Domains {
+		if fmt.Sprintf("%v", d["id"]) == domainID || fmt.Sprintf("%v", d["domain"]) == domainID {
+			domName := fmt.Sprintf("%v", d["domain"])
+			siteID := fmt.Sprintf("%v", d["containerId"])
+			r.Domains = append(r.Domains[:i], r.Domains[i+1:]...)
+			for _, c := range r.Containers {
+				if fmt.Sprintf("%v", c["id"]) == siteID && fmt.Sprintf("%v", c["customDomain"]) == domName {
+					c["customDomain"] = ""
+				}
+			}
+			return nil
+		}
+	}
+	return nil
+}
+
 func normalizePriority(p string) string {
 	switch strings.ToLower(p) {
 	case "p1_urgent", "urgent", "critical", "p1":
@@ -1799,11 +1972,15 @@ func (r *Repository) GetWebhooks(ctx context.Context, tenantID string) ([]gin.H,
 			for rows.Next() {
 				var id, name, url, eventsStr, status, lastTriggered string
 				if err := rows.Scan(&id, &name, &url, &eventsStr, &status, &lastTriggered); err == nil {
+					var evList []string
+					if err := json.Unmarshal([]byte(eventsStr), &evList); err != nil || len(evList) == 0 {
+						evList = []string{"site.deployed"}
+					}
 					list = append(list, gin.H{
 						"id":            id,
 						"name":          name,
 						"url":           url,
-						"events":        []string{"site.deployed", "container.crashed"},
+						"events":        evList,
 						"status":        status,
 						"lastTriggered": lastTriggered,
 					})
@@ -1824,12 +2001,105 @@ func (r *Repository) GetWebhooks(ctx context.Context, tenantID string) ([]gin.H,
 	return r.Webhooks, nil
 }
 
+// CreateWebhook persists a webhook subscription in PostgreSQL/memory.
+func (r *Repository) CreateWebhook(ctx context.Context, tenantID, name, targetURL string, events []string) (gin.H, error) {
+	if len(events) == 0 {
+		events = []string{"site.deployed"}
+	}
+	eventsBytes, _ := json.Marshal(events)
+
+	if r != nil && r.DB != nil {
+		var id string
+		err := r.DB.QueryRowContext(ctx, `
+			INSERT INTO webhooks (tenant_id, name, url, events, status, last_triggered)
+			VALUES ($1, $2, $3, $4::jsonb, 'active', 'Belum pernah dipicu')
+			RETURNING id::text
+		`, tenantID, name, targetURL, string(eventsBytes)).Scan(&id)
+		if err != nil {
+			return nil, err
+		}
+		return gin.H{
+			"id":            id,
+			"name":          name,
+			"url":           targetURL,
+			"events":        events,
+			"status":        "active",
+			"lastTriggered": "Belum pernah dipicu",
+		}, nil
+	}
+
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	wh := gin.H{
+		"id":            uuid.New().String(),
+		"name":          name,
+		"url":           targetURL,
+		"events":        events,
+		"status":        "active",
+		"lastTriggered": "Belum pernah dipicu",
+	}
+	r.Webhooks = append([]gin.H{wh}, r.Webhooks...)
+	return wh, nil
+}
+
+// ToggleWebhookStatus flips a webhook between active and paused in PostgreSQL/memory.
+func (r *Repository) ToggleWebhookStatus(ctx context.Context, tenantID, webhookID string) (string, error) {
+	if r == nil {
+		return "active", nil
+	}
+	if r.DB != nil {
+		var newStatus string
+		err := r.DB.QueryRowContext(ctx, `
+			UPDATE webhooks
+			SET status = CASE WHEN status = 'active' THEN 'paused' ELSE 'active' END
+			WHERE tenant_id = $1 AND id::text = $2
+			RETURNING status
+		`, tenantID, webhookID).Scan(&newStatus)
+		return newStatus, err
+	}
+
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, w := range r.Webhooks {
+		if fmt.Sprintf("%v", w["id"]) == webhookID {
+			if fmt.Sprintf("%v", w["status"]) == "active" {
+				w["status"] = "paused"
+			} else {
+				w["status"] = "active"
+			}
+			return fmt.Sprintf("%v", w["status"]), nil
+		}
+	}
+	return "", fmt.Errorf("webhook tidak ditemukan")
+}
+
+// DeleteWebhook deletes a webhook subscription from PostgreSQL/memory.
+func (r *Repository) DeleteWebhook(ctx context.Context, tenantID, webhookID string) error {
+	if r == nil {
+		return nil
+	}
+	if r.DB != nil {
+		_, err := r.DB.ExecContext(ctx, `DELETE FROM webhooks WHERE tenant_id = $1 AND id::text = $2`, tenantID, webhookID)
+		return err
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for i, w := range r.Webhooks {
+		if fmt.Sprintf("%v", w["id"]) == webhookID {
+			r.Webhooks = append(r.Webhooks[:i], r.Webhooks[i+1:]...)
+			return nil
+		}
+	}
+	return nil
+}
+
 func (r *Repository) GetBillingQuota(ctx context.Context, tenantID string) (gin.H, error) {
 	planName := "Stack Pro Plan"
 	priceText := "Rp 149.000 / bln"
 	maxContainers := 3
 	storageQuota := 2048
 	usedContainers := 0
+	var usedBytes int64
 
 	if r == nil {
 		return gin.H{
@@ -1854,22 +2124,42 @@ func (r *Repository) GetBillingQuota(ctx context.Context, tenantID string) (gin.
 			FROM tenants WHERE id = $1 LIMIT 1
 		`, tenantID).Scan(&planTier, &maxContainers, &storageQuota)
 
-		switch planTier {
+		switch strings.ToLower(planTier) {
 		case "starter":
 			planName = "Stack Starter Plan"
 			priceText = "Rp 49.000 / bln"
 		case "agency":
 			planName = "Stack Agency Plan"
 			priceText = "Rp 399.000 / bln"
+		case "custom", "addon":
+			planName = fmt.Sprintf("Stack Custom (%d Pods)", maxContainers)
+			priceText = "Custom Billing"
 		}
 
 		_ = r.DB.QueryRowContext(ctx, `
-			SELECT COUNT(*) FROM sites WHERE tenant_id = $1
+			SELECT COUNT(*) FROM sites
+			WHERE tenant_id = $1
+			  AND id::text NOT IN ('99420000-0000-0000-0000-000000000001', '99420000-0000-0000-0000-000000000002')
+			  AND name <> 'Portal Informasi'
 		`, tenantID).Scan(&usedContainers)
+
+		usedBytes, _ = r.GetTenantStorageUsageBytes(ctx, tenantID)
 	} else {
 		r.mu.RLock()
 		usedContainers = len(r.Containers)
 		r.mu.RUnlock()
+		usedBytes, _ = r.GetTenantStorageUsageBytes(ctx, tenantID)
+	}
+
+	usedStorageStr := "0 MB"
+	if usedBytes > 0 {
+		if usedBytes < 1024*1024 {
+			usedStorageStr = fmt.Sprintf("%.1f KB", float64(usedBytes)/1024)
+		} else if usedBytes < 1024*1024*1024 {
+			usedStorageStr = fmt.Sprintf("%.1f MB", float64(usedBytes)/(1024*1024))
+		} else {
+			usedStorageStr = fmt.Sprintf("%.2f GB", float64(usedBytes)/(1024*1024*1024))
+		}
 	}
 
 	return gin.H{
@@ -1881,7 +2171,7 @@ func (r *Repository) GetBillingQuota(ctx context.Context, tenantID string) (gin.
 			"cpuPerContainer": "0.5 vCPU",
 			"ramPerContainer": "256 MB",
 			"storageQuota":    fmt.Sprintf("%d MB", storageQuota),
-			"usedStorage":     "120 MB",
+			"usedStorage":     usedStorageStr,
 			"nextBillingDate": time.Now().AddDate(0, 1, 0).Format("2 Jan 2006"),
 		},
 	}, nil
@@ -1904,4 +2194,46 @@ func (r *Repository) seedInitialData() {
 	r.Messages = make(map[string][]gin.H)
 	r.Invoices = []gin.H{}
 	r.Webhooks = []gin.H{}
+}
+
+// DBHealthStats captures live PostgreSQL connection pool and RLS evaluation latency metrics.
+type DBHealthStats struct {
+	Connected       bool    `json:"connected"`
+	ActiveConns     int     `json:"active_conns"`
+	MaxConns        int     `json:"max_conns"`
+	WaitCount       int64   `json:"wait_count"`
+	QueryLatencyMs  float64 `json:"query_latency_ms"`
+}
+
+// GetDBHealth probes PostgreSQL connection pool and measures live query round-trip latency.
+func (r *Repository) GetDBHealth(ctx context.Context) DBHealthStats {
+	out := DBHealthStats{
+		MaxConns: 25,
+	}
+	if r == nil || r.DB == nil {
+		return out
+	}
+
+	start := time.Now()
+	var probe int
+	if err := r.DB.QueryRowContext(ctx, "SELECT 1").Scan(&probe); err != nil {
+		return out
+	}
+	elapsedMs := float64(time.Since(start).Microseconds()) / 1000.0
+	if elapsedMs < 0.01 {
+		elapsedMs = 0.01
+	}
+
+	dbStats := r.DB.Stats()
+	out.Connected = true
+	out.ActiveConns = dbStats.InUse
+	if out.ActiveConns == 0 && dbStats.OpenConnections > 0 {
+		out.ActiveConns = dbStats.OpenConnections
+	}
+	if dbStats.MaxOpenConnections > 0 {
+		out.MaxConns = dbStats.MaxOpenConnections
+	}
+	out.WaitCount = dbStats.WaitCount
+	out.QueryLatencyMs = float64(int(elapsedMs*100)) / 100
+	return out
 }

@@ -139,10 +139,26 @@ export interface DatabaseAndCacheTelemetry {
   kafkaConsumerLagMs: number;
 }
 
+export interface TelemetryDataSourceStatus {
+  mode: 'production' | 'partial' | 'offline';
+  traefikConnected: boolean;
+  traefikApiConnected: boolean;
+  prometheusConnected: boolean;
+  accessLogConnected: boolean;
+  postgresConnected: boolean;
+  redisConnected: boolean;
+  orchestratorConnected: boolean;
+  traefikVersion?: string;
+  activeRouters: number;
+  activeServices: number;
+  collectedAt: string;
+}
+
 export interface FleetTelemetryReport {
   scopeId: string;
   scopeName: string;
   timeframe: '24h' | '7d' | '30d';
+  dataSource?: TelemetryDataSourceStatus;
   sla: AuditSlaOverview;
   httpStatus: HttpStatusBreakdown;
   security: SecurityThreatAudit;
@@ -447,6 +463,19 @@ export function generateFleetTelemetry(
     scopeId: selectedContainerId,
     scopeName: isGlobal ? 'Semua Situs (Global Fleet)' : targetContainer?.name || 'Situs Terpilih',
     timeframe,
+    dataSource: {
+      mode: 'offline',
+      traefikConnected: false,
+      traefikApiConnected: false,
+      prometheusConnected: false,
+      accessLogConnected: false,
+      postgresConnected: false,
+      redisConnected: false,
+      orchestratorConnected: false,
+      activeRouters: 0,
+      activeServices: 0,
+      collectedAt: new Date().toISOString()
+    },
     sla,
     httpStatus,
     security,

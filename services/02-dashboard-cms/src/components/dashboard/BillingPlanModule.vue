@@ -154,9 +154,10 @@ const processCheckoutPayment = () => {
       invoicePlanName = `Custom Cluster Deployment (${cs.containers} Pods, ${cs.cpu}, ${cs.ram})`;
     }
 
-    // GENERATE OFFICIAL INVOICE REAL-TIME IN INVOICE LEDGER
+    // GENERATE OFFICIAL INVOICE REAL-TIME IN INVOICE LEDGER & SYNC TO POSTGRES/REDIS
     const newInvoice = processBillingPaymentAndCreateInvoice({
       planName: invoicePlanName,
+      planTier: data.type === 'upgrade' && data.targetPlan ? data.targetPlan.id : data.type,
       amount: data.subtotal,
       paymentMethod: checkoutPaymentMethod.value,
       period: periodStr,

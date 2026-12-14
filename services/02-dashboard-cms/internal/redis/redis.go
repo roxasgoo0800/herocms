@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -404,4 +406,74 @@ func (c *Client) GetContainerTelemetry(ctx context.Context, tenantID, siteID str
 	}
 	key := fmt.Sprintf("tenant:%s:container:%s:telemetry", tenantID, siteID)
 	return c.GetJSON(ctx, key, target)
+}
+
+// RedisInfraStats holds real-time Redis memory, hit ratio, and keyspace metrics.
+type RedisInfraStats struct {
+	Connected    bool    `json:"connected"`
+	UsedMemoryMB float64 `json:"used_memory_mb"`
+	MaxMemoryMB  float64 `json:"max_memory_mb"`
+	HitRatioPct  float64 `json:"hit_ratio_pct"`
+	TotalKeys    int64   `json:"total_keys"`
+}
+
+// GetInfraStats queries live Redis INFO memory/stats and DBSIZE.
+func (c *Client) GetInfraStats(ctx context.Context) RedisInfraStats {
+	stats := RedisInfraStats{
+		MaxMemoryMB: 256,
+	}
+	if c == nil || c.Rdb == nil {
+		if c != nil {
+			c.mu.RLock()
+			stats.TotalKeys = int64(len(c.memCache) + len(c.memSessions))
+			c.mu.RUnlock()
+		}
+		return stats
+	}
+
+	infoStr, err := c.Rdb.Info(ctx, "memory", "stats").Result()
+	if err != nil {
+		return stats
+	}
+	stats.Connected = true
+
+	var usedBytes, maxBytes, hits, misses float64
+	for _, line := range strings.Split(infoStr, "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		parts := strings.SplitN(line, ":", 2)
+		if len(parts) != 2 {
+			continue
+		}
+		k, v := parts[0], parts[1]
+		switch k {
+		case "used_memory":
+			usedBytes, _ = strconv.ParseFloat(v, 64)
+		case "maxmemory":
+			maxBytes, _ = strconv.ParseFloat(v, 64)
+		case "keyspace_hits":
+			hits, _ = strconv.ParseFloat(v, 64)
+		case "keyspace_misses":
+			misses, _ = strconv.ParseFloat(v, 64)
+		}
+	}
+
+	if usedBytes > 0 {
+		stats.UsedMemoryMB = float64(int((usedBytes/(1024*1024))*10)) / 10
+	}
+	if maxBytes > 0 {
+		stats.MaxMemoryMB = float64(int((maxBytes/(1024*1024))*10)) / 10
+	}
+	if hits+misses > 0 {
+		stats.HitRatioPct = float64(int(((hits/(hits+misses))*100)*10)) / 10
+	} else {
+		stats.HitRatioPct = 100
+	}
+
+	if dbSize, err := c.Rdb.DBSize(ctx).Result(); err == nil {
+		stats.TotalKeys = dbSize
+	}
+	return stats
 }

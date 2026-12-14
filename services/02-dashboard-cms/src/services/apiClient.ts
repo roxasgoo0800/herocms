@@ -160,6 +160,10 @@ export const studioApi = {
 
   // Domains
   getDomains: () => apiFetch('/domains'),
+  createDomain: (payload: { domain: string; containerId?: string }) =>
+    apiFetch('/domains', { method: 'POST', body: JSON.stringify(payload) }),
+  deleteDomain: (id: string) =>
+    apiFetch(`/domains/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 
   // Tickets
   getTickets: () => apiFetch('/tickets'),
@@ -174,13 +178,30 @@ export const studioApi = {
   // Invoices & Billing
   getInvoices: () => apiFetch('/invoices'),
   getBillingQuota: () => apiFetch('/billing/quota'),
-  checkoutPlan: (planTier: string, paymentMethod: string) =>
-    apiFetch('/billing/checkout', { method: 'POST', body: JSON.stringify({ plan_tier: planTier, payment_method: paymentMethod }) }),
+  checkoutPlan: (
+    planTier: string,
+    paymentMethod: string,
+    extras?: { plan_name?: string; amount?: number; container_quota?: number; period?: string }
+  ) =>
+    apiFetch('/billing/checkout', {
+      method: 'POST',
+      body: JSON.stringify({ plan_tier: planTier, payment_method: paymentMethod, ...(extras || {}) })
+    }),
 
   // Webhooks
   getWebhooks: () => apiFetch('/webhooks'),
+  createWebhook: (payload: { name: string; url: string; events: string[] }) =>
+    apiFetch('/webhooks', { method: 'POST', body: JSON.stringify(payload) }),
+  toggleWebhook: (id: string) =>
+    apiFetch(`/webhooks/${encodeURIComponent(id)}`, { method: 'PATCH' }),
+  deleteWebhook: (id: string) =>
+    apiFetch(`/webhooks/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 
-  // Real-time Analytics (Redis ZSET)
+  // Real-time Analytics (Traefik v3 + Redis ZSET)
+  getFleetTelemetry: (scope: string = 'all', timeframe: '24h' | '7d' | '30d' = '24h') =>
+    apiFetch(`/analytics/fleet?scope=${encodeURIComponent(scope)}&timeframe=${encodeURIComponent(timeframe)}`),
+  getPodAnalytics: (id: string, timeframe: '24h' | '7d' | '30d' = '24h') =>
+    apiFetch(`/analytics/pod/${encodeURIComponent(id)}?timeframe=${encodeURIComponent(timeframe)}`),
   getTopViews: () => apiFetch('/analytics/top-views'),
   recordHit: (path: string) => apiFetch('/analytics/hit', { method: 'POST', body: JSON.stringify({ path }) }),
 

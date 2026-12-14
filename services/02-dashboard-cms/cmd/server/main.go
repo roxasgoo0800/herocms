@@ -171,6 +171,8 @@ func SetupRouter(cfg *config.Config, repo *repository.Repository, rdb *redis.Cli
 
 			// Custom Domain & DNS Ingress
 			protected.GET("/domains", h.ListDomains)
+			protected.POST("/domains", h.CreateDomain)
+			protected.DELETE("/domains/:id", h.DeleteDomain)
 
 			// Support Tickets & Threads
 			protected.GET("/tickets", h.ListTickets)
@@ -186,8 +188,13 @@ func SetupRouter(cfg *config.Config, repo *repository.Repository, rdb *redis.Cli
 
 			// Webhooks & API Keys
 			protected.GET("/webhooks", h.ListWebhooks)
+			protected.POST("/webhooks", h.CreateWebhook)
+			protected.PATCH("/webhooks/:id", h.ToggleWebhook)
+			protected.DELETE("/webhooks/:id", h.DeleteWebhook)
 
-			// Real-Time Analytics & Top-Views (Redis ZSET)
+			// Real-Time Analytics & Top-Views (Traefik v3 + Redis ZSET)
+			protected.GET("/analytics/fleet", h.GetFleetTelemetry)
+			protected.GET("/analytics/pod/:id", h.GetPodAnalytics)
 			protected.GET("/analytics/top-views", h.GetTopViews)
 			protected.POST("/analytics/hit", h.RecordHit)
 

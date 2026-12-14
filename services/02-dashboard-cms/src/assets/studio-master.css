@@ -3241,37 +3241,55 @@ a[class*="btn-"] svg,
 
 .container-table-card .ledger-table th {
   background: #f8fafc;
-  color: #475569;
-  font-size: 0.7rem;
+  color: #64748b;
+  font-size: 0.69rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  padding: 14px 18px;
+  letter-spacing: 0.055em;
+  padding: 12px 12px;
   border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.container-table-card .ledger-table th:first-child,
+.container-table-card .ledger-table td:first-child {
+  padding-left: 20px;
+}
+
+.container-table-card .ledger-table th:last-child,
+.container-table-card .ledger-table td:last-child {
+  padding-right: 20px;
 }
 
 .container-table-card .ledger-table td {
-  padding: 16px 18px;
+  padding: 14px 12px;
   vertical-align: middle;
   border-bottom: 1px solid #f1f5f9;
+}
+
+.container-table-card .site-icon-box {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
 }
 
 .table-site-cell {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-width: 220px;
+  min-width: 200px;
 }
 
 .table-site-info {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
 }
 
 .table-site-title {
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 700;
+  line-height: 1.3;
   color: #0f172a;
   letter-spacing: -0.01em;
 }
@@ -3279,26 +3297,48 @@ a[class*="btn-"] svg,
 .table-site-meta {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   font-size: 0.72rem;
+  line-height: 1.3;
   color: #64748b;
+}
+
+.table-site-meta > span:first-child {
+  white-space: nowrap;
+}
+
+.table-uptime-sub {
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.table-date-text {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #475569;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .table-route-cell {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  min-width: 200px;
+  min-width: 175px;
 }
 
 .table-url-mono {
   font-family: ui-monospace, monospace;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   color: #2563eb;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  white-space: nowrap;
 }
 
 .table-route-actions {
@@ -3310,8 +3350,8 @@ a[class*="btn-"] svg,
 .table-resource-cell {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  min-width: 170px;
+  gap: 7px;
+  min-width: 135px;
 }
 
 .table-meter-row {
@@ -3332,10 +3372,24 @@ a[class*="btn-"] svg,
 .table-actions-cell {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   justify-content: flex-end;
   white-space: nowrap;
   flex-shrink: 0;
+}
+
+.container-table-card .btn-action-up,
+.container-table-card .btn-action-primary {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 0.75rem;
+  border-radius: 8px;
+}
+
+.container-table-card .btn-icon-ctrl {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
 }
 
 .table-slot-row {
@@ -3352,13 +3406,47 @@ a[class*="btn-"] svg,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 0;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 2px 0;
 }
 
 .table-slot-left {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.container-table-card .slot-icon-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.table-slot-text {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.table-slot-text strong {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.table-slot-text span {
+  font-size: 0.74rem;
+  color: #64748b;
+}
+
+.container-table-card .btn-slot-create {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 0.76rem;
+  border-radius: 8px;
 }
 
 /* Subdomain Check Feedback in Modal */
@@ -5259,6 +5347,17 @@ a[class*="btn-"] svg,
   flex-shrink: 0 !important;
 }
 
+.modal-seamless-footer .btn-modal-ghost,
+.modal-seamless-footer .btn-modal-confirm {
+  height: 38px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+  box-sizing: border-box;
+}
+
 /* Target Site Card Refinements */
 .modal-target-site-card {
   display: flex;
@@ -5364,13 +5463,13 @@ a[class*="btn-"] svg,
   width: 100%;
   border: 1px solid #cbd5e1;
   border-radius: 9px;
-  padding: 10px 12px;
+  padding: 11px 13px;
   font-size: 0.82rem;
   color: #0f172a;
   background: #ffffff;
   line-height: 1.55;
-  resize: vertical;
-  min-height: 74px;
+  resize: none;
+  min-height: 76px;
   box-sizing: border-box;
   font-family: inherit;
   transition: all 0.15s ease;
@@ -5403,7 +5502,11 @@ a[class*="btn-"] svg,
 
 /* Amber Chip Buttons for Maintenance */
 .eta-chip-btn {
-  padding: 5px 12px;
+  height: 30px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 7px;
   border: 1px solid #e2e8f0;
   background: #ffffff;
@@ -28024,13 +28127,15 @@ a[class*="btn-"] svg,
 .form-row-2col {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 14px;
+  align-items: end;
 }
 
 .form-row-3col {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  gap: 16px;
+  gap: 14px;
+  align-items: end;
 }
 
 .form-field-group {
@@ -28040,10 +28145,10 @@ a[class*="btn-"] svg,
 }
 
 .form-field-label {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #334155;
-  letter-spacing: 0.01em;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #1e293b;
+  line-height: 1.3;
 }
 
 .label-with-hint {
@@ -28077,16 +28182,26 @@ a[class*="btn-"] svg,
 .studio-input,
 .studio-select {
   width: 100%;
-  height: 40px;
+  height: 38px;
   padding: 0 12px;
-  border: 1px solid #d4d4d8;
+  border: 1px solid #cbd5e1;
   border-radius: 8px;
   background: #ffffff;
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   color: #09090b;
   font-family: inherit;
   transition: border-color 0.14s ease, box-shadow 0.14s ease;
   box-sizing: border-box;
+}
+
+.studio-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  cursor: pointer;
 }
 
 .studio-input:focus,
@@ -30352,16 +30467,30 @@ a[class*="btn-"] svg,
 /* ==========================================================================
    MARKDOWN QUICK TOOLBAR & BESPOKE EDITOR HELPERS
    ========================================================================== */
+.markdown-editor-shell {
+  display: flex;
+  flex-direction: column;
+}
+
 .markdown-quick-toolbar {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px;
+  padding: 7px 10px;
   background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #cbd5e1;
   border-bottom: none;
   border-radius: 8px 8px 0 0;
   flex-wrap: wrap;
+}
+
+.markdown-editor-shell .content-markdown-area {
+  border-color: #cbd5e1;
+  border-radius: 0 0 8px 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  resize: none;
 }
 
 .btn-md-tool {

@@ -29,7 +29,7 @@ services:
     command:
       - "--ping=true"
       - "--api.dashboard=true"
-      - "--api.insecure=false"
+      - "--api.insecure=true"
       - "--providers.docker=true"
       - "--providers.docker.endpoint=unix:///var/run/docker.sock"
       - "--providers.docker.exposedbydefault=false"
@@ -38,6 +38,24 @@ services:
       - "--providers.file.watch=true"
       - "--entrypoints.web.address=:80"
       - "--entrypoints.websecure.address=:443"
+      - "--entrypoints.metrics.address=:8082"
+      # Real-Time Prometheus Metrics & Structured JSON Access Logs for Fleet Telemetry
+      - "--metrics.prometheus=true"
+      - "--metrics.prometheus.entrypoint=metrics"
+      - "--metrics.prometheus.addRoutersLabels=true"
+      - "--metrics.prometheus.addEntryPointsLabels=true"
+      - "--metrics.prometheus.addServicesLabels=true"
+      - "--metrics.prometheus.buckets=0.005,0.01,0.025,0.05,0.1,0.25,0.5,1.0,2.5,5.0"
+      - "--accesslog=true"
+      - "--accesslog.filepath=/var/log/traefik/access.log"
+      - "--accesslog.format=json"
+      - "--accesslog.bufferingsize=100"
+      - "--accesslog.fields.headers.defaultmode=drop"
+      - "--accesslog.fields.headers.names.User-Agent=keep"
+      - "--accesslog.fields.headers.names.Referer=keep"
+      - "--accesslog.fields.headers.names.Accept-Encoding=keep"
+      - "--accesslog.fields.headers.names.Sec-CH-UA-Mobile=keep"
+      - "--accesslog.fields.headers.names.Sec-CH-UA-Platform=keep"
       # ACME Let's Encrypt Automatic TLS Configuration
       - "--certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL:-admin@herocms.stackbyte.id}"
       - "--certificatesresolvers.letsencrypt.acme.storage=/acme.json"
@@ -46,11 +64,13 @@ services:
     ports:
       - "80:80"
       - "443:443"
-      - "8080:8080" # Traefik Web UI Console (protected / internal)
+      - "127.0.0.1:8080:8080" # Traefik API & Dashboard (loopback-only on host, internal via Docker network)
+      - "127.0.0.1:8082:8082" # Traefik Prometheus Metrics (loopback-only on host, internal via Docker network)
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./deploy/traefik/acme.json:/acme.json
       - ./deploy/traefik/dynamic:/etc/traefik/dynamic:ro
+      - traefik_logs:/var/log/traefik
     networks:
       - herocms_edge_net
     healthcheck:
@@ -214,6 +234,7 @@ services:
     restart: unless-stopped
     volumes:
       - ./templates:/app/templates:ro
+      - traefik_logs:/var/log/traefik:ro
     networks:
       - herocms_internal_net
       - herocms_edge_net
@@ -222,6 +243,9 @@ services:
       DIST_DIR: /app/dist
       TEMPLATES_DIR: /app/templates
       GIN_MODE: release
+      TRAEFIK_API_URL: ${TRAEFIK_API_URL:-http://traefik:8080}
+      TRAEFIK_METRICS_URL: ${TRAEFIK_METRICS_URL:-http://traefik:8082/metrics}
+      TRAEFIK_ACCESS_LOG_PATH: ${TRAEFIK_ACCESS_LOG_PATH:-/var/log/traefik/access.log}
       DB_HOST: postgres
       DB_PORT: 5432
       DB_USERNAME: ${DB_USERNAME:-cloudcms_user}
@@ -374,3 +398,5 @@ volumes:
     name: herocms_n8n_data
   tenant_storage:
     name: herocms_tenant_storage
+  traefik_logs:
+    name: herocms_traefik_logs

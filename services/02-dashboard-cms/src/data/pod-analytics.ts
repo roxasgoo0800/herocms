@@ -1,5 +1,6 @@
 // Aether Core Stack Studio - Pod & Container Cloudflare-Style Edge Analytics Dataset
 import type { ContainerSite } from '../types/dashboard';
+import type { TelemetryDataSourceStatus } from './fleet-telemetry';
 
 export interface GeoCountryStat {
   code: string;
@@ -87,6 +88,7 @@ export interface PodResourceDeepMetrics {
 }
 
 export interface PodAnalyticsReport {
+  dataSource?: TelemetryDataSourceStatus;
   podId: string;
   gatewayIp: string;
   ingressRouter: string;

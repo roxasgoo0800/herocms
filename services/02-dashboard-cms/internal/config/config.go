@@ -24,6 +24,11 @@ type Config struct {
 	OrchestratorInternalSecret string
 	DistDir                    string
 
+	// Traefik v3 Telemetry (API, Prometheus Metrics & JSON Access Logs)
+	TraefikAPIURL        string
+	TraefikMetricsURL    string
+	TraefikAccessLogPath string
+
 	// MinIO / S3 Configuration
 	S3Endpoint  string
 	S3AccessKey string
@@ -135,6 +140,19 @@ func LoadConfig() *Config {
 		distDir = "./dist"
 	}
 
+	traefikAPIURL := strings.TrimRight(os.Getenv("TRAEFIK_API_URL"), "/")
+	if traefikAPIURL == "" {
+		traefikAPIURL = "http://127.0.0.1:8080"
+	}
+	traefikMetricsURL := strings.TrimSpace(os.Getenv("TRAEFIK_METRICS_URL"))
+	if traefikMetricsURL == "" {
+		traefikMetricsURL = "http://127.0.0.1:8082/metrics"
+	}
+	traefikAccessLogPath := strings.TrimSpace(os.Getenv("TRAEFIK_ACCESS_LOG_PATH"))
+	if traefikAccessLogPath == "" {
+		traefikAccessLogPath = "/var/log/traefik/access.log"
+	}
+
 	jwtSecretStr := os.Getenv("JWT_SECRET")
 	var jwtSecret []byte
 	if jwtSecretStr != "" {
@@ -239,6 +257,9 @@ func LoadConfig() *Config {
 		OrchestratorURL:            orchURL,
 		OrchestratorInternalSecret: orchSecret,
 		DistDir:                    distDir,
+		TraefikAPIURL:              traefikAPIURL,
+		TraefikMetricsURL:          traefikMetricsURL,
+		TraefikAccessLogPath:       traefikAccessLogPath,
 		S3Endpoint:           s3Endpoint,
 		S3AccessKey:          s3AccessKey,
 		S3SecretKey:          s3SecretKey,

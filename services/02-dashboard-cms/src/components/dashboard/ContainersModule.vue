@@ -175,6 +175,14 @@ const getCategoryLabel = (cat: string) => {
   }
 };
 
+const formatContainerUptime = (c: ContainerSite) => {
+  if (c.status === 'stopped') return 'Standby • Offline';
+  if (!c.uptime || c.uptime.includes('Kontainer Mati') || c.uptime.includes('Offline')) {
+    return c.status === 'maintenance' ? 'Mode Pemeliharaan' : 'Online • Active';
+  }
+  return c.uptime;
+};
+
 // Global Shortcut ⌘K / Ctrl+K
 const handleGlobalKeydown = (e: KeyboardEvent) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -748,7 +756,7 @@ const navigateToAnalytics = (c: ContainerSite) => {
           </div>
           <span class="edge-telemetry-sub">
             <Clock :size="11" />
-            <span>⏱ {{ c.uptime }}</span>
+            <span>{{ formatContainerUptime(c) }}</span>
           </span>
         </div>
 
@@ -777,14 +785,6 @@ const navigateToAnalytics = (c: ContainerSite) => {
 
           <!-- Runtime Controls -->
           <div class="runtime-btn-group">
-            <button
-              v-if="c.status === 'stopped'"
-              class="btn-icon-ctrl btn-play"
-              @click="startContainer(c)"
-              title="Jalankan Kontainer (Start Pod)"
-            >
-              <Play :size="13" />
-            </button>
             <button
               v-if="c.status === 'running'"
               class="btn-icon-ctrl btn-pause"
@@ -896,7 +896,7 @@ const navigateToAnalytics = (c: ContainerSite) => {
                     <span class="table-site-title" style="cursor: pointer;" @click="selectForEditor(c.id)" title="Buka di Visual Editor">{{ c.name }}</span>
                     <div class="table-site-meta">
                       <span>{{ c.templateName }}</span>
-                      <span class="site-id-tag">#{{ c.id }}</span>
+                      <span class="site-id-tag">{{ formatShortPodId(c.id) }}</span>
                     </div>
                   </div>
                 </div>
@@ -958,7 +958,7 @@ const navigateToAnalytics = (c: ContainerSite) => {
                     <span v-else-if="c.status === 'stopped'">Kontainer Mati</span>
                     <span v-else>Deploying...</span>
                   </div>
-                  <span style="font-size: 0.68rem; color: #94a3b8; font-family: monospace;">{{ c.uptime }}</span>
+                  <span class="table-uptime-sub">{{ formatContainerUptime(c) }}</span>
                 </div>
               </td>
 
@@ -1000,26 +1000,24 @@ const navigateToAnalytics = (c: ContainerSite) => {
 
               <!-- Last Deployed -->
               <td>
-                <span style="font-size: 0.74rem; color: #64748b;">{{ c.lastDeployed }}</span>
+                <span class="table-date-text">{{ c.lastDeployed }}</span>
               </td>
 
               <!-- Actions -->
               <td>
-                <div class="table-actions-cell" style="display: flex; align-items: center; gap: 6px;">
+                <div class="table-actions-cell">
                   <button
                     v-if="c.status === 'stopped'"
                     class="btn-action-up"
-                    style="padding: 4px 10px; font-size: 0.72rem;"
                     @click="startContainer(c)"
                     title="Nyalakan Kontainer Docker (Up Container)"
                   >
-                    <Play :size="11" />
+                    <Play :size="12" />
                     <span>Up</span>
                   </button>
                   <button
                     class="btn-action-primary"
                     :class="{ 'btn-action-subtle': c.status === 'stopped' }"
-                    style="padding: 5px 11px; font-size: 0.74rem;"
                     @click="selectForEditor(c.id)"
                   >
                     <Edit3 :size="13" />
@@ -1027,14 +1025,6 @@ const navigateToAnalytics = (c: ContainerSite) => {
                   </button>
 
                   <div class="runtime-btn-group">
-                    <button
-                      v-if="c.status === 'stopped'"
-                      class="btn-icon-ctrl btn-play"
-                      @click="startContainer(c)"
-                      title="Jalankan Kontainer (Start)"
-                    >
-                      <Play :size="12" />
-                    </button>
                     <button
                       v-if="c.status === 'running'"
                       class="btn-icon-ctrl btn-pause"
@@ -1096,18 +1086,18 @@ const navigateToAnalytics = (c: ContainerSite) => {
               <td colspan="7">
                 <div class="table-slot-content">
                   <div class="table-slot-left">
-                    <div class="slot-icon-circle" style="width: 28px; height: 28px;">
-                      <Plus :size="14" />
+                    <div class="slot-icon-circle">
+                      <Plus :size="16" />
                     </div>
-                    <div>
-                      <strong style="font-size: 0.84rem; color: #09090b;">Slot Kontainer Siap Dideploy</strong>
-                      <span style="font-size: 0.72rem; color: #71717a; margin-left: 8px;">
+                    <div class="table-slot-text">
+                      <strong>Slot Kontainer Siap Dideploy</strong>
+                      <span>
                         Alokasi {{ userPlan.cpuPerContainer }} • {{ userPlan.ramPerContainer }} • Traefik Ingress Ready
                       </span>
                     </div>
                   </div>
-                  <button class="btn-slot-create" type="button" style="padding: 4px 10px; font-size: 0.74rem;">
-                    <Plus :size="12" />
+                  <button class="btn-slot-create" type="button">
+                    <Plus :size="13" />
                     <span>Deploy Situs Baru</span>
                   </button>
                 </div>
@@ -1210,7 +1200,7 @@ const navigateToAnalytics = (c: ContainerSite) => {
             </div>
             <span class="modal-target-site-badge amber-badge">
               <span class="badge-dot-pulse amber-dot"></span>
-              <span>HTTP 503 Service</span>
+              <span>HTTP 503</span>
             </span>
           </div>
 

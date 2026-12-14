@@ -521,3 +521,47 @@ func (c *Client) RollbackTemplate(ctx context.Context, siteID, tenantID string) 
 	}
 	return nil
 }
+
+// LifecycleEvent represents an orchestrator event stored in Service 03 / Kafka
+type LifecycleEvent struct {
+	EventID     string `json:"event_id"`
+	Type        string `json:"type"`
+	TenantID    string `json:"tenant_id"`
+	SiteID      string `json:"site_id"`
+	ContainerID string `json:"container_id,omitempty"`
+	Status      string `json:"status"`
+	Message     string `json:"message"`
+	Timestamp   string `json:"timestamp"`
+}
+
+// GetEvents fetches recent lifecycle audit events from Service 03
+func (c *Client) GetEvents(ctx context.Context, limit int) ([]LifecycleEvent, error) {
+	if limit <= 0 {
+		limit = 20
+	}
+	path := "/api/v1/events?limit=" + strconv.Itoa(limit)
+	req, err := c.newRequest(ctx, http.MethodGet, path, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	resp, err := c.httpClient.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("failed to fetch events from orchestrator: %w", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(resp.Body)
+		return nil, fmt.Errorf("orchestrator events failed (HTTP %d): %s", resp.StatusCode, string(body))
+	}
+
+	var wrapper struct {
+		Events []LifecycleEvent `json:"events"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&wrapper); err != nil {
+		return nil, fmt.Errorf("failed to decode events: %w", err)
+	}
+
+	return wrapper.Events, nil
+}

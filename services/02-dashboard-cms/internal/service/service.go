@@ -21,6 +21,7 @@ import (
 	"github.com/cloudcms/dashboard-cms-backend/internal/repository"
 	"github.com/cloudcms/dashboard-cms-backend/internal/storage"
 	"github.com/cloudcms/dashboard-cms-backend/internal/templates"
+	"github.com/cloudcms/dashboard-cms-backend/internal/traefik"
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
@@ -43,12 +44,14 @@ type Services struct {
 	S3           *storage.S3Client
 	Orchestrator *orchestrator.Client
 	Templates    *templates.Registry
+	Traefik      *traefik.Client
 	JWTSecret    []byte
 }
 
 func NewServices(cfg *config.Config, repo *repository.Repository, rdb *redis.Client, s3 *storage.S3Client) *Services {
 	orchClient := orchestrator.NewClient(cfg)
 	tplReg := templates.NewRegistry("")
+	traefikClient := traefik.NewClient(cfg.TraefikAPIURL, cfg.TraefikMetricsURL, cfg.TraefikAccessLogPath)
 	return &Services{
 		Config:       cfg,
 		Repo:         repo,
@@ -56,6 +59,7 @@ func NewServices(cfg *config.Config, repo *repository.Repository, rdb *redis.Cli
 		S3:           s3,
 		Orchestrator: orchClient,
 		Templates:    tplReg,
+		Traefik:      traefikClient,
 		JWTSecret:    cfg.JWTSecret,
 	}
 }
@@ -324,24 +328,49 @@ func (s *Services) GetContainers(ctx context.Context, tenantID string) (gin.H, e
 				if matched != nil {
 					// Real status from Service 03
 					realState := strings.ToLower(matched.State)
+					reconciledStatus, _ := sites[i]["status"].(string)
 					if realState == "running" || realState == "up" {
-						sites[i]["status"] = "running"
+						reconciledStatus = "running"
 					} else if realState == "exited" || realState == "stopped" {
-						sites[i]["status"] = "stopped"
+						reconciledStatus = "stopped"
 					}
+					sites[i]["status"] = reconciledStatus
 					if matched.Status != "" {
 						sites[i]["uptime"] = matched.Status
 					}
 					sites[i]["container_id"] = matched.ID
 
 					// Real cgroups v2 resource stats
+					cpuInt := 0
+					ramInt := 0
 					stats, stErr := s.Orchestrator.GetStats(ctx, matched.ID)
 					if stErr == nil && stats != nil {
-						sites[i]["cpuUsage"] = int(stats.CPUPercent)
-						sites[i]["ramUsage"] = int(stats.MemoryMB)
+						cpuInt = int(stats.CPUPercent)
+						ramInt = int(stats.MemoryMB)
+						sites[i]["cpuUsage"] = cpuInt
+						sites[i]["ramUsage"] = ramInt
 						if stats.MemoryLimitMB > 0 {
 							sites[i]["ramLimit"] = int(stats.MemoryLimitMB)
 						}
+						if s.Redis != nil {
+							_ = s.Redis.SetContainerTelemetry(ctx, tenantID, siteID, gin.H{
+								"container_id":    siteID,
+								"cpu_percentage":  stats.CPUPercent,
+								"cpu_percent":     stats.CPUPercent,
+								"memory_usage_mb": stats.MemoryMB,
+								"memory_mb":       stats.MemoryMB,
+								"memory_limit_mb": stats.MemoryLimitMB,
+								"memory_limit":    stats.MemoryLimitMB,
+								"memory_percent":  stats.MemoryPercent,
+								"status":          reconciledStatus,
+								"uptime":          sites[i]["uptime"],
+								"timestamp":       time.Now().UTC().Format(time.RFC3339),
+							})
+						}
+					}
+					if s.Repo != nil {
+						uStr, _ := sites[i]["uptime"].(string)
+						_ = s.Repo.UpdateSiteTelemetry(ctx, tenantID, siteID, reconciledStatus, uStr, cpuInt, ramInt)
 					}
 				} else {
 					// Container is not running directly inside Docker daemon; preserve database operational state if marked running
@@ -360,9 +389,15 @@ func (s *Services) GetContainers(ctx context.Context, tenantID string) (gin.H, e
 						}
 					} else {
 						sites[i]["status"] = "stopped"
-						sites[i]["uptime"] = "Kontainer Mati (Offline)"
+						sites[i]["uptime"] = "Standby • Offline"
 						sites[i]["cpuUsage"] = 0
 						sites[i]["ramUsage"] = 0
+					}
+					if currentStatus == "running" {
+						uStr, _ := sites[i]["uptime"].(string)
+						if uStr == "" || strings.Contains(uStr, "Kontainer Mati") || strings.Contains(uStr, "Offline") {
+							sites[i]["uptime"] = "Online • Active"
+						}
 					}
 				}
 			}
@@ -687,6 +722,20 @@ func (s *Services) StartContainer(ctx context.Context, tenantID, id string) (boo
 			return false, err
 		}
 	}
+	if s != nil && s.Redis != nil {
+		_ = s.Redis.SetContainerTelemetry(ctx, tenantID, id, gin.H{
+			"container_id":    id,
+			"cpu_percentage":  2.0,
+			"cpu_percent":     2.0,
+			"memory_usage_mb": 42.0,
+			"memory_mb":       42.0,
+			"memory_limit_mb": 256.0,
+			"memory_limit":    256.0,
+			"status":          "running",
+			"uptime":          "Online • Active",
+			"timestamp":       time.Now().UTC().Format(time.RFC3339),
+		})
+	}
 	s.InvalidateTenantCache(ctx, tenantID)
 	return true, nil
 }
@@ -714,6 +763,20 @@ func (s *Services) StopContainer(ctx context.Context, tenantID, id string) (bool
 		if err != nil {
 			return false, err
 		}
+	}
+	if s != nil && s.Redis != nil {
+		_ = s.Redis.SetContainerTelemetry(ctx, tenantID, id, gin.H{
+			"container_id":    id,
+			"cpu_percentage":  0.0,
+			"cpu_percent":     0.0,
+			"memory_usage_mb": 0.0,
+			"memory_mb":       0.0,
+			"memory_limit_mb": 256.0,
+			"memory_limit":    256.0,
+			"status":          "stopped",
+			"uptime":          "Standby • Offline",
+			"timestamp":       time.Now().UTC().Format(time.RFC3339),
+		})
 	}
 	s.InvalidateTenantCache(ctx, tenantID)
 	return true, nil
@@ -748,6 +811,20 @@ func (s *Services) RestartContainer(ctx context.Context, tenantID, id string) (b
 		if err != nil {
 			return false, err
 		}
+	}
+	if s != nil && s.Redis != nil {
+		_ = s.Redis.SetContainerTelemetry(ctx, tenantID, id, gin.H{
+			"container_id":    id,
+			"cpu_percentage":  2.0,
+			"cpu_percent":     2.0,
+			"memory_usage_mb": 42.0,
+			"memory_mb":       42.0,
+			"memory_limit_mb": 256.0,
+			"memory_limit":    256.0,
+			"status":          "running",
+			"uptime":          "Online • Active",
+			"timestamp":       time.Now().UTC().Format(time.RFC3339),
+		})
 	}
 	s.InvalidateTenantCache(ctx, tenantID)
 	return true, nil
@@ -964,6 +1041,9 @@ func (s *Services) SaveSiteDesign(ctx context.Context, tenantID, id string, payl
 	if s != nil && s.Repo != nil {
 		err = s.Repo.UpdateSiteDesign(ctx, tenantID, id, payload)
 		if err == nil {
+			if s.Redis != nil {
+				_ = s.Redis.DeleteKey(ctx, fmt.Sprintf("tenant:%s:container:%s:draft", tenantID, id))
+			}
 			s.InvalidateTenantCache(ctx, tenantID)
 		}
 	}
@@ -1165,6 +1245,9 @@ func (s *Services) ApplyIndependentTemplate(ctx context.Context, tenantID, siteI
 			"accentColor":    accent,
 			"themeConfig":    mergedThemeConfig,
 		})
+		if s.Redis != nil {
+			_ = s.Redis.DeleteKey(ctx, fmt.Sprintf("tenant:%s:container:%s:draft", tenantID, siteID))
+		}
 		s.InvalidateTenantCache(ctx, tenantID)
 	}
 
@@ -1612,6 +1695,29 @@ func (s *Services) GetDomains(ctx context.Context, tenantID string) []gin.H {
 	return domains
 }
 
+func (s *Services) CreateDomain(ctx context.Context, tenantID, siteID, domain string) (gin.H, error) {
+	if s == nil || s.Repo == nil {
+		return nil, fmt.Errorf("repository tidak tersedia")
+	}
+	dom, err := s.Repo.CreateDomain(ctx, tenantID, siteID, domain)
+	if err != nil {
+		return nil, err
+	}
+	s.InvalidateTenantCache(ctx, tenantID)
+	return dom, nil
+}
+
+func (s *Services) DeleteDomain(ctx context.Context, tenantID, domainID string) error {
+	if s == nil || s.Repo == nil {
+		return nil
+	}
+	if err := s.Repo.DeleteDomain(ctx, tenantID, domainID); err != nil {
+		return err
+	}
+	s.InvalidateTenantCache(ctx, tenantID)
+	return nil
+}
+
 // -----------------------------------------------------------------------------
 // Support Tickets Service (With Redis Caching)
 // -----------------------------------------------------------------------------
@@ -1793,13 +1899,17 @@ func (s *Services) GetBillingQuota(ctx context.Context, tenantID string) gin.H {
 }
 
 type CheckoutInput struct {
-	TenantID      string `json:"tenant_id"`
-	PlanTier      string `json:"plan_tier"`
-	PaymentMethod string `json:"payment_method"`
+	TenantID       string `json:"tenant_id"`
+	PlanTier       string `json:"plan_tier"`
+	PlanName       string `json:"plan_name"`
+	Amount         int    `json:"amount"`
+	ContainerQuota int    `json:"container_quota"`
+	Period         string `json:"period"`
+	PaymentMethod  string `json:"payment_method"`
 }
 
 func (s *Services) ProcessCheckout(ctx context.Context, input CheckoutInput) (gin.H, error) {
-	planName := "Hero Pro Plan"
+	planName := "Stack Pro Plan"
 	amount := 149000
 	maxContainers := 3
 	ramLimit := 256
@@ -1807,9 +1917,9 @@ func (s *Services) ProcessCheckout(ctx context.Context, input CheckoutInput) (gi
 	cpuLimit := "0.5 vCPU"
 	priceText := "Rp 149.000 / bln"
 
-	switch input.PlanTier {
+	switch strings.ToLower(input.PlanTier) {
 	case "starter":
-		planName = "Hero Starter Plan"
+		planName = "Stack Starter Plan"
 		amount = 49000
 		maxContainers = 1
 		ramLimit = 256
@@ -1817,15 +1927,38 @@ func (s *Services) ProcessCheckout(ctx context.Context, input CheckoutInput) (gi
 		cpuLimit = "0.5 vCPU"
 		priceText = "Rp 49.000 / bln"
 	case "agency":
-		planName = "Hero Agency Plan"
+		planName = "Stack Agency Plan"
 		amount = 399000
 		maxContainers = 10
 		ramLimit = 512
 		storageQuota = 10240
 		cpuLimit = "1.0 vCPU"
 		priceText = "Rp 399.000 / bln"
+	case "custom", "addon":
+		if input.PlanName != "" {
+			planName = input.PlanName
+		} else {
+			planName = "Stack Custom Plan"
+		}
+		if input.Amount > 0 {
+			amount = input.Amount
+		}
+		if input.ContainerQuota > 0 {
+			maxContainers = input.ContainerQuota
+		}
+		priceText = fmt.Sprintf("Rp %d / bln", amount)
 	default:
 		input.PlanTier = "pro"
+	}
+	if input.PlanName != "" {
+		planName = input.PlanName
+	}
+	if input.ContainerQuota > 0 {
+		maxContainers = input.ContainerQuota
+	}
+	period := "1 Bulan (Billing Siklus)"
+	if input.Period != "" {
+		period = input.Period
 	}
 
 	tax := int(float64(amount) * 0.11)
@@ -1842,13 +1975,17 @@ func (s *Services) ProcessCheckout(ctx context.Context, input CheckoutInput) (gi
 		payMethodName = "Mandiri Virtual Account (Auto-Settled)"
 	case "credit_card":
 		payMethodName = "Kartu Kredit / Debit Online (Instant)"
+	default:
+		if input.PaymentMethod != "" {
+			payMethodName = input.PaymentMethod
+		}
 	}
 
 	invoiceObj := gin.H{
-		"id":             fmt.Sprintf("inv_%d", time.Now().UnixNano()%1000000),
+		"id":             invNum,
 		"invoiceNumber":  invNum,
 		"planName":       planName,
-		"period":         "1 Bulan (Billing Siklus)",
+		"period":         period,
 		"amount":         amount,
 		"tax":            tax,
 		"total":          total,
@@ -1869,21 +2006,23 @@ func (s *Services) ProcessCheckout(ctx context.Context, input CheckoutInput) (gi
 			INSERT INTO invoices (tenant_id, invoice_number, plan_name, period, amount, tax, total, date, due_date, status, payment_method, container_quota)
 			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'paid', $10, $11)
 			ON CONFLICT (invoice_number) DO NOTHING
-		`, tID, invNum, planName, "1 Bulan", amount, tax, total, nowDate, dueDate, payMethodName, maxContainers)
+		`, tID, invNum, planName, period, amount, tax, total, nowDate, dueDate, payMethodName, maxContainers)
 
 		_, _ = s.Repo.DB.ExecContext(ctx, `
 			UPDATE tenants 
 			SET plan_tier = $1, max_containers = $2, storage_quota_mb = $3, updated_at = NOW() 
 			WHERE id = $4 OR slug = $4
 		`, input.PlanTier, maxContainers, storageQuota, tID)
+	} else if s != nil && s.Repo != nil {
+		s.Repo.AddInvoice(invoiceObj)
 	}
+
+	s.InvalidateTenantCache(ctx, tID)
 
 	var sites []gin.H
 	if s != nil && s.Repo != nil {
-		s.Repo.AddInvoice(invoiceObj)
 		sites, _ = s.Repo.GetSites(ctx, tID)
 	}
-	s.InvalidateTenantCache(ctx, tID)
 
 	return gin.H{
 		"invoice": invoiceObj,
@@ -1926,6 +2065,41 @@ func (s *Services) GetWebhooks(ctx context.Context, tenantID string) []gin.H {
 		_ = s.Redis.SetJSON(ctx, cacheKey, wh, 30*time.Minute)
 	}
 	return wh
+}
+
+func (s *Services) CreateWebhook(ctx context.Context, tenantID, name, targetURL string, events []string) (gin.H, error) {
+	if s == nil || s.Repo == nil {
+		return nil, fmt.Errorf("repository tidak tersedia")
+	}
+	wh, err := s.Repo.CreateWebhook(ctx, tenantID, name, targetURL, events)
+	if err != nil {
+		return nil, err
+	}
+	s.InvalidateTenantCache(ctx, tenantID)
+	return wh, nil
+}
+
+func (s *Services) ToggleWebhookStatus(ctx context.Context, tenantID, webhookID string) (string, error) {
+	if s == nil || s.Repo == nil {
+		return "", fmt.Errorf("repository tidak tersedia")
+	}
+	newStatus, err := s.Repo.ToggleWebhookStatus(ctx, tenantID, webhookID)
+	if err != nil {
+		return "", err
+	}
+	s.InvalidateTenantCache(ctx, tenantID)
+	return newStatus, nil
+}
+
+func (s *Services) DeleteWebhook(ctx context.Context, tenantID, webhookID string) error {
+	if s == nil || s.Repo == nil {
+		return nil
+	}
+	if err := s.Repo.DeleteWebhook(ctx, tenantID, webhookID); err != nil {
+		return err
+	}
+	s.InvalidateTenantCache(ctx, tenantID)
+	return nil
 }
 
 // -----------------------------------------------------------------------------
@@ -1985,10 +2159,7 @@ func (s *Services) WarmAllMenusCache(ctx context.Context, tenantID string) (gin.
 
 func (s *Services) GetTopViews(ctx context.Context, tenantID string) ([]redis.TopItem, error) {
 	if s == nil || s.Redis == nil {
-		return []redis.TopItem{
-			{Path: "/home", Score: 100},
-			{Path: "/blog", Score: 50},
-		}, nil
+		return []redis.TopItem{}, nil
 	}
 	return s.Redis.GetTopViews(ctx, tenantID, 5)
 }

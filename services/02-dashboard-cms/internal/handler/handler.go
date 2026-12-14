@@ -663,6 +663,39 @@ func (h *Handler) ListDomains(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"domains": h.Services.GetDomains(c.Request.Context(), getTenantID(c))})
 }
 
+type CreateDomainPayload struct {
+	Domain      string `json:"domain" binding:"required"`
+	ContainerID string `json:"containerId"`
+	SiteID      string `json:"siteId"`
+}
+
+func (h *Handler) CreateDomain(c *gin.Context) {
+	var req CreateDomainPayload
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Nama domain wajib diisi"})
+		return
+	}
+	siteID := req.ContainerID
+	if siteID == "" {
+		siteID = req.SiteID
+	}
+	dom, err := h.Services.CreateDomain(c.Request.Context(), getTenantID(c), siteID, req.Domain)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusCreated, gin.H{"domain": dom})
+}
+
+func (h *Handler) DeleteDomain(c *gin.Context) {
+	id := c.Param("id")
+	if err := h.Services.DeleteDomain(c.Request.Context(), getTenantID(c), id); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus domain: " + err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"status": "deleted", "id": id})
+}
+
 // -----------------------------------------------------------------------------
 // Tickets
 // -----------------------------------------------------------------------------
@@ -749,6 +782,45 @@ func (h *Handler) CheckoutPlan(c *gin.Context) {
 
 func (h *Handler) ListWebhooks(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"webhooks": h.Services.GetWebhooks(c.Request.Context(), getTenantID(c))})
+}
+
+type CreateWebhookPayload struct {
+	Name   string   `json:"name" binding:"required"`
+	URL    string   `json:"url" binding:"required"`
+	Events []string `json:"events"`
+}
+
+func (h *Handler) CreateWebhook(c *gin.Context) {
+	var req CreateWebhookPayload
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Nama dan URL webhook wajib diisi"})
+		return
+	}
+	wh, err := h.Services.CreateWebhook(c.Request.Context(), getTenantID(c), req.Name, req.URL, req.Events)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mendaftarkan webhook: " + err.Error()})
+		return
+	}
+	c.JSON(http.StatusCreated, gin.H{"webhook": wh})
+}
+
+func (h *Handler) ToggleWebhook(c *gin.Context) {
+	id := c.Param("id")
+	newStatus, err := h.Services.ToggleWebhookStatus(c.Request.Context(), getTenantID(c), id)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"id": id, "status": newStatus})
+}
+
+func (h *Handler) DeleteWebhook(c *gin.Context) {
+	id := c.Param("id")
+	if err := h.Services.DeleteWebhook(c.Request.Context(), getTenantID(c), id); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus webhook: " + err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"status": "deleted", "id": id})
 }
 
 // -----------------------------------------------------------------------------

@@ -14,11 +14,11 @@ export const microserviceVersions: MicroserviceVersion[] = [
   {
     id: '02-dashboard-cms',
     name: 'Service 02: Dashboard Studio & Go BFF',
-    version: 'v1.46.0',
+    version: 'v1.48.0',
     serviceFolder: 'services/02-dashboard-cms',
     badge: 'Latest',
     stack: 'Vue 3 • Vite • Pinia • Go Gin (8085)',
-    lastUpdated: '16 November 2026',
+    lastUpdated: '14 Desember 2026',
     leadPic: 'Irgi & Rizal'
   },
   {
@@ -75,13 +75,145 @@ export const microserviceVersions: MicroserviceVersion[] = [
 
 export const changelogReleases: ChangelogRelease[] = [
   {
+    version: 'v1.48.0',
+    service: '02-dashboard-cms',
+    serviceName: 'Service 02: Dashboard Studio & Go BFF',
+    releaseDate: '14 Desember 2026',
+    title: 'Audit & Sinkronisasi 1:1 PostgreSQL, Redis, Go BFF, dan Seluruh Menu Frontend',
+    summary: 'Memastikan konsistensi penuh 1:1 antara database PostgreSQL, cache/telemetri Redis, dan state frontend di seluruh menu studio (Kontainer, Editor, Media, Domain, Tiket, Tagihan/Faktur, dan Webhooks).',
+    badge: 'Latest',
+    author: 'HeroCMS Dev / AI Agent',
+    items: [
+      {
+        id: 'c-02dash-14800-1',
+        type: 'feature',
+        scope: 'Persistensi Domain & Webhook ke PostgreSQL + Invalidasi Redis',
+        description: 'Menambahkan endpoint POST/DELETE /api/domains dan POST/PATCH/DELETE /api/webhooks agar penambahan, toggle status, dan penghapusan di UI langsung tersimpan ke PostgreSQL serta menginvalidasi Redis secara otomatis.'
+      },
+      {
+        id: 'c-02dash-14800-2',
+        type: 'bugfix',
+        scope: 'Konsistensi Kuota, Storage, Lifecycle Kontainer & Billing',
+        description: 'Menghapus angka hardcoded usedStorage 120 MB pada GetBillingQuota dan dummy /home /blog pada GetTopViews, membersihkan seed kontainer legacy dari PostgreSQL, menyamakan nama paket Stack Starter/Pro/Agency, menyinkronkan status/CPU/RAM/uptime ke PostgreSQL & Redis saat Start/Stop/Restart/Polling, serta menghubungkan checkout di BillingPlanModule ke backend.'
+      },
+      {
+        id: 'c-02dash-14800-3',
+        type: 'improvement',
+        scope: 'Sinkronisasi State Frontend & Invalidasi Draft Redis',
+        description: 'Menghapus override status stopped paksa di hydrateFromCache, menyinkronkan userPlan dari /api/billing/quota pada fallback parallel fetch, memanggil persistDashboardState() pada setiap mutasi artikel/media/tiket/domain/webhook, serta membersihkan draft Redis usang saat SaveSiteDesign/ApplyIndependentTemplate.'
+      }
+    ]
+  },
+  {
+    version: 'v1.47.1',
+    service: '02-dashboard-cms',
+    serviceName: 'Service 02: Dashboard Studio & Go BFF',
+    releaseDate: '14 Desember 2026',
+    title: 'Grafik Trafik 24 Jam Apache ECharts & Sinkronisasi Status Kontainer Fleet',
+    summary: 'Mengganti grafik bar CSS statis dengan Apache ECharts Stacked Bar + Line Latensi p95, menambahkan 4 Mini KPI Strip dan empty state informatif, serta menyinkronkan daftar dan label uptime kontainer antara menu Situs & Kontainer Docker dengan Telemetri Fleet.',
+    badge: 'Stable',
+    author: 'HeroCMS Dev / AI Agent',
+    items: [
+      {
+        id: 'c-02dash-14701-1',
+        type: 'improvement',
+        scope: '24h Traffic Chart ECharts Upgrade (AnalyticsTelemetryModule.vue)',
+        description: 'Menghadirkan Stacked Bar interaktif (2xx Sukses, 3xx Cache, Error 4xx/5xx) dengan overlay kurva Latensi p95 (ms), 4 Mini KPI (Total Request, Jam Tersibuk, Peak RPS, Total Bandwidth), tooltip crosshair, dan empty state saat trafik masih 0.'
+      },
+      {
+        id: 'c-02dash-14701-2',
+        type: 'bugfix',
+        scope: 'Container List & Uptime Consistency (service.go, telemetry.go, ContainersModule.vue)',
+        description: 'Menyaring ID seed legacy pada extractSiteRows agar jumlah kontainer di Telemetri Fleet sama persis dengan Situs & Kontainer Docker, serta memperbaiki label Kontainer Mati (Offline) yang masih tampil pada kontainer berstatus Running.'
+      }
+    ]
+  },
+  {
+    version: 'v1.47.0',
+    service: '02-dashboard-cms',
+    serviceName: 'Service 02: Dashboard Studio & Go BFF',
+    releaseDate: '14 Desember 2026',
+    title: 'Produksi Telemetri Fleet & Analitik Real-Time dari Traefik v3 API, Prometheus & Access Log',
+    summary: 'Menggantikan generator data dummy pada menu Telemetri Fleet & Analitik Real-Time dengan integrasi langsung ke Traefik v3 REST API, Prometheus /metrics histogram (P50/P95/P99), JSON Access Log, PostgreSQL pool metrics, Redis INFO/ZSET, dan Service 03 Orchestrator.',
+    badge: 'Stable',
+    author: 'HeroCMS Dev / AI Agent',
+    items: [
+      {
+        id: 'c-02dash-14700-1',
+        type: 'feature',
+        scope: 'Traefik v3 Telemetry Client & Metrics Parser (internal/traefik/)',
+        description: 'Menambahkan klien Traefik REST API (/api/version, /api/overview, /api/http/routers, /api/http/services), parser Prometheus exposition format dengan perhitungan histogram_quantile (P50, P95, P99), serta tail reader JSON Access Log untuk breakdown HTTP 2xx/3xx/4xx/5xx/429, top path, dan klasifikasi perangkat/browser/protokol.'
+      },
+      {
+        id: 'c-02dash-14700-2',
+        type: 'feature',
+        scope: 'Fleet & Pod Telemetry BFF Endpoints (GET /api/analytics/fleet & /api/analytics/pod/:id)',
+        description: 'Menggabungkan data Traefik v3, statistik pool PostgreSQL, memori/hit-rate Redis INFO, serta cgroups v2 & event Kafka dari Service 03 ke dalam endpoint terautentikasi dengan indikator status sumber data (production/partial/offline).'
+      },
+      {
+        id: 'c-02dash-14700-3',
+        type: 'improvement',
+        scope: 'AnalyticsTelemetryModule, PodDetailAnalyticsView & Docker Compose',
+        description: 'Mengaktifkan Prometheus metrics (:8082) dan JSON access log (/var/log/traefik/access.log) di docker-compose.yml, menghubungkan frontend dengan polling 10 detik dan strip status konektivitas live, serta memperbaiki filter Semua Log dan skala dinamis grafik trafik 24 jam.'
+      }
+    ]
+  },
+  {
+    version: 'v1.46.2',
+    service: '02-dashboard-cms',
+    serviceName: 'Service 02: Dashboard Studio & Go BFF',
+    releaseDate: '9 Desember 2026',
+    title: 'Perbaikan Tata Letak Tabel & Grid Kontainer (ContainersModule)',
+    summary: 'Merapikan tampilan tabel Situs & Kontainer Docker agar tidak terpotong secara horizontal, menyingkat tampilan ID pod, serta menghapus tombol duplikat pada baris aksi.',
+    badge: 'Stable',
+    author: 'HeroCMS Dev / AI Agent',
+    items: [
+      {
+        id: 'c-02dash-14602-1',
+        type: 'bugfix',
+        scope: 'ContainersModule Table Layout & studio-master.css',
+        description: 'Menggunakan formatShortPodId pada metadata tabel, menghapus tombol Play duplikat di sebelah tombol Up saat status stopped, serta merapatkan padding dan min-width kolom .container-table-card agar seluruh tombol aksi dan baris Slot Kontainer tampil utuh tanpa terpotong.'
+      },
+      {
+        id: 'c-02dash-14602-2',
+        type: 'improvement',
+        scope: 'Maintenance Modal Visual Polish',
+        description: 'Menyederhanakan badge HTTP 503, menyamakan tinggi tombol footer Batal dan Aktifkan Maintenance (38px), menyeragamkan tinggi preset chip ETA (30px), serta menghilangkan resize handle textarea.'
+      },
+      {
+        id: 'c-02dash-14602-3',
+        type: 'improvement',
+        scope: 'ContentArticlesModule Modal Symmetry & Editor Shell',
+        description: 'Menyelaraskan tinggi select dan input (38px) dengan custom chevron, menghilangkan celah antara toolbar Markdown dan textarea melalui .markdown-editor-shell, serta menyamakan tinggi tombol footer Batal dan Simpan.'
+      }
+    ]
+  },
+  {
+    version: 'v1.46.1',
+    service: '02-dashboard-cms',
+    serviceName: 'Service 02: Dashboard Studio & Go BFF',
+    releaseDate: '9 Desember 2026',
+    title: 'Perapihan Struktur Middleware Go Backend (Modular Per-Middleware)',
+    summary: 'Memecah file monolitik internal/middleware/middleware.go menjadi 6 file terpisah sesuai tanggung jawab masing-masing (auth, cache, cors, csrf, rate_limit, security_headers) agar mengikuti standar industri Go.',
+    badge: 'Stable',
+    author: 'HeroCMS Dev / AI Agent',
+    items: [
+      {
+        id: 'c-02dash-14601-1',
+        type: 'improvement',
+        scope: 'Go Backend Middleware Modularization (internal/middleware/)',
+        description: 'Memisahkan SessionOrJWTAuth (auth.go), NoCache (cache.go), CORS (cors.go), CSRFProtection (csrf.go), RateLimiter (rate_limit.go), dan SecurityHeaders (security_headers.go) tanpa mengubah API kontrak package middleware.'
+      }
+    ]
+  },
+  {
     version: 'v1.46.0',
     service: '02-dashboard-cms',
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '16 November 2026',
     title: 'Transformasi Template Enterprise Corporate & Service Suite (Architectural Advisory & Premium Corporate Editorial)',
     summary: 'Membangun ulang pengalaman visual, arsitektur informasi 16 rute, sistem tipografi editorial (Lora & Plus Jakarta Sans self-hosted), aset fotografi & diagram topologi SVG, serta integrasi penuh Universal Visual CMS pada template perusahaan B2B (templates/enterprise).',
-    badge: 'Latest',
+    badge: 'Stable',
     author: 'HeroCMS Dev / AI Agent',
     items: [
       {
