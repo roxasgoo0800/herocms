@@ -215,12 +215,50 @@ func SetupRouter(cfg *config.Config, repo *repository.Repository, rdb *redis.Cli
 		// Headless Public API v1 (Protected by Scoped Personal Access Tokens)
 		v1 := api.Group("/v1")
 		{
+			// Content & Pages
 			v1.GET("/content/articles", middleware.RequirePATScope(h.Services, "content:read"), h.HeadlessListArticles)
 			v1.GET("/content/articles/:slug", middleware.RequirePATScope(h.Services, "content:read"), h.HeadlessGetArticleBySlug)
-			v1.POST("/leads/submit", middleware.RequirePATScope(h.Services, "leads:write"), h.HeadlessSubmitLead)
+			v1.POST("/content/articles", middleware.RequirePATScope(h.Services, "content:write"), h.CreateArticle)
+			v1.PUT("/content/articles/:id", middleware.RequirePATScope(h.Services, "content:write"), h.UpdateArticle)
+			v1.DELETE("/content/articles/:id", middleware.RequirePATScope(h.Services, "content:delete"), h.DeleteArticle)
+			v1.GET("/content/pages", middleware.RequirePATScope(h.Services, "pages:read"), h.ListPages)
+			v1.POST("/content/pages", middleware.RequirePATScope(h.Services, "pages:write"), h.CreatePage)
+			v1.PUT("/content/pages/:id", middleware.RequirePATScope(h.Services, "pages:write"), h.UpdatePage)
+
+			// Leads CRM
 			v1.GET("/leads", middleware.RequirePATScope(h.Services, "leads:read"), h.HeadlessListLeads)
+			v1.POST("/leads/submit", middleware.RequirePATScope(h.Services, "leads:write"), h.HeadlessSubmitLead)
+
+			// Media & CDN Assets
 			v1.GET("/media/assets", middleware.RequirePATScope(h.Services, "media:read"), h.HeadlessListAssets)
+			v1.POST("/media/assets/upload", middleware.RequirePATScope(h.Services, "media:upload"), h.UploadAsset)
+			v1.DELETE("/media/assets/:id", middleware.RequirePATScope(h.Services, "media:delete"), h.DeleteAsset)
+
+			// Telemetry, Analytics & 08-Logs
 			v1.GET("/telemetry/overview", middleware.RequirePATScope(h.Services, "telemetry:read"), h.HeadlessTelemetryOverview)
+			v1.POST("/telemetry/hit", middleware.RequirePATScope(h.Services, "telemetry:write"), h.RecordHit)
+			v1.GET("/logs/query", middleware.RequirePATScope(h.Services, "logs:read"), h.GetCentralizedLogs)
+
+			// Support Tickets
+			v1.GET("/tickets", middleware.RequirePATScope(h.Services, "tickets:read"), h.ListTickets)
+			v1.POST("/tickets", middleware.RequirePATScope(h.Services, "tickets:write"), h.CreateTicket)
+			v1.POST("/tickets/:id/messages", middleware.RequirePATScope(h.Services, "tickets:write"), h.AddTicketMessage)
+
+			// Custom Domains & SSL
+			v1.GET("/domains", middleware.RequirePATScope(h.Services, "domains:read"), h.ListDomains)
+			v1.POST("/domains", middleware.RequirePATScope(h.Services, "domains:write"), h.CreateDomain)
+
+			// Webhooks & Deliveries
+			v1.GET("/webhooks", middleware.RequirePATScope(h.Services, "webhooks:read"), h.ListWebhooks)
+			v1.GET("/webhooks/deliveries", middleware.RequirePATScope(h.Services, "webhooks:read"), h.ListWebhookDeliveries)
+			v1.POST("/webhooks", middleware.RequirePATScope(h.Services, "webhooks:manage"), h.CreateWebhook)
+			v1.PATCH("/webhooks/:id", middleware.RequirePATScope(h.Services, "webhooks:manage"), h.ToggleWebhook)
+
+			// Container Status & Safe CI/CD Deploy (No Delete / No Billing)
+			v1.GET("/containers", middleware.RequirePATScope(h.Services, "containers:read"), h.ListContainers)
+			v1.GET("/containers/:id/stats", middleware.RequirePATScope(h.Services, "containers:read"), h.GetContainerStats)
+			v1.POST("/containers/:id/restart", middleware.RequirePATScope(h.Services, "containers:deploy"), h.RestartContainer)
+			v1.POST("/containers/:id/apply-template", middleware.RequirePATScope(h.Services, "containers:deploy"), h.ApplyContainerTemplate)
 		}
 	}
 

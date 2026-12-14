@@ -340,7 +340,31 @@ export const availablePatScopes: PatScopeDefinition[] = [
     category: 'content',
     categoryLabel: 'Konten & Headless CMS',
     action: 'write',
-    description: 'Membuat draft artikel baru, update isi artikel, dan mengelola tag dari aplikasi eksternal.'
+    description: 'Membuat artikel baru, memperbarui isi artikel, dan mengelola tag dari aplikasi eksternal.'
+  },
+  {
+    id: 'content:delete',
+    name: 'Hapus / Arsipkan Artikel',
+    category: 'content',
+    categoryLabel: 'Konten & Headless CMS',
+    action: 'write',
+    description: 'Menghapus atau merotasi artikel CMS melalui pipeline sinkronisasi eksternal.'
+  },
+  {
+    id: 'pages:read',
+    name: 'Baca Struktur Halaman & Rute CMS',
+    category: 'content',
+    categoryLabel: 'Konten & Headless CMS',
+    action: 'read',
+    description: 'Mengambil daftar halaman rute statis (/about, /pricing, dll) dan metadata SEO untuk SSG.'
+  },
+  {
+    id: 'pages:write',
+    name: 'Buat & Perbarui Halaman Rute',
+    category: 'content',
+    categoryLabel: 'Konten & Headless CMS',
+    action: 'write',
+    description: 'Membuat dan menyunting konten halaman rute CMS secara terprogram dari CLI/n8n.'
   },
   // Formulir & Leads CRM
   {
@@ -376,14 +400,38 @@ export const availablePatScopes: PatScopeDefinition[] = [
     action: 'upload',
     description: 'Mengunggah file media (PNG, JPG, WebP, SVG, PDF) langsung ke bucket penyimpanan S3.'
   },
-  // Telemetri & Analitik
+  {
+    id: 'media:delete',
+    name: 'Hapus Aset Media S3',
+    category: 'media',
+    categoryLabel: 'Media Assets & CDN S3',
+    action: 'write',
+    description: 'Membersihkan atau merotasi file media lama di bucket MinIO S3 tenant secara otomatis.'
+  },
+  // Telemetri, Analitik & Observabilitas Log
   {
     id: 'telemetry:read',
     name: 'Baca Ringkasan Metrik & Pageviews',
     category: 'telemetry',
-    categoryLabel: 'Telemetri & Analitik',
+    categoryLabel: 'Telemetri, Analitik & Logs (08-Logs)',
     action: 'read',
     description: 'Membaca statistik hit rate harian, total tayangan halaman (pageviews), dan rata-rata TTFB latency.'
+  },
+  {
+    id: 'telemetry:write',
+    name: 'Kirim Hit Pageview Eksternal',
+    category: 'telemetry',
+    categoryLabel: 'Telemetri, Analitik & Logs (08-Logs)',
+    action: 'write',
+    description: 'Mencatat hit pageview dari situs Jamstack eksternal ke Redis ZSET analytics tanpa cookie sesi.'
+  },
+  {
+    id: 'logs:read',
+    name: 'Baca Log Kontainer & Traefik (08-Logs)',
+    category: 'telemetry',
+    categoryLabel: 'Telemetri, Analitik & Logs (08-Logs)',
+    action: 'read',
+    description: 'Mengambil stream log Grafana Loki + Alloy (Docker stdout/stderr & Traefik JSON) untuk monitoring/SIEM.'
   },
   // Pusat Bantuan
   {
@@ -393,6 +441,65 @@ export const availablePatScopes: PatScopeDefinition[] = [
     categoryLabel: 'Pusat Bantuan & Support',
     action: 'read',
     description: 'Melihat status tiket pertanyaan teknis, riwayat percakapan, dan SLA tanggapan tim support.'
+  },
+  {
+    id: 'tickets:write',
+    name: 'Buat & Balas Tiket Bantuan',
+    category: 'tickets',
+    categoryLabel: 'Pusat Bantuan & Support',
+    action: 'write',
+    description: 'Membuat tiket support atau mengirim balasan otomatis dari bot/helpdesk eksternal.'
+  },
+  // Custom Domains & SSL
+  {
+    id: 'domains:read',
+    name: 'Baca Daftar Domain & Status SSL',
+    category: 'domains',
+    categoryLabel: 'Custom Domain & SSL Edge',
+    action: 'read',
+    description: 'Memeriksa daftar custom domain terhubung, record DNS CNAME, dan status sertifikat TLS.'
+  },
+  {
+    id: 'domains:write',
+    name: 'Daftarkan Custom Domain Baru',
+    category: 'domains',
+    categoryLabel: 'Custom Domain & SSL Edge',
+    action: 'write',
+    description: 'Menambahkan custom domain secara terprogram saat onboarding klien agency.'
+  },
+  // Webhooks
+  {
+    id: 'webhooks:read',
+    name: 'Baca Endpoint & Delivery Logs Webhook',
+    category: 'webhooks',
+    categoryLabel: 'Webhooks & Delivery Telemetry',
+    action: 'read',
+    description: 'Melihat daftar webhook terdaftar serta riwayat status HTTP & payload pengiriman.'
+  },
+  {
+    id: 'webhooks:manage',
+    name: 'Kelola / Jeda Endpoint Webhook',
+    category: 'webhooks',
+    categoryLabel: 'Webhooks & Delivery Telemetry',
+    action: 'write',
+    description: 'Mendaftarkan atau menjeda endpoint webhook secara otomatis lewat skrip CI/CD (tetap terlindung Anti-SSRF).'
+  },
+  // Containers & CI/CD Deploy (Safe Ops)
+  {
+    id: 'containers:read',
+    name: 'Pantau Status & Metrik Kontainer',
+    category: 'containers',
+    categoryLabel: 'Kontainer & CI/CD Deploy',
+    action: 'read',
+    description: 'Melihat daftar situs, status container, serta statistik CPU/RAM real-time untuk status page atau monitor.'
+  },
+  {
+    id: 'containers:deploy',
+    name: 'Restart & Deploy Template CI/CD',
+    category: 'containers',
+    categoryLabel: 'Kontainer & CI/CD Deploy',
+    action: 'write',
+    description: 'Memicu restart atau penerapan template ke kontainer aktif dari GitHub Actions (tanpa izin hapus kontainer).'
   }
 ];
 

@@ -518,25 +518,37 @@ const scopeCategories: Array<{ id: PatScopeCategory; label: string; icon: any }>
   { id: 'content', label: 'Konten Editorial & Halaman (Headless)', icon: FileText },
   { id: 'leads', label: 'Formulir & Prospek Masuk (Leads)', icon: Layers },
   { id: 'media', label: 'Media CDN & S3 Storage', icon: ExternalLink },
-  { id: 'telemetry', label: 'Telemetri & Analitik Kunjungan', icon: Activity },
-  { id: 'tickets', label: 'Pusat Bantuan & Support', icon: ShieldCheck }
+  { id: 'telemetry', label: 'Telemetri, Analitik & Logs (08-Logs)', icon: Activity },
+  { id: 'tickets', label: 'Pusat Bantuan & Support', icon: ShieldCheck },
+  { id: 'domains', label: 'Custom Domain & SSL Edge', icon: Globe },
+  { id: 'webhooks', label: 'Webhooks & Delivery Telemetry', icon: Webhook },
+  { id: 'containers', label: 'Kontainer & CI/CD Deploy (Aman)', icon: Zap }
 ];
 
 // Quick Scope Presets for PAT Generation
-type PatPresetType = 'jamstack' | 'writer' | 'leads' | 'all' | 'custom';
+type PatPresetType = 'jamstack' | 'writer' | 'leads' | 'cmsfull' | 'cicd' | 'all' | 'custom';
 const activePatPreset = ref<PatPresetType>('jamstack');
 
 const applyPatPreset = (preset: PatPresetType) => {
   activePatPreset.value = preset;
   switch (preset) {
     case 'jamstack':
-      newPatForm.value.selectedScopes = ['content:read', 'media:read'];
+      newPatForm.value.selectedScopes = ['content:read', 'pages:read', 'media:read'];
       break;
     case 'writer':
-      newPatForm.value.selectedScopes = ['content:read', 'content:write', 'media:read', 'media:upload'];
+      newPatForm.value.selectedScopes = ['content:read', 'content:write', 'pages:read', 'pages:write', 'media:read', 'media:upload'];
       break;
     case 'leads':
-      newPatForm.value.selectedScopes = ['leads:read', 'leads:write'];
+      newPatForm.value.selectedScopes = ['leads:read', 'leads:write', 'telemetry:write'];
+      break;
+    case 'cmsfull':
+      newPatForm.value.selectedScopes = [
+        'content:read', 'content:write', 'pages:read', 'pages:write',
+        'media:read', 'media:upload', 'leads:read', 'leads:write', 'telemetry:write'
+      ];
+      break;
+    case 'cicd':
+      newPatForm.value.selectedScopes = ['containers:read', 'containers:deploy', 'domains:read', 'logs:read', 'telemetry:read'];
       break;
     case 'all':
       newPatForm.value.selectedScopes = patScopes.value.map(s => s.id);
@@ -779,7 +791,7 @@ const copyActiveSnippet = () => {
       <div>
         <h1 class="page-title">Webhooks Notifikasi & Scoped API Access</h1>
         <p class="page-desc">
-          Kelola Personal Access Tokens (PAT) dengan hak akses terbatas untuk integrasi Headless CMS, serta webhook event notifikasi keluar (Discord, Slack, Zapier). Tanpa akses lifecycle kontainer demi keamanan.
+          Kelola Personal Access Tokens (PAT) dengan 21 cakupan izin granular (CMS, Media, Leads, Telemetri & Logs, Domain, Webhook, hingga CI/CD Deploy aman tanpa hapus kontainer atau billing), serta webhook notifikasi Anti-SSRF.
         </p>
       </div>
       <div class="header-actions">
@@ -1273,9 +1285,14 @@ const copyActiveSnippet = () => {
           >
             <option value="/api/v1/content/articles">GET /api/v1/content/articles (Daftar Artikel)</option>
             <option value="/api/v1/content/articles/{slug}">GET /api/v1/content/articles/{slug} (Detail Artikel)</option>
+            <option value="/api/v1/content/pages">GET /api/v1/content/pages (Daftar Halaman Rute)</option>
             <option value="/api/v1/leads/submit">POST /api/v1/leads/submit (Submit Formulir Prospek)</option>
             <option value="/api/v1/media/assets">GET /api/v1/media/assets (Media & CDN URLs)</option>
             <option value="/api/v1/telemetry/overview">GET /api/v1/telemetry/overview (Telemetri Situs)</option>
+            <option value="/api/v1/logs/query">GET /api/v1/logs/query (Log Terpusat 08-Logs)</option>
+            <option value="/api/v1/domains">GET /api/v1/domains (Custom Domain & SSL)</option>
+            <option value="/api/v1/webhooks">GET /api/v1/webhooks (Daftar Webhook)</option>
+            <option value="/api/v1/containers">GET /api/v1/containers (Status & Metrik Kontainer)</option>
           </select>
 
           <select v-model="playgroundSelectedToken" class="playground-token-picker" title="Pilih Personal Access Token untuk otentikasi">
@@ -1471,7 +1488,7 @@ const copyActiveSnippet = () => {
                   @click="applyPatPreset('jamstack')"
                 >
                   <FileText :size="12" />
-                  <span>Jamstack Reader (2 scope)</span>
+                  <span>Jamstack Reader (3 scope)</span>
                 </button>
                 <button
                   type="button"
@@ -1480,7 +1497,7 @@ const copyActiveSnippet = () => {
                   @click="applyPatPreset('writer')"
                 >
                   <Key :size="12" />
-                  <span>Content Writer (4 scope)</span>
+                  <span>Content & Pages (6 scope)</span>
                 </button>
                 <button
                   type="button"
@@ -1489,7 +1506,25 @@ const copyActiveSnippet = () => {
                   @click="applyPatPreset('leads')"
                 >
                   <Layers :size="12" />
-                  <span>Lead Collector (2 scope)</span>
+                  <span>Leads & Analytics (3 scope)</span>
+                </button>
+                <button
+                  type="button"
+                  class="btn-pat-preset-pill"
+                  :class="{ active: activePatPreset === 'cmsfull' }"
+                  @click="applyPatPreset('cmsfull')"
+                >
+                  <Sparkles :size="12" />
+                  <span>Full Headless & CRM (9 scope)</span>
+                </button>
+                <button
+                  type="button"
+                  class="btn-pat-preset-pill"
+                  :class="{ active: activePatPreset === 'cicd' }"
+                  @click="applyPatPreset('cicd')"
+                >
+                  <Zap :size="12" />
+                  <span>CI/CD & Observability (5 scope)</span>
                 </button>
                 <button
                   type="button"
@@ -1498,7 +1533,7 @@ const copyActiveSnippet = () => {
                   @click="applyPatPreset('all')"
                 >
                   <CheckCircle2 :size="12" />
-                  <span>Semua Izin (Full Access)</span>
+                  <span>Semua Izin ({{ patScopes.length }} scope)</span>
                 </button>
               </div>
             </div>

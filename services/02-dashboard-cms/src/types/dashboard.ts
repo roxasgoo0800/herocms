@@ -256,7 +256,15 @@ export interface CustomDomainItem {
   addedDate: string;
 }
 
-export type PatScopeCategory = 'content' | 'leads' | 'media' | 'telemetry' | 'tickets';
+export type PatScopeCategory =
+  | 'content'
+  | 'leads'
+  | 'media'
+  | 'telemetry'
+  | 'tickets'
+  | 'domains'
+  | 'webhooks'
+  | 'containers';
 
 export interface PatScopeDefinition {
   id: string;

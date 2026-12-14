@@ -229,4 +229,35 @@ func TestHeadlessAPI_PATAuthScopesAndWebhookSSRF(t *testing.T) {
 	if revArtW.Code != http.StatusUnauthorized {
 		t.Fatalf("expected 401 after PAT revoke, got %d", revArtW.Code)
 	}
+
+	// 7. Expanded CI/CD & Observability scopes (containers:read, domains:read, logs:read, pages:read, webhooks:read)
+	_, cicdRawToken, err := svc.CreateAPIKey(
+		artReq.Context(),
+		"99420000-0000-0000-0000-000000009942",
+		"CI/CD & Observability",
+		[]string{"containers:read", "domains:read", "logs:read", "pages:read", "webhooks:read"},
+		"90 Hari",
+	)
+	if err != nil {
+		t.Fatalf("expected expanded CI/CD scopes to be accepted, got %v", err)
+	}
+
+	for _, ep := range []string{"/api/v1/containers", "/api/v1/domains", "/api/v1/logs/query", "/api/v1/content/pages", "/api/v1/webhooks"} {
+		r := httptest.NewRequest(http.MethodGet, ep, nil)
+		r.Header.Set("Authorization", "Bearer "+cicdRawToken)
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, r)
+		if w.Code != http.StatusOK {
+			t.Fatalf("expected 200 on %s with expanded scope, got %d (%s)", ep, w.Code, w.Body.String())
+		}
+	}
+
+	// Verify containers:deploy is still denied (403) when token only has containers:read
+	deployReq := httptest.NewRequest(http.MethodPost, "/api/v1/containers/site_1/restart", nil)
+	deployReq.Header.Set("Authorization", "Bearer "+cicdRawToken)
+	deployW := httptest.NewRecorder()
+	router.ServeHTTP(deployW, deployReq)
+	if deployW.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 on containers:deploy without deploy scope, got %d", deployW.Code)
+	}
 }

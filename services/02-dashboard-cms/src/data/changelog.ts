@@ -14,7 +14,7 @@ export const microserviceVersions: MicroserviceVersion[] = [
   {
     id: '02-dashboard-cms',
     name: 'Service 02: Dashboard Studio & Go BFF',
-    version: 'v1.50.0',
+    version: 'v1.51.0',
     serviceFolder: 'services/02-dashboard-cms',
     badge: 'Latest',
     stack: 'Vue 3 • Vite • Pinia • Go Gin (8085)',
@@ -75,13 +75,37 @@ export const microserviceVersions: MicroserviceVersion[] = [
 
 export const changelogReleases: ChangelogRelease[] = [
   {
+    version: 'v1.51.0',
+    service: '02-dashboard-cms',
+    serviceName: 'Service 02: Dashboard Studio & Go BFF',
+    releaseDate: '14 Desember 2026',
+    title: 'Ekspansi 21 Scopes PAT Granular, Endpoint Headless /api/v1/* & Preset CI/CD',
+    summary: 'Memperluas cakupan izin Scoped Personal Access Tokens dari 8 menjadi 21 scope granular di 8 kategori (Content & Pages, Media, Leads CRM, Telemetri & Logs 08-Logs, Tickets, Custom Domains, Webhooks, serta Status & CI/CD Deploy Kontainer aman tanpa hapus/billing), lengkap dengan preset baru di WebhooksApiModule.vue.',
+    badge: 'Latest',
+    author: 'HeroCMS Dev / AI Agent',
+    items: [
+      {
+        id: 'c-02dash-15100-1',
+        type: 'feature',
+        scope: '21 Scopes PAT Granular & Rute Headless API /api/v1/* (main.go, webhooks_pat.go)',
+        description: 'Menambahkan dukungan scope content:delete, pages:read/write, media:delete, telemetry:write, logs:read (terhubung ke 08-logs), tickets:write, domains:read/write, webhooks:read/manage, serta containers:read/deploy pada allowedScopes dan router /api/v1/*.'
+      },
+      {
+        id: 'c-02dash-15100-2',
+        type: 'improvement',
+        scope: 'Preset Cepat & API Playground Scope (WebhooksApiModule.vue, dashboard-seeds.ts)',
+        description: 'Menambahkan preset Full Headless & CRM (9 scope) dan CI/CD & Observability (5 scope) di modal PAT serta menambahkan endpoint pages, logs, domains, webhooks, dan containers pada Interactive REST API Playground.'
+      }
+    ]
+  },
+  {
     version: 'v1.50.0',
     service: '02-dashboard-cms',
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '14 Desember 2026',
     title: 'Production Webhooks Notifikasi (Anti-SSRF + HMAC-SHA256) & Scoped PAT Headless API v1',
     summary: 'Mengubah seluruh menu Webhooks Notifikasi & Scoped API Access menjadi 100% production berbasis PostgreSQL & Redis: penambahan API PAT ber-hash SHA-256, endpoint Headless REST API /api/v1/* terproteksi scope, serta Anti-SSRF Webhook Dispatcher bertanda tangan HMAC-SHA256 lengkap dengan riwayat webhook_deliveries real.',
-    badge: 'Latest',
+    badge: 'Stable',
     author: 'HeroCMS Dev / AI Agent',
     items: [
       {

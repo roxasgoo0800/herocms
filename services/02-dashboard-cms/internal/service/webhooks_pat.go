@@ -20,12 +20,25 @@ var (
 	allowedScopes   = []string{
 		"content:read",
 		"content:write",
+		"content:delete",
+		"pages:read",
+		"pages:write",
 		"leads:read",
 		"leads:write",
 		"media:read",
 		"media:upload",
+		"media:delete",
 		"telemetry:read",
+		"telemetry:write",
+		"logs:read",
 		"tickets:read",
+		"tickets:write",
+		"domains:read",
+		"domains:write",
+		"webhooks:read",
+		"webhooks:manage",
+		"containers:read",
+		"containers:deploy",
 	}
 )
 
