@@ -251,7 +251,7 @@ sleep 1
 # ------------------------------------------------------------------------------
 (
     cd "$DIR_DASHBOARD"
-    exec npm run dev
+    exec npm run dev </dev/null
 ) > >(sed -u "s/^/$PREFIX_DASH_UI/") 2>&1 &
 PID_DASH_UI=$!
 PIDS+=("$PID_DASH_UI")
