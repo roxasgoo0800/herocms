@@ -761,9 +761,9 @@
     "title": "UI Manajemen Webhook & Generator API Key (Modul 8: WebhooksApiModule.vue)",
     "category": "Studio Modul 8 (Webhooks & Integrasi API)",
     "service": "services/02-dashboard-cms/src/components/dashboard/WebhooksApiModule.vue",
-    "status": "progress",
+    "status": "completed",
     "priority": "P2 - MEDIUM",
-    "phase": "Ongoing (Tampilan Beres Dicentang)",
+    "phase": "Selesai (v1.50.0 Real PAT, Webhook & Live Delivery Inspector)",
     "lead": "Form pembuatan webhook endpoint untuk integrasi eksternal (n8n, Zapier, Discord), pemilihan trigger event, dan tabel riwayat pengiriman log.",
     "flowDesc": "Form Input Webhook URL -> Pilih Events -> Simpan -> Tampilkan di Tabel Webhook -> Uji Test Ping.",
     "flowDiagram": "[ Input Webhook URL ] ──( Pilih Event: post.published )──▶ [ Webhook Table ] ──▶ [ Test Ping ]",
@@ -782,11 +782,11 @@
       },
       {
         "text": "Integrasi Real Frontend: Tombol 'Kirim Uji Coba (Test Ping)' memanggil API dispatcher",
-        "done": false
+        "done": true
       },
       {
         "text": "Integrasi Real Frontend: Modal inspect detail request & response payload JSON",
-        "done": false
+        "done": true
       }
     ],
     "codeFile": "services/02-dashboard-cms/src/components/dashboard/WebhooksApiModule.vue",
@@ -1409,9 +1409,9 @@
     "title": "Anti-SSRF Safe Webhook Dispatcher",
     "category": "Backend Webhook (02-dashboard-cms)",
     "service": "services/02-dashboard-cms/internal/service/webhook.go",
-    "status": "progress",
+    "status": "completed",
     "priority": "P1 - HIGH",
-    "phase": "Ongoing (Tampilan Beres Dicentang)",
+    "phase": "Selesai (v1.50.0 Anti-SSRF DialContext & HMAC-SHA256 Dispatcher)",
     "lead": "Mesin pengirim HTTP POST webhook keluar dengan proteksi pemblokiran IP privat internal guna mencegah serangan Server-Side Request Forgery.",
     "flowDesc": "Event Trigger -> Validasi URL Target -> Tolak jika IP 127.0.0.1 / 10.0.0.0/8 / 169.254.169.254 -> Eksekusi HTTP POST dengan timeout 3s.",
     "flowDiagram": "[ Event Trigger ] ──▶ [ Anti-SSRF DNS Resolver ]\n                               │\n            ├── IP Internal ──▶ ABORT 400 \"Private IP Forbidden\"\n            └── IP Publik   ──▶ HTTP POST Payload (Timeout 3s)",
@@ -1422,11 +1422,11 @@
       },
       {
         "text": "Integrasi Real Backend: Worker HTTP client dengan custom DialContext anti-DNS rebinding",
-        "done": false
+        "done": true
       },
       {
         "text": "Integrasi Real Backend: Mekanisme retry eksponensial (3x coba) jika endpoint target timeout",
-        "done": false
+        "done": true
       }
     ],
     "codeFile": "services/02-dashboard-cms/internal/service/webhook.go",

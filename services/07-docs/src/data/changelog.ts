@@ -2,13 +2,31 @@ import type { ChangelogRelease } from '../types/docs';
 
 export const docsChangelogReleases: ChangelogRelease[] = [
   {
+    version: 'v1.7.1',
+    service: '07-docs',
+    serviceName: 'Service 07: Docs & Mission Control',
+    releaseDate: '14 Desember 2026',
+    title: 'Penyelesaian Task Board Webhooks & Scoped PAT (TSK-WBH-01 & TSK-WBH-02)',
+    summary: 'Menandai TSK-WBH-01 dan TSK-WBH-02 sebagai selesai (completed 100%) selaras dengan rilis Service 02 Dashboard Studio v1.50.0 (Production Webhooks Anti-SSRF + Scoped PAT Headless API v1).',
+    badge: 'Latest',
+    author: 'HeroCMS Dev / AI Agent',
+    items: [
+      {
+        id: 'c-07docs-171-1',
+        type: 'improvement',
+        scope: 'Pembaruan Status Task Board (TSK-WBH-01 & TSK-WBH-02)',
+        description: 'Menandai seluruh checklist UI Manajemen Webhook/PAT, Test Ping real HTTP, serta Anti-SSRF Safe Webhook Dispatcher (custom DialContext + HMAC-SHA256) sebagai selesai 100%.'
+      }
+    ]
+  },
+  {
     version: 'v1.7.0',
     service: '07-docs',
     serviceName: 'Service 07: Docs & Mission Control',
     releaseDate: '14 Desember 2026',
     title: 'Dokumentasi Service 08-Logs (Loki + Alloy) & Penyelesaian Task Board Milestone',
     summary: 'Menambahkan dokumentasi penuh arsitektur observabilitas terpusat services/08-logs (PRD-08, Blueprint BP-LOG-01, System Journey JRN-08, SOP-LOG-01, metadata microservices 08-logs) serta menandai tugas-tugas implementasi inti 02-dashboard-cms (v1.49.0), 03-provision-orchestrator (v1.3.1), dan 08-logs (v1.0.0) sebagai selesai pada papan tugas.',
-    badge: 'Latest',
+    badge: 'Stable',
     author: 'HeroCMS Dev / AI Agent',
     items: [
       {
