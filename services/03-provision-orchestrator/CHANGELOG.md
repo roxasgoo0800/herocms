@@ -6,6 +6,18 @@ Dokumen ini memuat catatan riwayat perubahan versi (*Changelog*) dan buku catata
 
 ## 📑 1. Daftar Riwayat Rilis (Release Ledger)
 
+### [03-orchestrator-v1.3.1] - 9 Desember 2026
+**Tipe Rilis**: Patch / Internal Refactoring (Modular API Handler Separation)  
+**Status**: Production Ready & Stable  
+**PIC Tim**: Platform Engineering Team
+
+#### 🌟 Ringkasan Rilis
+1. **Pemisahan Handler dari `internal/api/router.go`**:
+   - Memindahkan seluruh *inline route handlers* ke struct `Handler` di [handler.go](internal/api/handler.go), [container_handler.go](internal/api/container_handler.go), dan [storage_handler.go](internal/api/storage_handler.go) sehingga `router.go` menjadi ringkas (~58 baris) dan hanya bertanggung jawab pada registrasi rute dan middleware.
+   - Memindahkan kompilasi regex validasi (`subdomainRegex`, `tenantRegex`, `domainRegex`) ke level package agar tidak dikompilasi ulang setiap request.
+
+---
+
 ### [03-orchestrator-v1.3.0] - 16 November 2026
 **Tipe Rilis**: Feature & Safety Enhancement (Independent Template Bundle Deployment & Atomic Backup/Rollback)  
 **Status**: Production Ready & Stable  
