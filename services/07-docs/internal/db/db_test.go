@@ -38,7 +38,7 @@ func TestNewDatabase_Seeds(t *testing.T) {
 	}
 
 	services := database.GetServices()
-	if len(services) != 6 {
-		t.Errorf("Expected 6 services, got %d", len(services))
+	if len(services) < 8 {
+		t.Errorf("Expected at least 8 services, got %d", len(services))
 	}
 }

@@ -974,9 +974,92 @@ export const microservicePrds: MicroservicePrd[] = [
       }
     ],
     kpis: [
-      { name: 'Cakupan Dokumentasi Proyek', target: '100% dari 7 Microservices' },
+      { name: 'Cakupan Dokumentasi Proyek', target: '100% dari 8 Microservices' },
       { name: 'Kepatuhan Standar Zero-CSS', target: '100% Menggunakan studio-master.css' },
       { name: 'Tingkat Kelulusan Pentest Runner', target: '100% PASS Sebelum Merge' }
+    ]
+  },
+  {
+    id: 'PRD-08',
+    serviceId: '08-logs',
+    title: 'Centralized Log Observability Hub (Grafana Loki + Alloy + Go Log Gateway)',
+    serviceName: '08-logs',
+    badge: 'Observability Stack',
+    version: 'v1.0.0-PROD',
+    targetAudience: [
+      'Site Reliability Engineer (SRE) & DevOps',
+      'Tenant Owner & Developer (via Dashboard Studio)',
+      'Security Auditor'
+    ],
+    techStack: {
+      framework: 'Go 1.26 Native net/http Log Gateway',
+      language: 'Go / River (Alloy) / YAML (Loki)',
+      runtime: 'Grafana Loki 3.3 + Grafana Alloy 1.5 + Alpine Go Binary',
+      databases: ['Loki TSDB v13 Filesystem Chunks (168h retention)'],
+      keyLibraries: [
+        'discovery.docker & loki.source.docker',
+        'loki.source.file (Traefik JSON Access Logs)',
+        'loki.process Secret Redaction Stage',
+        'crypto/subtle Constant-Time Secret Guard'
+      ]
+    },
+    summary: 'Layanan observabilitas log terpusat standar industri yang menggabungkan Grafana Alloy collector, Grafana Loki storage TSDB, dan Custom Go Log Gateway (port 8088) untuk mengumpulkan log stdout/stderr seluruh kontainer Docker sekaligus access log HTTP Traefik v3 ke Konsol Audit Log Telemetri Real-Time pada Dashboard Studio.',
+    coreModules: [
+      {
+        name: 'Grafana Alloy Collector & Security Scrubbing Pipeline',
+        desc: 'Kolektor log terpadu yang memanen stream Docker Socket dan berkas JSON Traefik Edge.',
+        capabilities: [
+          'Ekstraksi otomatis label container, com.docker.compose.service, herocms_tenant_id, dan herocms_site_id.',
+          'Parsing JSON Traefik access log untuk mengekstrak method, host, path, status HTTP, dan durasi latensi.',
+          'Redaksi regex otomatis terhadap Bearer token, password=, dan secret= sebelum data disimpan ke Loki.'
+        ]
+      },
+      {
+        name: 'Custom Go Log Gateway (:8088) & Traefik Fallback Engine',
+        desc: 'Gerbang API kueri terpusat dengan proteksi LogQL Injection dan mode fallback dev.',
+        capabilities: [
+          'Validasi allowlist regex parameter agar bebas dari LogQL pipeline injection.',
+          'Autentikasi antar-service wajib menggunakan header X-HeroCMS-Internal-Secret.',
+          'Fallback otomatis membaca berkas /var/log/traefik/access.log apabila Loki belum menyala di lingkungan pengembangan lokal.'
+        ]
+      }
+    ],
+    apiContracts: [
+      {
+        endpoint: '/api/v1/logs/query',
+        method: 'GET',
+        desc: 'Mengeksekusi kueri rentang waktu ke Loki atau Traefik fallback dengan filter source, container, level, dan pencarian teks.',
+        sampleResponse: '{"total":4,"lokiConnected":true,"sourceMode":"loki_alloy","entries":[]}'
+      },
+      {
+        endpoint: '/api/v1/logs/labels',
+        method: 'GET',
+        desc: 'Mengembalikan daftar container, service, source, dan severity level yang terindeks di Loki.'
+      }
+    ],
+    nfrs: [
+      {
+        metric: 'Keamanan Kueri LogQL',
+        target: '0 Celah LogQL Injection & Bound Limit <= 500',
+        strategy: 'Allowlist karakter ketat di ValidateAndNormalize serta escaping query literal |= %q.'
+      },
+      {
+        metric: 'Retensi Log Terindeks',
+        target: '7 Hari (168 Jam) TSDB Compaction',
+        strategy: 'Skema TSDB v13 Loki dengan compactor retention_enabled: true.'
+      }
+    ],
+    roadmap: [
+      {
+        phase: 'Fase 1',
+        title: 'Loki + Alloy + Go Log Gateway + Dashboard Integration',
+        timeline: 'Selesai (v1.0.0)',
+        deliverables: ['loki-config.yml & config.alloy', 'Go Log Gateway (:8088) + Pentest', 'Konsol LogQL Interaktif 02-Dashboard']
+      }
+    ],
+    kpis: [
+      { name: 'Cakupan Sumber Log Armada', target: '100% Docker Containers + Traefik v3' },
+      { name: 'Redaksi Kebocoran Token', target: '100% Masked Sebelum Penyimpanan' }
     ]
   }
 ];

@@ -759,5 +759,61 @@ router.GET("/healthz", func(c *gin.Context) {
       "Semua pentest suite (pentest/...) bernilai PASS tanpa assertion error.",
       "Tidak ada tiket insiden baru yang diterbitkan di GitHub Issues."
     ]
+  },
+  {
+    id: "SOP-LOG-01",
+    title: "Standar Operasional Observabilitas Log Terpusat (Grafana Loki + Alloy + 08-Logs)",
+    category: "Observabilitas & Infrastruktur",
+    pic: "Rizal & Andalusia",
+    badge: "Produksi",
+    purpose: "Menetapkan standar agregasi log kontainer Docker dan Traefik v3 menggunakan Grafana Alloy dan Loki melalui Go Log Gateway (services/08-logs) dengan perlindungan privasi token serta isolasi LogQL.",
+    flowchart: [
+      "Kontainer Docker & Traefik Edge menghasilkan stream log",
+      "Grafana Alloy mengekstrak label & menyamarkan token/secret",
+      "Loki TSDB menyimpan log dengan retensi 7 hari (168h)",
+      "Go Log Gateway (:8088) memvalidasi X-HeroCMS-Internal-Secret & parameter LogQL",
+      "Dashboard Studio BFF (/api/analytics/logs) menampilkan log interaktif"
+    ],
+    steps: [
+      "Pastikan volume bersama traefik_logs terpasang di layanan traefik, alloy, logs-gateway, dan dashboard-cms pada docker-compose.yml.",
+      "Verifikasi konfigurasi Grafana Alloy di services/08-logs/alloy/config.alloy selalu menyertakan stage.replace redaksi secret.",
+      "Jalankan pengujian unit dan pentest services/08-logs sebelum setiap commit perubahan observabilitas.",
+      "Periksa status koneksi Loki & Alloy melalui badge engine di Konsol Audit Log pada Dashboard Studio."
+    ],
+    dos: [
+      "Wajib menyertakan header X-HeroCMS-Internal-Secret saat memanggil API internal 08-logs.",
+      "Wajib mempertahankan batas ukuran limit <= 500 dan panjang query search <= 256 karakter."
+    ],
+    donts: [
+      "Dilarang membuka port Loki 3100 atau Alloy 12345 secara publik di Traefik.",
+      "Dilarang menonaktifkan stage redaksi Bearer token/password pada config.alloy."
+    ],
+    commands: [
+      "cd services/08-logs && go test -v ./... ./pentest/...",
+      "docker compose config"
+    ],
+    apiExample: {
+      title: "Readiness & Kueri Log Terpusat 08-Logs",
+      service: "08-logs",
+      endpoint: "/api/v1/logs/query",
+      method: "GET",
+      description: "Mengambil log kontainer dan Traefik yang terindeks dari Grafana Loki dengan pengamanan internal secret.",
+      curl: "curl -s -H 'X-HeroCMS-Internal-Secret: herocms_internal_secret_key_v1' 'http://127.0.0.1:8089/api/v1/logs/query?timeframe=1h&limit=50'",
+      goHandlerSnippet: `result, err := h.lokiClient.QueryLogs(r.Context(), params)
+if err != nil {
+    writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+    return
+}
+writeJSON(w, http.StatusOK, result)`,
+      responseSample: `{
+  "total": 12,
+  "lokiConnected": true,
+  "sourceMode": "loki_alloy"
+}`
+    },
+    verificationCriteria: [
+      "Unit test internal/loki dan internal/handler di services/08-logs PASS 100%.",
+      "Pentest logs_pentest_test.go lolos dan menolak LogQL injection (400) serta secret tidak valid (403)."
+    ]
   }
 ];

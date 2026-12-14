@@ -2,13 +2,37 @@ import type { ChangelogRelease } from '../types/docs';
 
 export const docsChangelogReleases: ChangelogRelease[] = [
   {
+    version: 'v1.7.0',
+    service: '07-docs',
+    serviceName: 'Service 07: Docs & Mission Control',
+    releaseDate: '14 Desember 2026',
+    title: 'Dokumentasi Service 08-Logs (Loki + Alloy) & Penyelesaian Task Board Milestone',
+    summary: 'Menambahkan dokumentasi penuh arsitektur observabilitas terpusat services/08-logs (PRD-08, Blueprint BP-LOG-01, System Journey JRN-08, SOP-LOG-01, metadata microservices 08-logs) serta menandai tugas-tugas implementasi inti 02-dashboard-cms (v1.49.0), 03-provision-orchestrator (v1.3.1), dan 08-logs (v1.0.0) sebagai selesai pada papan tugas.',
+    badge: 'Latest',
+    author: 'HeroCMS Dev / AI Agent',
+    items: [
+      {
+        id: 'c-07docs-170-1',
+        type: 'feature',
+        scope: 'Dokumentasi Lengkap Service 08 Logs (team.ts, prds.ts, blueprints.ts, journeys.ts, sops.ts, db.go)',
+        description: 'Mendaftarkan 08-logs (Grafana Loki 3.3 + Grafana Alloy 1.5 + Go Log Gateway :8088) sebagai microservice ke-8 pada metadata katalog layanan, PRD-08, Blueprint BP-LOG-01, System Journey JRN-08, serta runbook operasional SOP-LOG-01.'
+      },
+      {
+        id: 'c-07docs-170-2',
+        type: 'improvement',
+        scope: 'Penandaan Penyelesaian Task Board (seeds/tasks.json)',
+        description: 'Memperbarui status tugas yang telah rampung teruji (TSK-CNT-01/03/04/05, TSK-ART-01/02/03, TSK-DOM-01, TSK-ANL-01/02/03, TSK-TPL-01) menjadi completed 100% serta menambahkan TSK-LOG-01 untuk 08-logs.'
+      }
+    ]
+  },
+  {
     version: 'v1.6.3',
     service: '07-docs',
     serviceName: 'Service 07: Docs & Mission Control',
     releaseDate: '02 November 2026',
     title: 'Dokumentasi Sinkronisasi Kustomisasi Visual ke Alur Figma & Perbaikan Modal Edit Rute (PRD-02)',
     summary: 'Pembaruan dokumentasi Mission Control Docs Hub menyelaraskan rilis Service 02 Dashboard CMS v1.42.4: (1) Pembaruan spesifikasi PRD-02 ke v1.42.4-PROD mencakup sinkronisasi menyeluruh block.styles (warna latar, warna teks, tipografi font, alignment, padding) dan renderer blok baru (Contact leads, Testimonials, Bento, Services) pada templateHtmlCompiler; (2) Standarisasi modal backdrop dan centering dialog modal Edit Rute; (3) Sinkronisasi dataset changelog multi-layanan.',
-    badge: 'Latest',
+    badge: 'Stable',
     author: 'Paijo (PM & QA/QC Lead) & Aether Core Dev (Rizal)',
     items: [
       {

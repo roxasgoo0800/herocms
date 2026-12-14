@@ -575,5 +575,65 @@ export const systemJourneys: SystemJourney[] = [
       }
     ],
     verificationCli: 'cd services/02-dashboard-cms && go test -v ./pentest/... && npm run build'
+  },
+  {
+    id: 'JRN-08',
+    title: 'Pipeline Observabilitas Log Terpusat (Docker + Traefik → Alloy → Loki → Studio)',
+    category: 'telemetry',
+    badge: 'Loki + Alloy Logs',
+    latencySla: '< 1.2 Detik E2E Visibility',
+    summary: 'Alur perjalanan setiap baris log aplikasi kontainer Docker dan request HTTP Traefik Edge dari saat dicetak di runtime hingga dapat difilter secara interaktif pada Konsol Audit Log Telemetri Real-Time di Dashboard Studio.',
+    actors: [
+      'Docker Containers & Traefik v3 Edge Ingress',
+      'Grafana Alloy Collector',
+      'Grafana Loki 3.3 TSDB',
+      'Go Log Gateway (08-logs :8088)',
+      'Dashboard Studio Go BFF & Vue UI'
+    ],
+    steps: [
+      {
+        stepNum: 1,
+        actor: 'Docker Containers & Traefik v3',
+        action: 'Emisi Stdout/Stderr & Access Log JSON',
+        technicalDetail: 'Kontainer menulis log runtime ke Docker Engine, sementara Traefik menulis log request HTTP terstruktur ke volume shared /var/log/traefik/access.log.',
+        outcome: 'Dua aliran log (infra/aplikasi dan lalu lintas edge HTTP) tersedia secara real-time.'
+      },
+      {
+        stepNum: 2,
+        actor: 'Grafana Alloy Collector',
+        action: 'Discovery, Label Enrichment & Secret Redaction',
+        technicalDetail: 'Alloy membaca /var/run/docker.sock dan access.log, mengekstrak label container/service/tenant_id/level, serta menyamarkan Bearer token dan password sebelum push.',
+        outcome: 'Seluruh baris log bersih dari kredensial sensitif dan kaya metadata terindeks.'
+      },
+      {
+        stepNum: 3,
+        actor: 'Grafana Loki 3.3 TSDB',
+        action: 'Penyimpanan Terkompresi & Indeks Label 168 Jam',
+        technicalDetail: 'Loki menyimpan stream chunk berbasis skema TSDB v13 dengan compactor otomatis untuk retensi 7 hari.',
+        outcome: 'Kueri LogQL dapat mengeksekusi rentang 15 menit hingga 7 hari dalam milidetik.'
+      },
+      {
+        stepNum: 4,
+        actor: 'Go Log Gateway (08-logs)',
+        action: 'Validasi Anti-Injeksi LogQL & Proxy Kueri Aman',
+        technicalDetail: 'Endpoint GET /api/v1/logs/query memeriksa X-HeroCMS-Internal-Secret secara constant-time, memvalidasi parameter, dan memfallback ke pembacaan access.log bila Loki sedang offline.',
+        outcome: 'Data log JSON siap dikonsumsi oleh Dashboard Studio Go BFF tanpa celah LogQL injection.'
+      },
+      {
+        stepNum: 5,
+        actor: 'Dashboard Studio UI',
+        action: 'Pencarian & Filter Interaktif di Konsol Audit Log',
+        technicalDetail: 'Pengguna memfilter source (Docker vs Traefik), nama kontainer, level error/warn/info, timeframe, dan kata kunci bebas via AnalyticsTelemetryModule.vue.',
+        outcome: 'Operator dan pemilik situs dapat mendiagnosa anomali aplikasi maupun HTTP error dari satu layar.'
+      }
+    ],
+    failureModes: [
+      {
+        issue: 'Container Grafana Loki belum menyala saat mode pengembangan lokal.',
+        detection: 'Health probe Loki /ready atau koneksi HTTP ke port 3100 gagal.',
+        autoRecovery: 'Go Log Gateway otomatis beralih ke mode traefik_file_fallback untuk membaca /var/log/traefik/access.log tanpa menjatuhkan Dashboard UI.'
+      }
+    ],
+    verificationCli: 'cd services/08-logs && go test -v ./... ./pentest/...'
   }
 ];

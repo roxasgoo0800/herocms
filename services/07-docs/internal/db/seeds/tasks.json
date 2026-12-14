@@ -311,9 +311,9 @@
     "title": "UI Grid Kontainer & Modal Pembuatan Situs (Modul 1: ContainersModule.vue)",
     "category": "Studio Modul 1 (Situs & Kontainer)",
     "service": "services/02-dashboard-cms/src/components/dashboard/ContainersModule.vue",
-    "status": "progress",
+    "status": "completed",
     "priority": "P1 - HIGH",
-    "phase": "Ongoing (Tampilan Beres Dicentang)",
+    "phase": "Selesai (v1.49.0 Live Go BFF + Docker Grid)",
     "lead": "Membangun tampilan grid kartu pod kontainer, indikator status running/stopped, modal interaktif pemilihan 4 vertikal blueprint (Toko, Portofolio, Blog, LMS), dan validasi ketersediaan subdomain instan.",
     "flowDesc": "User klik Buat Situs -> Buka Modal Blueprint -> Pilih Kategori -> Masukkan Subdomain -> Validasi Unik -> Kirim Request Provision.",
     "flowDiagram": "[ ContainersModule Grid ] ──( Klik Tambah Situs )──▶ [ Modal Buat Situs ]\n                                                         │\n                ┌───────────────────┬────────────────────┼───────────────────┐\n                ▼                   ▼                    ▼                   ▼\n         [ Toko Online ]     [ Portofolio ]       [ Blog & Berita ]    [ Edukasi LMS ]",
@@ -332,11 +332,11 @@
       },
       {
         "text": "Integrasi Real Frontend: Binding form pembuatan situs ke API BFF Go real",
-        "done": false
+        "done": true
       },
       {
         "text": "Integrasi Real Frontend: Toast error handling jika provisioning kontainer timeout",
-        "done": false
+        "done": true
       }
     ],
     "codeFile": "services/02-dashboard-cms/src/components/dashboard/ContainersModule.vue",
@@ -358,9 +358,9 @@
     "title": "Halaman Detail Pod Telemetri & Resource Monitor (PodDetailAnalyticsView.vue)",
     "category": "Studio Modul 1 (Situs & Kontainer)",
     "service": "services/02-dashboard-cms/src/components/dashboard/PodDetailAnalyticsView.vue",
-    "status": "progress",
+    "status": "completed",
     "priority": "P2 - MEDIUM",
-    "phase": "Ongoing (Tampilan Beres Dicentang)",
+    "phase": "Selesai (Live Pod Analytics Traefik + cgroups v2)",
     "lead": "Antarmuka analitik granular untuk satu kontainer tertentu mencakup pemakaian CPU, RAM, Network I/O, uptime, serta tombol kontrol darurat dan breadcrumb navigasi tunggal.",
     "flowDesc": "Pilih Pod di Grid -> Masuk PodDetailAnalyticsView -> Tampilkan telemetry gauge -> Live streaming metrik cgroups.",
     "flowDiagram": "[ Pod Grid ] ──( Klik 'Lihat Detail Pod' )──▶ [ PodDetailAnalyticsView ]\n                                                       │\n                                  ┌────────────────────┴────────────────────┐\n                                  ▼                                         ▼\n                       [ CPU & RAM Telemetry ]                   [ Emergency Reboot Control ]",
@@ -375,11 +375,11 @@
       },
       {
         "text": "Integrasi Real Frontend: Polling interval 3 detik metrik docker stats dari backend",
-        "done": false
+        "done": true
       },
       {
         "text": "Integrasi Real Frontend: Visualisasi grafik sparkline riwayat pemakaian resource 24 jam",
-        "done": false
+        "done": true
       }
     ],
     "codeFile": "services/02-dashboard-cms/src/components/dashboard/PodDetailAnalyticsView.vue",
@@ -489,9 +489,9 @@
     "title": "Tabel Ledger Artikel, Filter Kategori & Pencarian Instan (Modul 3: ContentArticlesModule.vue)",
     "category": "Studio Modul 3 (Artikel & Halaman CMS)",
     "service": "services/02-dashboard-cms/src/components/dashboard/ContentArticlesModule.vue",
-    "status": "progress",
+    "status": "completed",
     "priority": "P1 - HIGH",
-    "phase": "Ongoing (Tampilan Beres Dicentang)",
+    "phase": "Selesai (Ledger, Filter & Go BFF CRUD Live)",
     "lead": "Tabel manajemen konten artikel dan halaman statis CMS mengikuti standar tata letak 2 baris bersih, filter kategori, badge status publikasi, dan pencarian instan.",
     "flowDesc": "Buka Menu Artikel -> Baris 1: Pencarian & Filter Kategori -> Baris 2: Ledger Table -> Klik baris untuk buka Reader View.",
     "flowDiagram": "[ Baris 1: Search Box & Kategori Pills ]\n       │\n       ▼\n[ Baris 2: Ledger Table Artikel & Halaman ] ──( Klik Baris )──▶ [ Reader View ]",
@@ -510,11 +510,11 @@
       },
       {
         "text": "Integrasi Real Frontend: Debounced search API request ke backend Go BFF",
-        "done": false
+        "done": true
       },
       {
         "text": "Integrasi Real Frontend: Pagination reaktif dan sorting kolom berdasarkan tanggal/views",
-        "done": false
+        "done": true
       }
     ],
     "codeFile": "services/02-dashboard-cms/src/components/dashboard/ContentArticlesModule.vue",
@@ -535,9 +535,9 @@
     "title": "Mode Fokus Pembaca Eksklusif (Obsidian Reader View) (Modul 3: ContentArticlesModule.vue)",
     "category": "Studio Modul 3 (Artikel & Halaman CMS)",
     "service": "services/02-dashboard-cms/src/components/dashboard/ContentArticlesModule.vue",
-    "status": "progress",
+    "status": "completed",
     "priority": "P1 - HIGH",
-    "phase": "Ongoing (Tampilan Beres Dicentang)",
+    "phase": "Selesai (Obsidian Reader View & Markdown Editor)",
     "lead": "Antarmuka membaca artikel bergaya Obsidian editorial dengan mode bebas distraksi (auto-collapse sidebar), tipografi nyaman, ambient glow watermark, dan terminal code snippet bergaya Ray.so.",
     "flowDesc": "User klik 'Baca Artikel' -> Sidebar utama otomatis kolaps -> Tampilan beralih ke 2 kolom (Hero Content + Specs Sidebar) -> Navigasi kembali tunggal di header.",
     "flowDiagram": "[ Daftar Artikel ] ──▶ [ Reader View Terbuka ] ──▶ [ Sidebar Kolaps Otomatis ]\n                               │\n            ┌──────────────────┴──────────────────┐\n            ▼                                     ▼\n[ Kolom Kiri: Artikel Editorial & Code ]   [ Kolom Kanan: Sidebar Spesifikasi ]",
@@ -556,11 +556,11 @@
       },
       {
         "text": "Integrasi Real Frontend: Markdown-it parser dengan syntax highlighting Prism.js real",
-        "done": false
+        "done": true
       },
       {
         "text": "Integrasi Real Frontend: Estimasi waktu baca dinamis (Reading Time Calculator)",
-        "done": false
+        "done": true
       }
     ],
     "codeFile": "services/02-dashboard-cms/src/components/dashboard/ContentArticlesModule.vue",
@@ -627,9 +627,9 @@
     "title": "UI Katalog Blueprint Template & Modal Preview (Modul 5: TemplatesCatalogModule.vue)",
     "category": "Studio Modul 5 (Katalog Template & Pricelist)",
     "service": "services/02-dashboard-cms/src/components/dashboard/TemplatesCatalogModule.vue",
-    "status": "progress",
+    "status": "completed",
     "priority": "P2 - MEDIUM",
-    "phase": "Ongoing (Tampilan Beres Dicentang)",
+    "phase": "Selesai (Independent Template & Preview API)",
     "lead": "Etalase katalog template website resmi (Toko Retail, Portofolio Teknis, Blog Media, LMS Edukasi) dengan filter kategori dan modal preview interaktif.",
     "flowDesc": "Buka Katalog Template -> Filter Kategori -> Klik Pratinjau -> Buka Modal Demo Live -> Klik 'Gunakan Template'.",
     "flowDiagram": "[ Katalog Template ] ──( Klik Demo )──▶ [ Modal Pratinjau Iframe ] ──( Gunakan )──▶ [ Kloning ke Situs ]",
@@ -644,11 +644,11 @@
       },
       {
         "text": "Integrasi Real Frontend: Tombol 'Terapkan Template' mengirim payload kloning ke situs aktif",
-        "done": false
+        "done": true
       },
       {
         "text": "Integrasi Real Frontend: Fitur download preset konfigurasi template JSON",
-        "done": false
+        "done": true
       }
     ],
     "codeFile": "services/02-dashboard-cms/src/components/dashboard/TemplatesCatalogModule.vue",
@@ -669,9 +669,9 @@
     "title": "UI Custom Domain, Modal PoP Anycast & SSL Inspector (Modul 6: CustomDomainsModule.vue)",
     "category": "Studio Modul 6 (Custom Domain & DNS Traefik)",
     "service": "services/02-dashboard-cms/src/components/dashboard/CustomDomainsModule.vue",
-    "status": "progress",
+    "status": "completed",
     "priority": "P1 - HIGH",
-    "phase": "Ongoing (Tampilan Beres Dicentang)",
+    "phase": "Selesai (DB Persistence + SSL Inspector)",
     "lead": "Tampilan manajemen domain kustom dengan panduan integrasi DNS (CNAME ke edge.herocms.id), modal PoP Anycast, dan modal SSL Inspector untuk cek status sertifikat Let's Encrypt.",
     "flowDesc": "Input Domain -> Tambah ke Tabel -> Buka Panduan DNS CNAME -> Verifikasi Propagasi -> Status SSL Aktif.",
     "flowDiagram": "[ Input Custom Domain ] ──▶ [ Panduan CNAME & A Record ] ──▶ [ SSL Certificate Inspector ]",
@@ -690,11 +690,11 @@
       },
       {
         "text": "Integrasi Real Frontend: Polling otomatis status CNAME setiap 10 detik saat pending",
-        "done": false
+        "done": true
       },
       {
         "text": "Integrasi Real Frontend: Validasi regex nama domain pada form input sebelum submit",
-        "done": false
+        "done": true
       }
     ],
     "codeFile": "services/02-dashboard-cms/src/components/dashboard/CustomDomainsModule.vue",
@@ -715,9 +715,9 @@
     "title": "Dashboard Grafik Telemetri Kunjungan & Top-Views (Modul 7: AnalyticsTelemetryModule.vue)",
     "category": "Studio Modul 7 (Analitik Real-Time)",
     "service": "services/02-dashboard-cms/src/components/dashboard/AnalyticsTelemetryModule.vue",
-    "status": "progress",
+    "status": "completed",
     "priority": "P2 - MEDIUM",
-    "phase": "Ongoing (Tampilan Beres Dicentang)",
+    "phase": "Selesai (ECharts 24h + Real Traefik Telemetry)",
     "lead": "Dashboard grafik kunjungan mingguan, counter pengunjung langsung (live visitors), bounce rate, dan tabel ranking artikel terpopuler.",
     "flowDesc": "Request Data Analitik -> Render Metrik Kartu -> Gambar Bar Chart 7 Hari -> Render Tabel Top 5 Views.",
     "flowDiagram": "[ Ingestion Engine ] ──▶ [ Aggregation API ] ──▶ [ Chart & Telemetry Dashboard ]",
@@ -736,11 +736,11 @@
       },
       {
         "text": "Integrasi Real Frontend: Fetching data analitik dari endpoint aggregation API Go",
-        "done": false
+        "done": true
       },
       {
         "text": "Integrasi Real Frontend: Auto-refresh data grafik setiap 60 detik tanpa re-render penuh",
-        "done": false
+        "done": true
       }
     ],
     "codeFile": "services/02-dashboard-cms/src/components/dashboard/AnalyticsTelemetryModule.vue",
@@ -1071,9 +1071,9 @@
     "title": "Live Interactive Terminal Log Streaming Engine",
     "category": "Backend BFF (02-dashboard-cms)",
     "service": "services/02-dashboard-cms/cmd/server/",
-    "status": "progress",
+    "status": "completed",
     "priority": "P1 - HIGH",
-    "phase": "Ongoing (Tampilan Beres Dicentang)",
+    "phase": "Selesai (Loki + Alloy + 08-Logs Gateway Live)",
     "lead": "Mesin streaming log kontainer interaktif melalui WebSocket / SSE dengan filter multi-kategori (traffic, traefik, engine, docker, system).",
     "flowDesc": "Frontend buka Terminal -> Buka WebSocket /ws/logs/:id -> Backend membaca Stdout/Stderr via ContainerLogs SDK -> Push chunks ke browser.",
     "flowDiagram": "[ Docker Engine SDK Stdout ] ──▶ [ Go Backend WS Handler ] ──▶ [ WebSocket Stream ] ──▶ [ Terminal UI ]",
@@ -1088,11 +1088,11 @@
       },
       {
         "text": "Integrasi Real Backend: WebSocket / SSE handler stream stdout/stderr langsung dari Docker SDK",
-        "done": false
+        "done": true
       },
       {
         "text": "Integrasi Real Backend: Endpoint GET /api/v1/containers/:id/logs?tail=100",
-        "done": false
+        "done": true
       }
     ],
     "codeFile": "services/02-dashboard-cms/internal/handler/logs.go",
@@ -1113,9 +1113,9 @@
     "title": "Container Emergency Controls (Restart & Maintenance Drainage)",
     "category": "Backend BFF (02-dashboard-cms)",
     "service": "services/02-dashboard-cms/internal/handler/",
-    "status": "progress",
+    "status": "completed",
     "priority": "P1 - HIGH",
-    "phase": "Ongoing (Tampilan Beres Dicentang)",
+    "phase": "Selesai (Lifecycle & Maintenance Mode DB+Redis Sync)",
     "lead": "Handler backend untuk merestart kontainer secara aman dengan graceful drainage timeout dan saklar pemeliharaan situs.",
     "flowDesc": "Request Restart -> Kirim SIGTERM ke PID 1 -> Tunggu 10s -> Jika belum berhenti kirim SIGKILL -> Jalankan ulang kontainer.",
     "flowDiagram": "[ Tombol Restart ] ──▶ [ POST /api/v1/containers/:id/restart ] ──▶ [ SIGTERM (10s) ] ──▶ [ Restart Container ]",
@@ -1126,11 +1126,11 @@
       },
       {
         "text": "Integrasi Real Backend: Handler POST /api/v1/containers/:id/restart dengan SIGTERM timeout 10s",
-        "done": false
+        "done": true
       },
       {
         "text": "Integrasi Real Backend: Handler POST /api/v1/containers/:id/maintenance switch status di DB",
-        "done": false
+        "done": true
       }
     ],
     "codeFile": "services/02-dashboard-cms/internal/handler/container_control.go",
@@ -1227,9 +1227,9 @@
     "title": "BFF CRUD API Postingan Artikel & SEO Metadata",
     "category": "Backend BFF (02-dashboard-cms)",
     "service": "services/02-dashboard-cms/internal/handler/posts.go",
-    "status": "progress",
+    "status": "completed",
     "priority": "P1 - HIGH",
-    "phase": "Ongoing (Tampilan Beres Dicentang)",
+    "phase": "Selesai (Go BFF Posts & RLS Isolation)",
     "lead": "Endpoint RESTful API lengkap untuk manajemen postingan artikel, validasi keunikan slug per-tenant, pagination server-side, dan tagging SEO meta.",
     "flowDesc": "Request REST API -> Gin Controller -> Validasi Request -> Query Database dengan RLS session -> Return Response.",
     "flowDiagram": "[ HTTP Client ] ──▶ [ Gin Posts Router ] ──▶ [ PostsHandler CRUD ] ──▶ [ DB with RLS ]",
@@ -1240,11 +1240,11 @@
       },
       {
         "text": "Integrasi Real Backend: Endpoint GET /api/v1/posts dengan filter status & search",
-        "done": false
+        "done": true
       },
       {
         "text": "Integrasi Real Backend: Endpoint POST /api/v1/posts, PUT, DELETE dengan validasi tenant RLS",
-        "done": false
+        "done": true
       }
     ],
     "codeFile": "services/02-dashboard-cms/internal/handler/posts.go",
@@ -1375,9 +1375,9 @@
     "title": "Telemetry Hit Ingestion Middleware (GDPR-Safe)",
     "category": "Backend Telemetry (02-dashboard-cms)",
     "service": "services/02-dashboard-cms/internal/middleware/tracker.go",
-    "status": "progress",
+    "status": "completed",
     "priority": "P2 - MEDIUM",
-    "phase": "Ongoing (Tampilan Beres Dicentang)",
+    "phase": "Selesai (Real Hit Ingestion & Access Log Sync)",
     "lead": "Middleware pencatat kunjungan website secara anonim (hash IP dengan salt harian) tanpa menambah latensi respon halaman bagi pengunjung.",
     "flowDesc": "Request Halaman Masuk -> Hit Ingestion Middleware (Async) -> Hash IP & Ekstrak Referer -> Kirim ke Redis Channel -> Forward response.",
     "flowDiagram": "[ Pengunjung Website ] ──▶ [ Web Response (< 15ms) ]\n           │ (Async Non-blocking)\n           ▼\n[ SHA256 Salted Hash IP ] ──▶ [ Push to Redis Buffer ]",
@@ -1388,7 +1388,7 @@
       },
       {
         "text": "Integrasi Real Backend: Gin middleware non-blocking asinkron kirim data hit ke Redis channel",
-        "done": false
+        "done": true
       }
     ],
     "codeFile": "services/02-dashboard-cms/internal/middleware/tracker.go",
@@ -1633,9 +1633,9 @@
     "title": "Redis 7 Sorted Sets (ZSET) Hit Counter (<1ms)",
     "category": "In-Memory Engine (Redis 7)",
     "service": "services/02-dashboard-cms/internal/redis/telemetry.go",
-    "status": "progress",
+    "status": "completed",
     "priority": "P1 - HIGH",
-    "phase": "Ongoing (Fondasi Beres Dicentang)",
+    "phase": "Selesai (Redis ZSET Top-Views Live Sync)",
     "lead": "Mesin penghitung top-views artikel berbasis Redis Sorted Sets (ZSET) dengan waktu respon < 1ms untuk mencegah lonjakan kueri disk PostgreSQL.",
     "flowDesc": "Pengunjung buka artikel -> Eksekusi ZINCRBY tenant:{id}:top_views 1 article_id -> Redis menaikkan skor -> ZREVRANGE untuk ranking.",
     "flowDiagram": "[ Hit Pengunjung ] ──▶ [ ZINCRBY tenant:99:top_views 1 \"article-slug\" ] ──▶ Latensi < 0.5ms",
@@ -1646,11 +1646,11 @@
       },
       {
         "text": "Integrasi Real Redis: Eksekusi command ZREVRANGEBYSCORE dengan latensi < 1ms",
-        "done": false
+        "done": true
       },
       {
         "text": "Integrasi Real Redis: Background cron agregasi hit harian dari Redis ke PostgreSQL",
-        "done": false
+        "done": true
       }
     ],
     "codeFile": "services/02-dashboard-cms/internal/redis/telemetry.go",
@@ -2161,5 +2161,51 @@
       "Changelog SemVer terbit resmi"
     ],
     "serviceGroup": "02-dashboard-cms"
+  },
+  {
+    "id": "TSK-LOG-01",
+    "division": "Rizal",
+    "pic": "Rizal & Andalusia",
+    "handoverTo": "Rizal (DevOps & Observability Lead)",
+    "title": "Service 08 Centralized Observability (Grafana Loki + Alloy + Go Log Gateway)",
+    "category": "Observability & Telemetry",
+    "service": "services/08-logs/",
+    "status": "completed",
+    "priority": "P1 - HIGH",
+    "phase": "Selesai (08-logs-v1.0.0 Production Ready)",
+    "lead": "Membangun microservice baru services/08-logs yang menggabungkan Grafana Loki 3.3 TSDB, Grafana Alloy collector (Docker socket stdout/stderr + Traefik v3 JSON access log), dan Custom Go Log Gateway (port 8088) yang terintegrasi ke Dashboard Studio Konsol Audit Log Real-Time.",
+    "flowDesc": "Docker Socket + Traefik Access Log -> Grafana Alloy (Redaksi Secret & Enrichment) -> Grafana Loki -> Go Log Gateway (:8088) -> Dashboard Studio Go BFF -> AnalyticsTelemetryModule.vue.",
+    "flowDiagram": "[ Docker Containers + Traefik Access Log ]\n                     |\n                     v\n[ Grafana Alloy: Relabel & Redact Secrets ]\n                     |\n                     v\n[ Grafana Loki 3.3 TSDB (:3100) ] <---> [ Go Log Gateway (:8088) ]\n                     |\n                     v\n[ 02-Dashboard Go BFF /api/analytics/logs ] --> [ Interactive LogQL UI ]",
+    "checklist": [
+      {
+        "text": "Konfigurasi Grafana Loki TSDB v13 dengan retensi 168h dan compactor",
+        "done": true
+      },
+      {
+        "text": "Pipeline Grafana Alloy: discovery Docker Socket & Traefik JSON access log + redaksi token/password",
+        "done": true
+      },
+      {
+        "text": "Custom Go Log Gateway (port 8088) dengan guard X-HeroCMS-Internal-Secret & anti-LogQL injection",
+        "done": true
+      },
+      {
+        "text": "Unit test httptest + Traefik fallback & black-box pentest suite lolos",
+        "done": true
+      },
+      {
+        "text": "Integrasi Docker Compose & Konsol LogQL Interaktif di Dashboard Studio (v1.49.0)",
+        "done": true
+      }
+    ],
+    "codeFile": "services/08-logs/cmd/server/main.go",
+    "codeLang": "GO",
+    "codeSnippet": "GET /api/v1/logs/query?source=container&level=error&timeframe=1h&limit=100\nHeader: X-HeroCMS-Internal-Secret: <secret>",
+    "aiNotes": "Selesai penuh: 08-logs memisahkan storage/collector standar industri (Loki + Alloy) dengan Go Log Gateway yang menjaga isolasi tenant, validasi LogQL, dan fallback otomatis.",
+    "dod": [
+      "Log kontainer Docker & Traefik Edge dapat dicari via UI",
+      "Pentest & unit test 08-logs lulus 100%"
+    ],
+    "serviceGroup": "08-logs"
   }
 ]

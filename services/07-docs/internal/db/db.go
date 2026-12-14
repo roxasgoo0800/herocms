@@ -295,6 +295,18 @@ func (d *Database) initStaticData() {
 			PIC: "Tyno", Icon: "📱",
 			Lead: "Aplikasi mobile smartphone Android & iOS pendamping pemilik website untuk memantau pengunjung live, menerima notifikasi pesan baru & invoice, dan reboot darurat lewat FaceID.",
 		},
+		{
+			ID: "07-docs", Name: "Service 07: Team SOP & Enterprise Documentation Hub",
+			Path: "services/07-docs", Stack: "Vue 3 • Vite • Pinia • Go BFF (Port 8087)",
+			PIC: "Rizal & Paijo (QA)", Icon: "📚",
+			Lead: "Pusat dokumentasi tim enterprise, kamus blueprint arsitektur, sprint board interaktif, SOP operasional, dan verifikasi pentest otomatis.",
+		},
+		{
+			ID: "08-logs", Name: "Service 08: Centralized Log Observability (Loki + Alloy)",
+			Path: "services/08-logs", Stack: "Grafana Loki 3.3 • Grafana Alloy 1.5 • Go Log Gateway (Port 8088)",
+			PIC: "Rizal & Andalusia", Icon: "🔭",
+			Lead: "Pipeline log terpusat Docker Socket + Traefik Edge melalui Grafana Alloy dan Loki dengan Go Log Gateway anti-LogQL injection.",
+		},
 	}
 
 	if len(defaultBlueprintsJSON) > 0 {

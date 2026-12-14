@@ -1273,5 +1273,61 @@ done`
       "Dilarang membypass pengujian pentest suite lokal maupun remote.",
       "Dilarang memicu push Docker image produksi dari branch fitur."
     ]
+  },
+  {
+    id: "BP-LOG-01",
+    term: "Observabilitas Log Terpusat (Grafana Loki + Alloy + Go Log Gateway)",
+    category: "Observabilitas & Telemetri",
+    service: "08-logs",
+    serviceName: "Service 08: Centralized Log Observability",
+    icon: "🔭",
+    definition: "Arsitektur pengumpulan, pemrosesan, redaksi keamanan, penyimpanan TSDB, dan kueri log terpusat lintas seluruh kontainer Docker dan Traefik v3 Edge Ingress menggunakan Grafana Alloy, Grafana Loki, dan Custom Go Log Gateway (port 8088).",
+    requirements: ["Grafana Loki 3.3 (TSDB v13)", "Grafana Alloy 1.5 (Docker Socket & File Match)", "Go 1.26 Log Gateway (:8088)", "Shared Volume traefik_logs"],
+    fileReference: "services/08-logs/alloy/config.alloy",
+    cliCommand: "cd services/08-logs && go test -v ./... ./pentest/...",
+    guideSteps: [
+      "Grafana Alloy membaca container stdout/stderr via /var/run/docker.sock dengan discovery.docker dan relabeling label compose service serta herocms_tenant_id.",
+      "Grafana Alloy secara paralel memantau /var/log/traefik/access.log dalam format JSON dan mengekstrak status HTTP, method, path, dan durasi.",
+      "Stage pemrosesan (loki.process) menormalkan level severity (info/warn/error) dan melakukan redaksi regex atas token Bearer, password, dan secret.",
+      "Log terdorong ke Grafana Loki (:3100) dengan retensi 168 jam (7 hari) dan compactor otomatis.",
+      "Custom Go Log Gateway (:8088) memvalidasi parameter anti-LogQL injection, mengecek X-HeroCMS-Internal-Secret, dan menyajikan API ke Dashboard Studio (/api/analytics/logs)."
+    ],
+    doAndDont: "WAJIB mengaktifkan stage redaksi secret di Alloy dan allowlist regex pada Go Gateway; DILARANG membuka port Loki 3100 ke jaringan publik.",
+    flowchart: [
+      "Docker Containers (/var/run/docker.sock) + Traefik JSON Access Log (/var/log/traefik/access.log)",
+      "Grafana Alloy Collector: Discovery, Relabel & Secret Redaction",
+      "Grafana Loki 3.3 TSDB Storage (168h Retention)",
+      "Go Log Gateway (:8088): Constant-Time Secret Auth & LogQL Sanitization",
+      "Dashboard Studio Go BFF (/api/analytics/logs) -> Konsol Audit Interaktif UI"
+    ],
+    inDepthExplanation: "Mengandalkan file access log Traefik saja tidak mencatat crash runtime aplikasi, error koneksi database, atau stdout kontainer tenant. Dengan memadukan Grafana Alloy dan Loki serta membungkus API kueri di Go Log Gateway (services/08-logs), Dashboard Studio memperoleh kemampuan pencarian teks penuh, filter kontainer dinamis, serta fallback otomatis ke file Traefik jika Loki sedang tidak aktif di lingkungan dev lokal.",
+    golangImplementation: {
+      file: "services/08-logs/internal/loki/client.go",
+      explanation: "Validasi parameter anti-LogQL injection dengan allowlist karakter ketat serta batas ukuran query sebelum diteruskan ke /loki/api/v1/query_range.",
+      codeSnippet: `// Membangun ekspresi LogQL aman bebas injeksi pipe operator
+expr := BuildLogQL(validatedParams)
+entries, err := c.queryLokiRange(ctx, expr, start, now, validatedParams.Limit)`
+    },
+    apiEndpoint: {
+      title: "Query Log Terpusat Multi-Source (Docker + Traefik)",
+      method: "GET",
+      path: "/api/v1/logs/query",
+      port: 8088,
+      description: "Mengambil entri log terstruktur dari Loki/Alloy berdasarkan source, container, level, dan pencarian teks.",
+      curlCommand: "curl -s -H 'X-HeroCMS-Internal-Secret: herocms_internal_secret_key_v1' 'http://127.0.0.1:8089/api/v1/logs/query?source=all&level=error&timeframe=1h'",
+      responseSample: `{\n  "total": 2,\n  "lokiConnected": true,\n  "sourceMode": "loki_alloy",\n  "logql": "{cluster=\\"herocms-prod\\",level=\\"error\\"}",\n  "entries": []\n}`,
+      howToTest: [
+        "Jalankan unit test & pentest: cd services/08-logs && go test -v ./... ./pentest/...",
+        "Pastikan payload LogQL injection dan parameter tanpa X-HeroCMS-Internal-Secret ditolak dengan HTTP 400/403."
+      ]
+    },
+    dos: [
+      "Selalu gunakan BuildLogQL dengan parameter tervalidasi allowlist.",
+      "Pastikan redaksi token aktif di Grafana Alloy maupun lapisan fallback Go."
+    ],
+    donts: [
+      "Dilarang menghubungkan UI frontend langsung ke Loki :3100 tanpa Go BFF & Gateway auth.",
+      "Dilarang menyimpan log mentah berisi Authorization header atau password query string."
+    ]
   }
 ];

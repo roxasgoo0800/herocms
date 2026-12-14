@@ -86,7 +86,7 @@ export const microservicesList: MicroserviceMeta[] = [
   {
     id: "02-dashboard-cms",
     name: "Service 02: Dashboard Studio & Go BFF",
-    version: "v1.14.27",
+    version: "v1.49.0",
     path: "services/02-dashboard-cms",
     stack: "Vue 3 • Vite • Pinia • Gin Golang (Port 8085) • Redis • MinIO",
     pic: "Irgi, Rizal, Andalusia & Paijo (QA)",
@@ -106,7 +106,7 @@ export const microservicesList: MicroserviceMeta[] = [
   {
     id: "03-provision-orchestrator",
     name: "Service 03: Container Provision Orchestrator & Infra",
-    version: "v1.8.0",
+    version: "v1.3.1",
     path: "services/03-provision-orchestrator",
     stack: "Golang • Docker Engine SDK • Linux cgroups v2 • Traefik v3",
     pic: "Andalusia, Rizal & Paijo (QC)",
@@ -180,7 +180,7 @@ export const microservicesList: MicroserviceMeta[] = [
   {
     id: "07-docs",
     name: "Service 07: Team SOP & Enterprise Documentation Hub",
-    version: "v1.3.0",
+    version: "v1.7.0",
     path: "services/07-docs",
     stack: "Vue 3 • Vite • Pinia • Go BFF (Port 8087) • SQLite (WAL)",
     pic: "Rizal & Paijo (QA)",
@@ -195,6 +195,25 @@ export const microservicesList: MicroserviceMeta[] = [
     forbidden: [
       "Dilarang menumpuk modal popup berat untuk membaca artikel dokumentasi",
       "Dilarang menyatukan versi microservices yang berbeda menjadi satu versi monolitik"
+    ]
+  },
+  {
+    id: "08-logs",
+    name: "Service 08: Centralized Log Observability (Loki + Alloy)",
+    version: "v1.0.0",
+    path: "services/08-logs",
+    stack: "Grafana Loki 3.3 • Grafana Alloy 1.5 • Go Log Gateway (Port 8088)",
+    pic: "Rizal & Andalusia",
+    icon: "🔭",
+    lead: "Sistem agregasi dan kueri log terpusat standar industri yang menggabungkan Grafana Loki, Grafana Alloy collector (Docker socket stdout/stderr & Traefik JSON access log), serta Custom Go Log Gateway anti-LogQL injection.",
+    mandates: [
+      "Redaksi otomatis Bearer token, password, dan secret sebelum penyimpanan ke Loki",
+      "Validasi allowlist label & batas limit <= 500 terhadap LogQL Injection & DoS",
+      "Autentikasi antar-service dengan X-HeroCMS-Internal-Secret (constant-time compare)"
+    ],
+    forbidden: [
+      "Dilarang mengekspos port query Loki 3100 langsung ke internet publik",
+      "Dilarang meneruskan input pengguna mentah ke ekspresi LogQL tanpa sanitasi"
     ]
   }
 ];
