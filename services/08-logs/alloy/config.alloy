@@ -1,0 +1,174 @@
+logging {
+  level  = "info"
+  format = "logfmt"
+}
+
+// =============================================================================
+// 1. Docker Container Discovery & Stdout/Stderr Collection (via Docker Socket)
+// =============================================================================
+discovery.docker "herocms_containers" {
+  host             = "unix:///var/run/docker.sock"
+  refresh_interval = "5s"
+}
+
+discovery.relabel "herocms_containers" {
+  targets = discovery.docker.herocms_containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_herocms_tenant_id"]
+    target_label  = "tenant_id"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_herocms_site_id"]
+    target_label  = "site_id"
+  }
+
+  rule {
+    target_label = "source"
+    replacement  = "container"
+  }
+}
+
+loki.source.docker "herocms_containers" {
+  host             = "unix:///var/run/docker.sock"
+  targets          = discovery.relabel.herocms_containers.output
+  relabel_rules    = discovery.relabel.herocms_containers.rules
+  forward_to       = [loki.process.container_enrich.receiver]
+  refresh_interval = "5s"
+}
+
+loki.process "container_enrich" {
+  // Detect JSON logs if application emits structured JSON
+  stage.json {
+    expressions = {
+      level  = "level",
+      msg    = "msg",
+      err    = "error",
+      tenant = "tenant_id",
+      site   = "site_id",
+    }
+  }
+
+  // Fallback level inference from plain text logs
+  stage.regex {
+    expression = "(?i)(?P<detected_level>error|fatal|panic|warn|warning|info|debug)"
+  }
+
+  stage.template {
+    source   = "level"
+    template = "{{ if .level }}{{ ToLower .level }}{{ else if .detected_level }}{{ if eq (ToLower .detected_level) \"warning\" }}warn{{ else }}{{ ToLower .detected_level }}{{ end }}{{ else }}info{{ end }}"
+  }
+
+  // Redact secrets, bearer tokens, and passwords before writing to Loki
+  stage.replace {
+    expression = "(?i)(bearer\\s+|token=|password=|secret=)[a-zA-Z0-9._\\-+/=]+"
+    replace    = "${1}[REDACTED]"
+  }
+
+  stage.labels {
+    values = {
+      level  = "",
+      source = "",
+    }
+  }
+
+  stage.static_labels {
+    values = {
+      cluster = "herocms-prod",
+    }
+  }
+
+  forward_to = [loki.write.local_loki.receiver]
+}
+
+// =============================================================================
+// 2. Traefik v3 JSON Access Log Collection & Enrichment
+// =============================================================================
+local.file_match "traefik_access_logs" {
+  path_targets = [{
+    __path__ = "/var/log/traefik/access.log",
+    job      = "traefik-edge",
+    service  = "traefik",
+    source   = "traefik",
+  }]
+}
+
+loki.source.file "traefik_access" {
+  targets    = local.file_match.traefik_access_logs.targets
+  forward_to = [loki.process.traefik_enrich.receiver]
+}
+
+loki.process "traefik_enrich" {
+  stage.json {
+    expressions = {
+      host        = "RequestHost",
+      method      = "RequestMethod",
+      path        = "RequestPath",
+      status      = "DownstreamStatus",
+      duration_ns = "Duration",
+      router      = "RouterName",
+      svc         = "ServiceName",
+      client_ip   = "ClientHost",
+    }
+  }
+
+  // Derive severity level from DownstreamStatus
+  stage.template {
+    source   = "level"
+    template = "{{ $s := printf \"%v\" .status }}{{ if or (hasPrefix \"5\" $s) (eq $s \"0\") }}error{{ else if hasPrefix \"4\" $s }}warn{{ else }}info{{ end }}"
+  }
+
+  // Redact sensitive query tokens if any leak into RequestPath
+  stage.replace {
+    expression = "(?i)(token|secret|key|auth)=[^&\\s]+"
+    replace    = "${1}=[REDACTED]"
+  }
+
+  stage.labels {
+    values = {
+      level  = "",
+      source = "",
+      method = "",
+    }
+  }
+
+  stage.structured_metadata {
+    values = {
+      host        = "host",
+      path        = "path",
+      status      = "status",
+      router      = "router",
+      duration_ns = "duration_ns",
+      client_ip   = "client_ip",
+    }
+  }
+
+  stage.static_labels {
+    values = {
+      cluster = "herocms-prod",
+    }
+  }
+
+  forward_to = [loki.write.local_loki.receiver]
+}
+
+// =============================================================================
+// 3. Loki Sink
+// =============================================================================
+loki.write "local_loki" {
+  endpoint {
+    url = sys.env("LOKI_PUSH_URL")
+  }
+}
