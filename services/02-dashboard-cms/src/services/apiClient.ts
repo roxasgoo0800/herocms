@@ -188,14 +188,53 @@ export const studioApi = {
       body: JSON.stringify({ plan_tier: planTier, payment_method: paymentMethod, ...(extras || {}) })
     }),
 
-  // Webhooks
+  // Webhooks, Delivery Telemetry & Scoped Personal Access Tokens (PAT)
   getWebhooks: () => apiFetch('/webhooks'),
-  createWebhook: (payload: { name: string; url: string; events: string[] }) =>
+  createWebhook: (payload: { name: string; url: string; events: string[]; secretKey?: string }) =>
     apiFetch('/webhooks', { method: 'POST', body: JSON.stringify(payload) }),
   toggleWebhook: (id: string) =>
     apiFetch(`/webhooks/${encodeURIComponent(id)}`, { method: 'PATCH' }),
   deleteWebhook: (id: string) =>
     apiFetch(`/webhooks/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  testWebhook: (id: string) =>
+    apiFetch(`/webhooks/${encodeURIComponent(id)}/test`, { method: 'POST' }),
+  getWebhookDeliveries: () => apiFetch('/webhooks/deliveries'),
+  redeliverWebhook: (deliveryId: string) =>
+    apiFetch(`/webhooks/deliveries/${encodeURIComponent(deliveryId)}/redeliver`, { method: 'POST' }),
+
+  getApiKeys: () => apiFetch('/api-keys'),
+  createApiKey: (payload: { name: string; scopes: string[]; expiresOption?: string }) =>
+    apiFetch('/api-keys', { method: 'POST', body: JSON.stringify(payload) }),
+  revokeApiKey: (id: string) =>
+    apiFetch(`/api-keys/${encodeURIComponent(id)}/revoke`, { method: 'PATCH' }),
+  deleteApiKey: (id: string) =>
+    apiFetch(`/api-keys/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  // Live Headless REST API Playground Runner (/api/v1/*)
+  executeHeadlessRequest: async (
+    method: 'GET' | 'POST',
+    endpoint: string,
+    bearerPatToken: string,
+    body?: any
+  ): Promise<{ status: number; statusText: string; durationMs: number; data: any }> => {
+    const started = performance.now();
+    const res = await fetch(endpoint, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(bearerPatToken ? { Authorization: `Bearer ${bearerPatToken}` } : {})
+      },
+      ...(method === 'POST' && body ? { body: JSON.stringify(body) } : {})
+    });
+    const durationMs = Math.max(1, Math.round(performance.now() - started));
+    const data = await res.json().catch(() => ({}));
+    return {
+      status: res.status,
+      statusText: res.statusText || (res.ok ? 'OK' : 'Error'),
+      durationMs,
+      data
+    };
+  },
 
   // Real-time Analytics (Traefik v3 + Redis ZSET + 08-logs Loki/Alloy)
   getFleetTelemetry: (scope: string = 'all', timeframe: '24h' | '7d' | '30d' = '24h') =>

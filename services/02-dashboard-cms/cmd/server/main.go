@@ -186,11 +186,18 @@ func SetupRouter(cfg *config.Config, repo *repository.Repository, rdb *redis.Cli
 			protected.GET("/billing/quota", h.GetBillingQuota)
 			protected.POST("/billing/checkout", h.CheckoutPlan)
 
-			// Webhooks & API Keys
+			// Webhooks, Delivery Telemetry & Scoped Personal Access Tokens (PAT)
 			protected.GET("/webhooks", h.ListWebhooks)
 			protected.POST("/webhooks", h.CreateWebhook)
 			protected.PATCH("/webhooks/:id", h.ToggleWebhook)
 			protected.DELETE("/webhooks/:id", h.DeleteWebhook)
+			protected.POST("/webhooks/:id/test", h.TestWebhook)
+			protected.GET("/webhooks/deliveries", h.ListWebhookDeliveries)
+			protected.POST("/webhooks/deliveries/:id/redeliver", h.RedeliverWebhook)
+			protected.GET("/api-keys", h.ListAPIKeys)
+			protected.POST("/api-keys", h.CreateAPIKey)
+			protected.PATCH("/api-keys/:id/revoke", h.RevokeAPIKey)
+			protected.DELETE("/api-keys/:id", h.DeleteAPIKey)
 
 			// Real-Time Analytics & Top-Views (Traefik v3 + Redis ZSET + 08-logs Loki/Alloy)
 			protected.GET("/analytics/fleet", h.GetFleetTelemetry)
@@ -203,6 +210,17 @@ func SetupRouter(cfg *config.Config, repo *repository.Repository, rdb *redis.Cli
 			// Redis Cache Warming & Pre-fetch
 			protected.POST("/cache/warm", h.WarmCache)
 			protected.GET("/cache/warm", h.WarmCache)
+		}
+
+		// Headless Public API v1 (Protected by Scoped Personal Access Tokens)
+		v1 := api.Group("/v1")
+		{
+			v1.GET("/content/articles", middleware.RequirePATScope(h.Services, "content:read"), h.HeadlessListArticles)
+			v1.GET("/content/articles/:slug", middleware.RequirePATScope(h.Services, "content:read"), h.HeadlessGetArticleBySlug)
+			v1.POST("/leads/submit", middleware.RequirePATScope(h.Services, "leads:write"), h.HeadlessSubmitLead)
+			v1.GET("/leads", middleware.RequirePATScope(h.Services, "leads:read"), h.HeadlessListLeads)
+			v1.GET("/media/assets", middleware.RequirePATScope(h.Services, "media:read"), h.HeadlessListAssets)
+			v1.GET("/telemetry/overview", middleware.RequirePATScope(h.Services, "telemetry:read"), h.HeadlessTelemetryOverview)
 		}
 	}
 

@@ -14,7 +14,7 @@ export const microserviceVersions: MicroserviceVersion[] = [
   {
     id: '02-dashboard-cms',
     name: 'Service 02: Dashboard Studio & Go BFF',
-    version: 'v1.49.0',
+    version: 'v1.50.0',
     serviceFolder: 'services/02-dashboard-cms',
     badge: 'Latest',
     stack: 'Vue 3 • Vite • Pinia • Go Gin (8085)',
@@ -75,13 +75,37 @@ export const microserviceVersions: MicroserviceVersion[] = [
 
 export const changelogReleases: ChangelogRelease[] = [
   {
+    version: 'v1.50.0',
+    service: '02-dashboard-cms',
+    serviceName: 'Service 02: Dashboard Studio & Go BFF',
+    releaseDate: '14 Desember 2026',
+    title: 'Production Webhooks Notifikasi (Anti-SSRF + HMAC-SHA256) & Scoped PAT Headless API v1',
+    summary: 'Mengubah seluruh menu Webhooks Notifikasi & Scoped API Access menjadi 100% production berbasis PostgreSQL & Redis: penambahan API PAT ber-hash SHA-256, endpoint Headless REST API /api/v1/* terproteksi scope, serta Anti-SSRF Webhook Dispatcher bertanda tangan HMAC-SHA256 lengkap dengan riwayat webhook_deliveries real.',
+    badge: 'Latest',
+    author: 'HeroCMS Dev / AI Agent',
+    items: [
+      {
+        id: 'c-02dash-15000-1',
+        type: 'security',
+        scope: 'Anti-SSRF Webhook Dispatcher & HMAC-SHA256 Signing (internal/webhook/dispatcher.go)',
+        description: 'Mengimplementasikan custom DialContext anti-DNS rebinding yang memblokir alamat loopback, private CIDR, CGNAT, metadata cloud 169.254.169.254, dan protokol non-HTTPS, serta menandatangani payload dengan X-HeroCMS-Signature / X-Stack-Signature dan menyimpan telemetry ke tabel PostgreSQL webhook_deliveries.'
+      },
+      {
+        id: 'c-02dash-15000-2',
+        type: 'feature',
+        scope: 'Scoped Personal Access Tokens (api_keys) & Headless REST API /api/v1/*',
+        description: 'Menambahkan endpoint CRUD/Revoke PAT di /api/api-keys dengan hashing SHA-256 + Redis cache, middleware middleware.RequirePATScope, endpoint publik nyata /api/v1/content/articles, /api/v1/leads/submit (tabel leads), /api/v1/media/assets, dan /api/v1/telemetry/overview, serta mengaktifkan Test Ping/Redeliver dan Interactive API Playground real di WebhooksApiModule.vue.'
+      }
+    ]
+  },
+  {
     version: 'v1.49.0',
     service: '02-dashboard-cms',
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '14 Desember 2026',
     title: 'Integrasi Observabilitas Log Terpusat Grafana Loki + Alloy (Service 08-Logs)',
     summary: 'Menghubungkan Konsol Audit Log Telemetri Real-Time pada Dashboard Studio ke layanan baru services/08-logs (Grafana Loki + Alloy + Go Log Gateway) sehingga pengguna dapat memfilter log kontainer Docker dan Traefik Edge secara interaktif.',
-    badge: 'Latest',
+    badge: 'Stable',
     author: 'HeroCMS Dev / AI Agent',
     items: [
       {

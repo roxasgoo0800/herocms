@@ -148,3 +148,85 @@ func TestAnalyticsFleetAndPodRoutes_AuthAndResponse(t *testing.T) {
 		t.Fatalf("expected 404 for unknown pod, got %d", podW.Code)
 	}
 }
+
+func TestHeadlessAPI_PATAuthScopesAndWebhookSSRF(t *testing.T) {
+	cfg := &config.Config{
+		Port:               "8085",
+		JWTSecret:          []byte("test-secret-key-32-bytes-minimum"),
+		Environment:        "development",
+		AllowDevAuthBypass: true,
+	}
+	repo := repository.NewInMemoryRepository()
+	svc := service.NewServices(cfg, repo, nil, nil)
+	router := SetupRouter(cfg, repo, nil, nil, handler.NewHandler(svc))
+
+	// 1. SSRF webhook URL blocked with 400
+	ssrfReq := httptest.NewRequest(http.MethodPost, "/api/webhooks", strings.NewReader(`{"name":"Evil","url":"https://127.0.0.1/steal","events":["site.deployed"]}`))
+	ssrfReq.Header.Set("Content-Type", "application/json")
+	ssrfW := httptest.NewRecorder()
+	router.ServeHTTP(ssrfW, ssrfReq)
+	if ssrfW.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 Bad Request for SSRF webhook URL, got %d (%s)", ssrfW.Code, ssrfW.Body.String())
+	}
+
+	// 2. Unauthenticated /api/v1/content/articles blocked with 401
+	unauthReq := httptest.NewRequest(http.MethodGet, "/api/v1/content/articles", nil)
+	unauthW := httptest.NewRecorder()
+	router.ServeHTTP(unauthW, unauthReq)
+	if unauthW.Code != http.StatusUnauthorized {
+		t.Fatalf("expected 401 for missing PAT Bearer token, got %d", unauthW.Code)
+	}
+
+	// 3. Create scoped PAT (content:read only) via /api/api-keys
+	createPatReq := httptest.NewRequest(http.MethodPost, "/api/api-keys", strings.NewReader(`{"name":"Reader PAT","scopes":["content:read"],"expiresOption":"90 Hari"}`))
+	createPatReq.Header.Set("Content-Type", "application/json")
+	createPatW := httptest.NewRecorder()
+	router.ServeHTTP(createPatW, createPatReq)
+	if createPatW.Code != http.StatusCreated {
+		t.Fatalf("expected 201 creating PAT, got %d (%s)", createPatW.Code, createPatW.Body.String())
+	}
+
+	var patResp struct {
+		Token    map[string]interface{} `json:"token"`
+		RawToken string                 `json:"rawToken"`
+	}
+	if err := json.Unmarshal(createPatW.Body.Bytes(), &patResp); err != nil || patResp.RawToken == "" {
+		t.Fatalf("invalid createPat response: %v %s", err, createPatW.Body.String())
+	}
+
+	// 4. Read articles succeeds with content:read (200)
+	artReq := httptest.NewRequest(http.MethodGet, "/api/v1/content/articles", nil)
+	artReq.Header.Set("Authorization", "Bearer "+patResp.RawToken)
+	artW := httptest.NewRecorder()
+	router.ServeHTTP(artW, artReq)
+	if artW.Code != http.StatusOK {
+		t.Fatalf("expected 200 reading articles with content:read PAT, got %d (%s)", artW.Code, artW.Body.String())
+	}
+
+	// 5. Submit lead fails with 403 Forbidden (insufficient scope leads:write)
+	leadReq := httptest.NewRequest(http.MethodPost, "/api/v1/leads/submit", strings.NewReader(`{"name":"Test","email":"a@b.com"}`))
+	leadReq.Header.Set("Authorization", "Bearer "+patResp.RawToken)
+	leadReq.Header.Set("Content-Type", "application/json")
+	leadW := httptest.NewRecorder()
+	router.ServeHTTP(leadW, leadReq)
+	if leadW.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 for missing leads:write scope, got %d (%s)", leadW.Code, leadW.Body.String())
+	}
+
+	// 6. Revoke PAT -> /api/v1/content/articles returns 401
+	patID := patResp.Token["id"].(string)
+	revReq := httptest.NewRequest(http.MethodPatch, "/api/api-keys/"+patID+"/revoke", nil)
+	revW := httptest.NewRecorder()
+	router.ServeHTTP(revW, revReq)
+	if revW.Code != http.StatusOK {
+		t.Fatalf("expected 200 revoking PAT, got %d", revW.Code)
+	}
+
+	revArtReq := httptest.NewRequest(http.MethodGet, "/api/v1/content/articles", nil)
+	revArtReq.Header.Set("Authorization", "Bearer "+patResp.RawToken)
+	revArtW := httptest.NewRecorder()
+	router.ServeHTTP(revArtW, revArtReq)
+	if revArtW.Code != http.StatusUnauthorized {
+		t.Fatalf("expected 401 after PAT revoke, got %d", revArtW.Code)
+	}
+}

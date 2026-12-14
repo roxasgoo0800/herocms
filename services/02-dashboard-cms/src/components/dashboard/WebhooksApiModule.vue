@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import {
   Key,
   Webhook,
@@ -31,6 +31,7 @@ import {
   Eye
 } from 'lucide-vue-next';
 import { useDashboardData } from '../../composables/useDashboardData';
+import { studioApi } from '../../services/apiClient';
 import type { PersonalAccessToken, PatScopeCategory, WebhookDeliveryLog } from '../../types/dashboard';
 
 const {
@@ -42,12 +43,12 @@ const {
   redeliverWebhookEvent,
   patScopes,
   personalAccessTokens,
+  sessionRawPatTokens,
   webhookDeliveryLogs,
   createPersonalAccessToken,
   revokePersonalAccessToken,
   deletePersonalAccessToken,
   articles,
-  mediaAssets,
   showToast
 } = useDashboardData();
 
@@ -93,8 +94,9 @@ const copyInspectorPayload = () => {
   }, 2000);
 };
 
-// Interactive API Playground state
+// Interactive API Playground state (100% Real HTTP execution against /api/v1/*)
 const playgroundSelectedToken = ref<string>('');
+const playgroundRawToken = ref<string>('');
 const playgroundEndpoint = ref<string>('/api/v1/content/articles');
 const playgroundMethod = ref<'GET' | 'POST'>('GET');
 const isPlaygroundExecuting = ref(false);
@@ -106,7 +108,16 @@ const isPlaygroundResponseCopied = ref(false);
 if (personalAccessTokens.value.length > 0) {
   const activeToken = personalAccessTokens.value.find(t => t.status === 'active') || personalAccessTokens.value[0];
   playgroundSelectedToken.value = activeToken.id;
+  if (sessionRawPatTokens.value[activeToken.id]) {
+    playgroundRawToken.value = sessionRawPatTokens.value[activeToken.id];
+  }
 }
+
+watch(playgroundSelectedToken, (newId) => {
+  if (newId && sessionRawPatTokens.value[newId]) {
+    playgroundRawToken.value = sessionRawPatTokens.value[newId];
+  }
+});
 
 const onPlaygroundEndpointChange = () => {
   if (playgroundEndpoint.value === '/api/v1/leads/submit') {
@@ -116,121 +127,60 @@ const onPlaygroundEndpointChange = () => {
   }
 };
 
-const executePlaygroundRequest = () => {
+const executePlaygroundRequest = async () => {
+  const rawToken =
+    playgroundRawToken.value.trim() ||
+    sessionRawPatTokens.value[playgroundSelectedToken.value] ||
+    '';
+
+  if (!rawToken) {
+    showToast('Tempel Raw Token PAT (stack_pat_...) atau buat token baru agar dapat diuji langsung ke backend.', 'error');
+    return;
+  }
+
   isPlaygroundExecuting.value = true;
-  setTimeout(() => {
-    const token = personalAccessTokens.value.find(t => t.id === playgroundSelectedToken.value);
-    const duration = Math.floor(14 + Math.random() * 18);
-
-    if (!token || token.status === 'revoked') {
-      playgroundMeta.value = {
-        status: 401,
-        statusText: 'Unauthorized',
-        durationMs: duration
-      };
-      playgroundResponse.value = {
-        error: 'Unauthorized',
-        message: 'Personal Access Token tidak valid atau telah dicabut (revoked).',
-        code: 'AUTH_TOKEN_INVALID'
-      };
-      isPlaygroundExecuting.value = false;
-      return;
+  try {
+    let targetEndpoint = playgroundEndpoint.value;
+    if (targetEndpoint === '/api/v1/content/articles/{slug}') {
+      const slug = articles.value[0]?.slug || 'membangun-arsitektur-cloud-mandiri';
+      targetEndpoint = `/api/v1/content/articles/${encodeURIComponent(slug)}`;
     }
 
-    let requiredScope = 'content:read';
-    if (playgroundEndpoint.value.includes('/content/')) requiredScope = 'content:read';
-    if (playgroundEndpoint.value === '/api/v1/leads/submit') requiredScope = 'leads:write';
-    if (playgroundEndpoint.value.includes('/media/')) requiredScope = 'media:read';
-    if (playgroundEndpoint.value.includes('/telemetry/')) requiredScope = 'telemetry:read';
+    const body =
+      playgroundMethod.value === 'POST'
+        ? {
+            name: 'Playground Test Lead',
+            email: 'lead-playground@stackbyte.id',
+            message: 'Uji coba endpoint Headless API v1 real dari Studio Playground'
+          }
+        : undefined;
 
-    if (!token.scopes.includes(requiredScope)) {
-      playgroundMeta.value = {
-        status: 403,
-        statusText: 'Forbidden',
-        durationMs: duration
-      };
-      playgroundResponse.value = {
-        error: 'Forbidden',
-        message: `Token '${token.name}' tidak memiliki cakupan izin scope '${requiredScope}' yang dibutuhkan.`,
-        code: 'INSUFFICIENT_SCOPES',
-        required_scope: requiredScope,
-        token_scopes: token.scopes
-      };
-      isPlaygroundExecuting.value = false;
-      return;
-    }
+    const result = await studioApi.executeHeadlessRequest(
+      playgroundMethod.value,
+      targetEndpoint,
+      rawToken,
+      body
+    );
 
     playgroundMeta.value = {
-      status: 200,
-      statusText: 'OK',
-      durationMs: duration
+      status: result.status,
+      statusText: result.statusText,
+      durationMs: result.durationMs
     };
-
-    if (playgroundEndpoint.value === '/api/v1/content/articles') {
-      playgroundResponse.value = {
-        status: 'success',
-        endpoint: '/api/v1/content/articles',
-        tenant: 'tenant-9942',
-        total: articles.value.length,
-        data: articles.value.slice(0, 3).map(a => ({
-          id: a.id,
-          title: a.title,
-          slug: a.slug,
-          category: a.category,
-          author: a.author,
-          views: a.views,
-          status: a.status,
-          published_at: a.publishedAt
-        }))
-      };
-    } else if (playgroundEndpoint.value === '/api/v1/content/articles/membangun-arsitektur-cloud-mandiri') {
-      const art = articles.value[0] || {
-        id: 'art_8821',
-        title: 'Membangun Arsitektur Cloud Mandiri',
-        slug: 'membangun-arsitektur-cloud-mandiri',
-        author: 'Rizal Pratama'
-      };
-      playgroundResponse.value = {
-        status: 'success',
-        data: {
-          ...art,
-          content_markdown: '# Membangun Arsitektur Cloud Mandiri\\n\\nStack Studio menyajikan isolasi kontainer mandiri dengan Edge Traefik v3...'
-        }
-      };
-    } else if (playgroundEndpoint.value === '/api/v1/leads/submit') {
-      playgroundResponse.value = {
-        status: 'success',
-        message: 'Formulir kontak berhasil diterima dan diarsipkan ke leads CRM.',
-        lead_id: `lead_${Date.now()}`,
-        created_at: new Date().toISOString()
-      };
-    } else if (playgroundEndpoint.value === '/api/v1/media/assets') {
-      playgroundResponse.value = {
-        status: 'success',
-        total_assets: mediaAssets.value.length,
-        data: mediaAssets.value.slice(0, 4).map(m => ({
-          id: m.id,
-          name: m.name,
-          url: m.url,
-          size: m.size,
-          mime_type: m.type
-        }))
-      };
-    } else if (playgroundEndpoint.value === '/api/v1/telemetry/overview') {
-      playgroundResponse.value = {
-        status: 'success',
-        telemetry: {
-          tenant_id: 'tenant-9942',
-          total_pageviews_weekly: 14280,
-          average_ttfb_ms: 1.8,
-          active_containers: 3,
-          ssl_status: 'valid_tls_1.3'
-        }
-      };
-    }
-
+    playgroundResponse.value = result.data;
+  } catch (err: any) {
+    playgroundMeta.value = {
+      status: 500,
+      statusText: 'Network Error',
+      durationMs: 1
+    };
+    playgroundResponse.value = {
+      error: 'Request failed',
+      message: err?.message || 'Gagal menghubungi endpoint Headless API.'
+    };
+  } finally {
     isPlaygroundExecuting.value = false;
-  }, 350);
+  }
 };
 
 const copyPlaygroundResponse = () => {
@@ -649,7 +599,7 @@ const openCreatePatModal = () => {
   isCreatePatModalOpen.value = true;
 };
 
-const handleCreatePat = () => {
+const handleCreatePat = async () => {
   if (!newPatForm.value.name.trim()) {
     showToast('Harap beri nama deskriptif untuk Personal Access Token.', 'error');
     return;
@@ -659,16 +609,22 @@ const handleCreatePat = () => {
     return;
   }
 
-  const result = createPersonalAccessToken(
-    newPatForm.value.name.trim(),
-    newPatForm.value.selectedScopes,
-    newPatForm.value.expiresOption
-  );
+  try {
+    const result = await createPersonalAccessToken(
+      newPatForm.value.name.trim(),
+      newPatForm.value.selectedScopes,
+      newPatForm.value.expiresOption
+    );
 
-  revealedRawToken.value = result.rawToken;
-  revealedTokenName.value = result.token.name;
-  isCreatePatModalOpen.value = false;
-  isOneTimeModalOpen.value = true;
+    revealedRawToken.value = result.rawToken;
+    revealedTokenName.value = result.token.name;
+    playgroundSelectedToken.value = result.token.id;
+    playgroundRawToken.value = result.rawToken;
+    isCreatePatModalOpen.value = false;
+    isOneTimeModalOpen.value = true;
+  } catch (err: any) {
+    showToast(err?.message || 'Gagal membuat token PAT di server.', 'error');
+  }
 };
 
 const handleCopyRawToken = () => {
@@ -715,7 +671,7 @@ const openAddWebhookModal = () => {
   isAddWebhookModalOpen.value = true;
 };
 
-const handleAddWebhookSubmit = () => {
+const handleAddWebhookSubmit = async () => {
   if (!newWebhookForm.value.name.trim() || !newWebhookForm.value.url.trim()) {
     showToast('Harap isi nama integrasi dan URL endpoint HTTPS.', 'error');
     return;
@@ -724,13 +680,17 @@ const handleAddWebhookSubmit = () => {
     showToast('URL webhook wajib menggunakan protokol terenkripsi (HTTPS).', 'error');
     return;
   }
-  addWebhook(
-    newWebhookForm.value.name.trim(),
-    newWebhookForm.value.url.trim(),
-    newWebhookForm.value.events,
-    newWebhookForm.value.secretKey
-  );
-  isAddWebhookModalOpen.value = false;
+  try {
+    await addWebhook(
+      newWebhookForm.value.name.trim(),
+      newWebhookForm.value.url.trim(),
+      newWebhookForm.value.events,
+      newWebhookForm.value.secretKey
+    );
+    isAddWebhookModalOpen.value = false;
+  } catch {
+    // Error toast displayed by addWebhook; keep modal open so user can adjust URL
+  }
 };
 
 // Headless REST API Code snippets
@@ -1190,7 +1150,9 @@ const copyActiveSnippet = () => {
                 <td><span class="latency-tag">{{ log.durationMs }}ms</span></td>
                 <td>{{ log.timestamp }}</td>
                 <td>
-                  <span class="rate-badge">Terkirim</span>
+                  <span :class="log.status === 'success' ? 'rate-badge' : 'code-badge-error'">
+                    {{ log.status === 'success' ? 'Terkirim' : 'Gagal' }}
+                  </span>
                 </td>
                 <td>
                   <button
@@ -1310,22 +1272,32 @@ const copyActiveSnippet = () => {
             @change="onPlaygroundEndpointChange"
           >
             <option value="/api/v1/content/articles">GET /api/v1/content/articles (Daftar Artikel)</option>
-            <option value="/api/v1/content/articles/membangun-arsitektur-cloud-mandiri">GET /api/v1/content/articles/{slug} (Detail Artikel)</option>
+            <option value="/api/v1/content/articles/{slug}">GET /api/v1/content/articles/{slug} (Detail Artikel)</option>
             <option value="/api/v1/leads/submit">POST /api/v1/leads/submit (Submit Formulir Prospek)</option>
             <option value="/api/v1/media/assets">GET /api/v1/media/assets (Media & CDN URLs)</option>
             <option value="/api/v1/telemetry/overview">GET /api/v1/telemetry/overview (Telemetri Situs)</option>
           </select>
 
           <select v-model="playgroundSelectedToken" class="playground-token-picker" title="Pilih Personal Access Token untuk otentikasi">
+            <option value="">Tempel Bearer PAT Manual...</option>
             <option v-for="t in personalAccessTokens" :key="t.id" :value="t.id">
               PAT: {{ t.name }} ({{ t.status === 'active' ? 'Aktif' : 'Dicabut' }})
             </option>
           </select>
 
+          <input
+            v-model="playgroundRawToken"
+            type="text"
+            class="playground-token-picker"
+            placeholder="Raw Bearer Token (otomatis terisi saat buat token)"
+            title="Masukkan Raw Token PAT asli untuk dikirim di header Authorization"
+            style="min-width: 220px;"
+          />
+
           <button
             type="button"
             class="btn-playground-execute"
-            :disabled="isPlaygroundExecuting || personalAccessTokens.length === 0"
+            :disabled="isPlaygroundExecuting"
             @click="executePlaygroundRequest"
           >
             <RefreshCw v-if="isPlaygroundExecuting" :size="13" class="spin-anim" />

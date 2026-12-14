@@ -170,6 +170,7 @@ CREATE TABLE IF NOT EXISTS webhooks (
     tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
     name VARCHAR(255) NOT NULL,
     url VARCHAR(512) NOT NULL,
+    secret_key VARCHAR(255) NOT NULL DEFAULT '',
     events JSONB NOT NULL DEFAULT '["site.deployed"]'::jsonb,
     status VARCHAR(32) NOT NULL DEFAULT 'active',
     last_triggered VARCHAR(64) NOT NULL DEFAULT 'Belum pernah dipicu',
@@ -177,15 +178,52 @@ CREATE TABLE IF NOT EXISTS webhooks (
 );
 
 -- -----------------------------------------------------------------------------
--- 10. Tabel API Keys (Headless Integrations)
+-- 9b. Tabel Webhook Deliveries (Riwayat Pengiriman HTTP & Payload Inspector)
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS webhook_deliveries (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    webhook_id UUID NOT NULL REFERENCES webhooks(id) ON DELETE CASCADE,
+    webhook_name VARCHAR(255) NOT NULL,
+    target_url VARCHAR(512) NOT NULL,
+    event VARCHAR(128) NOT NULL,
+    status_code INT NOT NULL DEFAULT 0,
+    duration_ms INT NOT NULL DEFAULT 0,
+    status VARCHAR(32) NOT NULL DEFAULT 'success',
+    request_headers JSONB NOT NULL DEFAULT '{}'::jsonb,
+    request_payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+    response_body TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- -----------------------------------------------------------------------------
+-- 10. Tabel API Keys (Scoped Personal Access Tokens / Headless Integrations)
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS api_keys (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
     name VARCHAR(255) NOT NULL,
-    key_prefix VARCHAR(32) NOT NULL,
+    key_prefix VARCHAR(64) NOT NULL,
+    token_masked VARCHAR(128) NOT NULL DEFAULT '',
     key_hash VARCHAR(255) NOT NULL,
+    scopes JSONB NOT NULL DEFAULT '["content:read"]'::jsonb,
+    status VARCHAR(32) NOT NULL DEFAULT 'active',
+    expires_option VARCHAR(64) NOT NULL DEFAULT '90 Hari',
+    expires_at TIMESTAMPTZ,
     last_used_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- -----------------------------------------------------------------------------
+-- 11. Tabel Leads (Headless Form Submissions via Scoped API)
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS leads (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    message TEXT NOT NULL DEFAULT '',
+    source VARCHAR(128) NOT NULL DEFAULT 'headless_api',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -201,7 +239,9 @@ ALTER TABLE custom_domains ENABLE ROW LEVEL SECURITY;
 ALTER TABLE support_tickets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;
 ALTER TABLE webhooks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE webhook_deliveries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE api_keys ENABLE ROW LEVEL SECURITY;
+ALTER TABLE leads ENABLE ROW LEVEL SECURITY;
 
 -- Kebijakan Isolasi Row-Level Security
 DROP POLICY IF EXISTS tenant_sites_isolation ON sites;
@@ -239,8 +279,18 @@ CREATE POLICY tenant_webhooks_isolation ON webhooks
     FOR ALL
     USING (tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')::uuid);
 
+DROP POLICY IF EXISTS tenant_webhook_deliveries_isolation ON webhook_deliveries;
+CREATE POLICY tenant_webhook_deliveries_isolation ON webhook_deliveries
+    FOR ALL
+    USING (tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')::uuid);
+
 DROP POLICY IF EXISTS tenant_api_keys_isolation ON api_keys;
 CREATE POLICY tenant_api_keys_isolation ON api_keys
+    FOR ALL
+    USING (tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')::uuid);
+
+DROP POLICY IF EXISTS tenant_leads_isolation ON leads;
+CREATE POLICY tenant_leads_isolation ON leads
     FOR ALL
     USING (tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')::uuid);
 

@@ -785,9 +785,10 @@ func (h *Handler) ListWebhooks(c *gin.Context) {
 }
 
 type CreateWebhookPayload struct {
-	Name   string   `json:"name" binding:"required"`
-	URL    string   `json:"url" binding:"required"`
-	Events []string `json:"events"`
+	Name      string   `json:"name" binding:"required"`
+	URL       string   `json:"url" binding:"required"`
+	Events    []string `json:"events"`
+	SecretKey string   `json:"secretKey"`
 }
 
 func (h *Handler) CreateWebhook(c *gin.Context) {
@@ -796,8 +797,12 @@ func (h *Handler) CreateWebhook(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Nama dan URL webhook wajib diisi"})
 		return
 	}
-	wh, err := h.Services.CreateWebhook(c.Request.Context(), getTenantID(c), req.Name, req.URL, req.Events)
+	wh, err := h.Services.CreateValidatedWebhook(c.Request.Context(), getTenantID(c), req.Name, req.URL, req.Events, req.SecretKey)
 	if err != nil {
+		if isWebhookSSRFError(err) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mendaftarkan webhook: " + err.Error()})
 		return
 	}

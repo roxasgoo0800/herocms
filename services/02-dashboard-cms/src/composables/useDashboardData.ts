@@ -1903,89 +1903,76 @@ const deleteMedia = async (med: MediaAssetItem) => {
   }
 };
 
-// Personal Access Tokens (PAT) & Scoped API Keys State
+// Personal Access Tokens (PAT) & Scoped API Keys State (100% Real PostgreSQL SHA-256)
 const patScopes = ref<PatScopeDefinition[]>([...availablePatScopes]);
 const personalAccessTokens = ref<PersonalAccessToken[]>([]);
 const webhookDeliveryLogs = ref<WebhookDeliveryLog[]>([]);
+const sessionRawPatTokens = ref<Record<string, string>>({});
 
-const createPersonalAccessToken = (
+const createPersonalAccessToken = async (
   name: string,
   scopes: string[],
   expiresOption: string = '90 Hari'
-): { token: PersonalAccessToken; rawToken: string } => {
-  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  let randomHash = '';
-  for (let i = 0; i < 32; i++) {
-    randomHash += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  const prefix = `hero_pat_9942_${name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 4) || 'api'}`;
-  const rawToken = `${prefix}_${randomHash}`;
-  const suffix = randomHash.slice(-4);
-  const tokenMasked = `${prefix}_••••••••••••${suffix}`;
+): Promise<{ token: PersonalAccessToken; rawToken: string }> => {
+  const res = await studioApi.createApiKey({ name, scopes, expiresOption });
+  const createdToken: PersonalAccessToken = res.token;
+  const rawToken: string = res.rawToken;
 
-  const newToken: PersonalAccessToken = {
-    id: `pat_${Date.now()}`,
-    name,
-    tokenPrefix: prefix,
-    tokenMasked,
-    rawToken,
-    scopes: [...scopes],
-    createdAt: 'Hari ini',
-    expiresAt: expiresOption,
-    lastUsedAt: 'Belum pernah digunakan',
-    status: 'active'
-  };
-
-  personalAccessTokens.value.unshift(newToken);
-  showToast(`Token '${name}' berhasil dibuat dengan ${scopes.length} cakupan scope!`, 'success');
-  return { token: newToken, rawToken };
-};
-
-const revokePersonalAccessToken = (id: string) => {
-  const token = personalAccessTokens.value.find(t => t.id === id);
-  if (token) {
-    token.status = 'revoked';
-    showToast(`Token '${token.name}' telah dicabut (revoked) dan akses dinonaktifkan.`, 'info');
-  }
-};
-
-const deletePersonalAccessToken = (id: string) => {
-  const idx = personalAccessTokens.value.findIndex(t => t.id === id);
-  if (idx !== -1) {
-    const deletedName = personalAccessTokens.value[idx].name;
-    personalAccessTokens.value.splice(idx, 1);
-    showToast(`Token '${deletedName}' telah dihapus permanen.`, 'info');
-  }
-};
-
-// Webhooks State & Event Notification Dispatcher (100% Real PostgreSQL Webhooks)
-const webhooks = ref<WebhookItem[]>([...initialWebhooks]);
-
-const addWebhook = (name: string, url: string, events: string[], secretKey?: string) => {
-  const generatedSecret = secretKey || `whsec_9942_${Math.random().toString(36).substring(2, 10)}`;
-  const newWh: WebhookItem = {
-    id: `wh_${Date.now()}`,
-    name,
-    url,
-    secretKey: generatedSecret,
-    events: [...events],
-    status: 'active',
-    lastTriggered: 'Belum pernah dipicu'
-  };
-  webhooks.value.unshift(newWh);
+  personalAccessTokens.value.unshift(createdToken);
+  sessionRawPatTokens.value[createdToken.id] = rawToken;
   persistDashboardState();
-  showToast(`Webhook '${name}' berhasil didaftarkan!`, 'success');
+  showToast(`Token '${name}' berhasil dibuat di database dengan ${scopes.length} cakupan scope!`, 'success');
+  return { token: createdToken, rawToken };
+};
 
-  studioApi.createWebhook({ name, url, events }).then((res: any) => {
-    if (res?.webhook?.id) {
-      newWh.id = res.webhook.id;
+const revokePersonalAccessToken = async (id: string) => {
+  try {
+    await studioApi.revokeApiKey(id);
+    const token = personalAccessTokens.value.find(t => t.id === id);
+    if (token) {
+      token.status = 'revoked';
+      delete sessionRawPatTokens.value[id];
       persistDashboardState();
+      showToast(`Token '${token.name}' telah dicabut (revoked) dan akses langsung diblokir.`, 'info');
     }
-  }).catch((err: any) => {
-    console.warn('[WEBHOOK SYNC] Backend createWebhook warning:', err);
-  });
+  } catch (err: any) {
+    showToast(err?.message || 'Gagal mencabut token PAT.', 'error');
+  }
+};
 
-  return newWh;
+const deletePersonalAccessToken = async (id: string) => {
+  const idx = personalAccessTokens.value.findIndex(t => t.id === id);
+  const deletedName = idx !== -1 ? personalAccessTokens.value[idx].name : 'PAT';
+  try {
+    await studioApi.deleteApiKey(id);
+    if (idx !== -1) {
+      personalAccessTokens.value.splice(idx, 1);
+    }
+    delete sessionRawPatTokens.value[id];
+    persistDashboardState();
+    showToast(`Token '${deletedName}' telah dihapus permanen dari PostgreSQL.`, 'info');
+  } catch (err: any) {
+    showToast(err?.message || 'Gagal menghapus token PAT.', 'error');
+  }
+};
+
+// Webhooks State & Real Anti-SSRF Event Notification Dispatcher
+const webhooks = ref<WebhookItem[]>([]);
+
+const addWebhook = async (name: string, url: string, events: string[], secretKey?: string) => {
+  try {
+    const res: any = await studioApi.createWebhook({ name, url, events, secretKey });
+    if (res?.webhook) {
+      webhooks.value.unshift(res.webhook);
+      persistDashboardState();
+      showToast(`Webhook '${name}' berhasil diverifikasi Anti-SSRF & didaftarkan!`, 'success');
+      return res.webhook;
+    }
+  } catch (err: any) {
+    showToast(err?.message || 'Gagal mendaftarkan webhook (periksa URL HTTPS & Anti-SSRF).', 'error');
+    throw err;
+  }
+  return null;
 };
 
 const deleteWebhook = (id: string) => {
@@ -2020,80 +2007,51 @@ const toggleWebhookStatus = (id: string) => {
   }
 };
 
-const testWebhook = (wh: WebhookItem) => {
-  const eventName = wh.events[0] || 'article.published';
-  showToast(`Mengirim simulasi event '${eventName}' ke ${wh.name}...`, 'info');
-  setTimeout(() => {
-    const duration = Math.floor(32 + Math.random() * 25);
-    wh.lastTriggered = 'Baru saja';
-    const nowIso = new Date().toISOString();
+const testWebhook = async (wh: WebhookItem) => {
+  const eventName = wh.events[0] || 'webhook.ping';
+  showToast(`Mengirim HTTP POST real (${eventName}) bertanda tangan HMAC-SHA256 ke ${wh.name}...`, 'info');
+  try {
+    const res: any = await studioApi.testWebhook(wh.id);
+    if (res?.delivery) {
+      const logEntry: WebhookDeliveryLog = res.delivery;
+      webhookDeliveryLogs.value.unshift(logEntry);
+      if (webhookDeliveryLogs.value.length > 25) {
+        webhookDeliveryLogs.value.pop();
+      }
+      wh.lastTriggered = 'Baru saja';
+      persistDashboardState();
 
-    const logEntry: WebhookDeliveryLog = {
-      id: `del_${Date.now()}`,
-      webhookId: wh.id,
-      webhookName: wh.name,
-      targetUrl: wh.url,
-      event: eventName,
-      statusCode: 200,
-      durationMs: duration,
-      timestamp: 'Baru saja',
-      status: 'success',
-      requestHeaders: {
-        'Content-Type': 'application/json',
-        'User-Agent': 'HeroCMS-Webhook-Dispatcher/1.0',
-        'X-HeroCMS-Delivery-ID': `del_${Date.now().toString(36)}`,
-        'X-HeroCMS-Signature': `t=${Math.floor(Date.now() / 1000)},v1=${Math.random().toString(36).substring(2, 15)}${Math.random().toString(36).substring(2, 15)}`
-      },
-      requestPayload: {
-        event: eventName,
-        timestamp: nowIso,
-        tenant_id: 'tenant-9942',
-        data: {
-          test: true,
-          triggered_by: 'manual_ping',
-          endpoint: wh.name,
-          url: wh.url
-        }
-      },
-      responseBody: '{"status": 200, "success": true, "message": "Ping received successfully"}'
-    };
-    webhookDeliveryLogs.value.unshift(logEntry);
-    if (webhookDeliveryLogs.value.length > 25) {
-      webhookDeliveryLogs.value.pop();
+      if (logEntry.status === 'success') {
+        showToast(`Webhook '${wh.name}' sukses merespon HTTP ${logEntry.statusCode} (${logEntry.durationMs}ms)!`, 'success');
+      } else {
+        showToast(`Dispatch selesai dengan status ${logEntry.statusCode || 'Network/SSRF Error'} (${logEntry.durationMs}ms).`, 'error');
+      }
     }
-
-    showToast(`Webhook '${wh.name}' sukses merespon HTTP 200 OK (${duration}ms)!`, 'success');
-  }, 750);
+  } catch (err: any) {
+    showToast(err?.message || `Gagal mengirim ping ke '${wh.name}'.`, 'error');
+  }
 };
 
-const redeliverWebhookEvent = (log: WebhookDeliveryLog) => {
-  showToast(`Mengirim ulang event '${log.event}' ke ${log.webhookName}...`, 'info');
-  setTimeout(() => {
-    const duration = Math.floor(28 + Math.random() * 20);
-    const newLog: WebhookDeliveryLog = {
-      id: `del_${Date.now()}`,
-      webhookId: log.webhookId,
-      webhookName: log.webhookName,
-      targetUrl: log.targetUrl,
-      event: log.event,
-      statusCode: 200,
-      durationMs: duration,
-      timestamp: 'Baru saja',
-      status: 'success',
-      requestHeaders: {
-        ...(log.requestHeaders || {}),
-        'X-HeroCMS-Delivery-ID': `del_retry_${Date.now().toString(36)}`,
-        'X-HeroCMS-Signature': `t=${Math.floor(Date.now() / 1000)},v1=${Math.random().toString(36).substring(2, 15)}${Math.random().toString(36).substring(2, 15)}`
-      },
-      requestPayload: log.requestPayload || { event: log.event, status: 'retry' },
-      responseBody: log.responseBody || '{"status": 200, "message": "Redelivered successfully"}'
-    };
-    webhookDeliveryLogs.value.unshift(newLog);
-    if (webhookDeliveryLogs.value.length > 25) {
-      webhookDeliveryLogs.value.pop();
+const redeliverWebhookEvent = async (log: WebhookDeliveryLog) => {
+  showToast(`Mengirim ulang event '${log.event}' secara real ke ${log.webhookName}...`, 'info');
+  try {
+    const res: any = await studioApi.redeliverWebhook(log.id);
+    if (res?.delivery) {
+      const newLog: WebhookDeliveryLog = res.delivery;
+      webhookDeliveryLogs.value.unshift(newLog);
+      if (webhookDeliveryLogs.value.length > 25) {
+        webhookDeliveryLogs.value.pop();
+      }
+      persistDashboardState();
+      if (newLog.status === 'success') {
+        showToast(`Pengiriman ulang event '${log.event}' berhasil (HTTP ${newLog.statusCode}, ${newLog.durationMs}ms)!`, 'success');
+      } else {
+        showToast(`Pengiriman ulang merespon status ${newLog.statusCode || 'Error'} (${newLog.durationMs}ms).`, 'error');
+      }
     }
-    showToast(`Pengiriman ulang event '${log.event}' berhasil (HTTP 200 OK, ${duration}ms)!`, 'success');
-  }, 700);
+  } catch (err: any) {
+    showToast(err?.message || `Gagal mengirim ulang event '${log.event}'.`, 'error');
+  }
 };
 
 // Helper to get current tenant author details dynamically
@@ -2616,6 +2574,8 @@ function persistDashboardState(targetEmail?: string): void {
       supportTickets: supportTickets.value,
       invoices: invoices.value,
       webhooks: webhooks.value,
+      webhookDeliveryLogs: webhookDeliveryLogs.value,
+      personalAccessTokens: personalAccessTokens.value,
       userPlan: userPlan.value
     }));
   } catch (e) {
@@ -2721,6 +2681,12 @@ const syncWithBackend = async (_options?: { forceWarmRedis?: boolean }) => {
         if (Array.isArray(b.webhooks?.webhooks)) {
           webhooks.value = b.webhooks.webhooks;
         }
+        if (Array.isArray(b.webhook_deliveries?.deliveries)) {
+          webhookDeliveryLogs.value = b.webhook_deliveries.deliveries;
+        }
+        if (Array.isArray(b.api_keys?.api_keys)) {
+          personalAccessTokens.value = b.api_keys.api_keys;
+        }
         if (b.quota?.plan?.name) {
           userPlan.value = {
             name: b.quota.plan.name,
@@ -2747,6 +2713,8 @@ const syncWithBackend = async (_options?: { forceWarmRedis?: boolean }) => {
             supportTickets: supportTickets.value,
             invoices: invoices.value,
             webhooks: webhooks.value,
+            webhookDeliveryLogs: webhookDeliveryLogs.value,
+            personalAccessTokens: personalAccessTokens.value,
             userPlan: userPlan.value
           }));
         } catch (e) {
@@ -2761,7 +2729,7 @@ const syncWithBackend = async (_options?: { forceWarmRedis?: boolean }) => {
     }
 
     // 2. Secondary Strategy: Parallel fetch across individual endpoints
-    const [cRes, aRes, pRes, mRes, dRes, tRes, iRes, wRes, qRes] = await Promise.allSettled([
+    const [cRes, aRes, pRes, mRes, dRes, tRes, iRes, wRes, qRes, kRes, delRes] = await Promise.allSettled([
       studioApi.getContainers(),
       studioApi.getArticles(),
       studioApi.getPages(),
@@ -2770,7 +2738,9 @@ const syncWithBackend = async (_options?: { forceWarmRedis?: boolean }) => {
       studioApi.getTickets(),
       studioApi.getInvoices(),
       studioApi.getWebhooks(),
-      studioApi.getBillingQuota()
+      studioApi.getBillingQuota(),
+      studioApi.getApiKeys(),
+      studioApi.getWebhookDeliveries()
     ]);
 
     if (cRes.status === 'fulfilled' && Array.isArray(cRes.value?.containers)) {
@@ -2871,6 +2841,12 @@ const syncWithBackend = async (_options?: { forceWarmRedis?: boolean }) => {
     if (wRes.status === 'fulfilled' && Array.isArray(wRes.value?.webhooks)) {
       webhooks.value = wRes.value.webhooks;
     }
+    if (kRes.status === 'fulfilled' && Array.isArray(kRes.value?.api_keys)) {
+      personalAccessTokens.value = kRes.value.api_keys;
+    }
+    if (delRes.status === 'fulfilled' && Array.isArray(delRes.value?.deliveries)) {
+      webhookDeliveryLogs.value = delRes.value.deliveries;
+    }
     if (qRes.status === 'fulfilled' && qRes.value?.plan?.name) {
       const qPlan = qRes.value.plan;
       userPlan.value = {
@@ -2898,6 +2874,8 @@ const syncWithBackend = async (_options?: { forceWarmRedis?: boolean }) => {
         supportTickets: supportTickets.value,
         invoices: invoices.value,
         webhooks: webhooks.value,
+        webhookDeliveryLogs: webhookDeliveryLogs.value,
+        personalAccessTokens: personalAccessTokens.value,
         userPlan: userPlan.value
       }));
     } catch (e) {
@@ -2988,6 +2966,8 @@ const hydrateFromCache = (overrideEmail?: string) => {
       if (Array.isArray(data.supportTickets)) supportTickets.value = data.supportTickets.map((t: any) => normalizeTicket(t));
       if (Array.isArray(data.invoices)) invoices.value = data.invoices;
       if (Array.isArray(data.webhooks)) webhooks.value = data.webhooks;
+      if (Array.isArray(data.webhookDeliveryLogs)) webhookDeliveryLogs.value = data.webhookDeliveryLogs;
+      if (Array.isArray(data.personalAccessTokens)) personalAccessTokens.value = data.personalAccessTokens;
       if (data.userPlan?.name) userPlan.value = data.userPlan;
     } else {
       // ONLY on fresh cold start (when NO localStorage entry exists for this user)
@@ -3054,6 +3034,7 @@ const resetDashboardState = () => {
   webhooks.value = [];
   personalAccessTokens.value = [];
   webhookDeliveryLogs.value = [];
+  sessionRawPatTokens.value = {};
   activeMenu.value = 'containers';
   searchQuery.value = '';
   statusFilter.value = 'all';
@@ -3211,6 +3192,7 @@ export function useDashboardData() {
     redeliverWebhookEvent,
     patScopes,
     personalAccessTokens,
+    sessionRawPatTokens,
     webhookDeliveryLogs,
     createPersonalAccessToken,
     revokePersonalAccessToken,

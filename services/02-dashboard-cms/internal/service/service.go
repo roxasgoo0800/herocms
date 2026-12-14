@@ -23,6 +23,7 @@ import (
 	"github.com/cloudcms/dashboard-cms-backend/internal/storage"
 	"github.com/cloudcms/dashboard-cms-backend/internal/templates"
 	"github.com/cloudcms/dashboard-cms-backend/internal/traefik"
+	"github.com/cloudcms/dashboard-cms-backend/internal/webhook"
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
@@ -47,6 +48,7 @@ type Services struct {
 	Templates    *templates.Registry
 	Traefik      *traefik.Client
 	Logs         *logs.Client
+	Dispatcher   *webhook.Dispatcher
 	JWTSecret    []byte
 }
 
@@ -64,6 +66,7 @@ func NewServices(cfg *config.Config, repo *repository.Repository, rdb *redis.Cli
 		Templates:    tplReg,
 		Traefik:      traefikClient,
 		Logs:         logsClient,
+		Dispatcher:   webhook.NewDispatcher(),
 		JWTSecret:    cfg.JWTSecret,
 	}
 }
@@ -621,6 +624,11 @@ func (s *Services) CreateContainer(ctx context.Context, tenantID string, input C
 	}
 
 	s.InvalidateTenantCache(ctx, tenantID)
+	s.TriggerWebhookEvent(tenantID, "site.deployed", map[string]interface{}{
+		"site_id":   siteUUID,
+		"name":      input.Name,
+		"subdomain": input.Subdomain,
+	})
 	return newContainer, nil
 }
 
@@ -1335,6 +1343,13 @@ func (s *Services) CreateArticle(ctx context.Context, tenantID string, input gin
 		return nil, err
 	}
 	s.InvalidateTenantCache(ctx, tenantID)
+	if strings.EqualFold(fmt.Sprintf("%v", art["status"]), "published") {
+		s.TriggerWebhookEvent(tenantID, "article.published", map[string]interface{}{
+			"article_id": art["id"],
+			"title":      art["title"],
+			"slug":       art["slug"],
+		})
+	}
 	return art, nil
 }
 
@@ -1708,6 +1723,10 @@ func (s *Services) CreateDomain(ctx context.Context, tenantID, siteID, domain st
 		return nil, err
 	}
 	s.InvalidateTenantCache(ctx, tenantID)
+	s.TriggerWebhookEvent(tenantID, "domain.verified", map[string]interface{}{
+		"domain":  domain,
+		"site_id": siteID,
+	})
 	return dom, nil
 }
 
@@ -2072,15 +2091,7 @@ func (s *Services) GetWebhooks(ctx context.Context, tenantID string) []gin.H {
 }
 
 func (s *Services) CreateWebhook(ctx context.Context, tenantID, name, targetURL string, events []string) (gin.H, error) {
-	if s == nil || s.Repo == nil {
-		return nil, fmt.Errorf("repository tidak tersedia")
-	}
-	wh, err := s.Repo.CreateWebhook(ctx, tenantID, name, targetURL, events)
-	if err != nil {
-		return nil, err
-	}
-	s.InvalidateTenantCache(ctx, tenantID)
-	return wh, nil
+	return s.CreateValidatedWebhook(ctx, tenantID, name, targetURL, events, "")
 }
 
 func (s *Services) ToggleWebhookStatus(ctx context.Context, tenantID, webhookID string) (string, error) {
@@ -2131,19 +2142,23 @@ func (s *Services) WarmAllMenusCache(ctx context.Context, tenantID string) (gin.
 	invoices := s.GetInvoices(ctx, tenantID)
 	quota := s.GetBillingQuota(ctx, tenantID)
 	webhooks := s.GetWebhooks(ctx, tenantID)
+	webhookDeliveries := s.GetWebhookDeliveries(ctx, tenantID)
+	apiKeys := s.GetAPIKeys(ctx, tenantID)
 	topViews, _ := s.GetTopViews(ctx, tenantID)
 
 	bundle := gin.H{
-		"containers": containers,
-		"articles":   gin.H{"articles": articles},
-		"pages":      gin.H{"pages": pages},
-		"assets":     assets,
-		"domains":    gin.H{"domains": domains},
-		"tickets":    gin.H{"tickets": tickets},
-		"invoices":   gin.H{"invoices": invoices},
-		"quota":      quota,
-		"webhooks":   gin.H{"webhooks": webhooks},
-		"top_views":  topViews,
+		"containers":         containers,
+		"articles":           gin.H{"articles": articles},
+		"pages":              gin.H{"pages": pages},
+		"assets":             assets,
+		"domains":            gin.H{"domains": domains},
+		"tickets":            gin.H{"tickets": tickets},
+		"invoices":           gin.H{"invoices": invoices},
+		"quota":              quota,
+		"webhooks":           gin.H{"webhooks": webhooks},
+		"webhook_deliveries": gin.H{"deliveries": webhookDeliveries},
+		"api_keys":           gin.H{"api_keys": apiKeys},
+		"top_views":          topViews,
 		"cached_at":  time.Now().UTC().Format(time.RFC3339),
 		"source":     "redis_warmed",
 	}

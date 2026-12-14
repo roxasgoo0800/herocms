@@ -28,8 +28,11 @@ type Repository struct {
 	Domains    []gin.H
 	Tickets    []gin.H
 	Messages   map[string][]gin.H
-	Invoices   []gin.H
-	Webhooks   []gin.H
+	Invoices          []gin.H
+	Webhooks          []gin.H
+	WebhookDeliveries []gin.H
+	APIKeys           []gin.H
+	Leads             []gin.H
 }
 
 func NewRepository(cfg *config.Config) *Repository {
@@ -228,9 +231,60 @@ func (r *Repository) ensureDatabaseSchemaAndSeeds() {
 		tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
 		name VARCHAR(255) NOT NULL,
 		url VARCHAR(512) NOT NULL,
+		secret_key VARCHAR(255) NOT NULL DEFAULT '',
 		events JSONB NOT NULL DEFAULT '["site.deployed"]'::jsonb,
 		status VARCHAR(32) NOT NULL DEFAULT 'active',
 		last_triggered VARCHAR(64) NOT NULL DEFAULT 'Belum pernah dipicu',
+		created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+	);
+
+	ALTER TABLE webhooks ADD COLUMN IF NOT EXISTS secret_key VARCHAR(255) NOT NULL DEFAULT '';
+
+	CREATE TABLE IF NOT EXISTS webhook_deliveries (
+		id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+		tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+		webhook_id UUID NOT NULL REFERENCES webhooks(id) ON DELETE CASCADE,
+		webhook_name VARCHAR(255) NOT NULL,
+		target_url VARCHAR(512) NOT NULL,
+		event VARCHAR(128) NOT NULL,
+		status_code INT NOT NULL DEFAULT 0,
+		duration_ms INT NOT NULL DEFAULT 0,
+		status VARCHAR(32) NOT NULL DEFAULT 'success',
+		request_headers JSONB NOT NULL DEFAULT '{}'::jsonb,
+		request_payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+		response_body TEXT NOT NULL DEFAULT '',
+		created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+	);
+
+	CREATE TABLE IF NOT EXISTS api_keys (
+		id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+		tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+		name VARCHAR(255) NOT NULL,
+		key_prefix VARCHAR(64) NOT NULL,
+		token_masked VARCHAR(128) NOT NULL DEFAULT '',
+		key_hash VARCHAR(255) NOT NULL,
+		scopes JSONB NOT NULL DEFAULT '["content:read"]'::jsonb,
+		status VARCHAR(32) NOT NULL DEFAULT 'active',
+		expires_option VARCHAR(64) NOT NULL DEFAULT '90 Hari',
+		expires_at TIMESTAMPTZ,
+		last_used_at TIMESTAMPTZ,
+		created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+	);
+
+	ALTER TABLE api_keys ALTER COLUMN key_prefix TYPE VARCHAR(64);
+	ALTER TABLE api_keys ADD COLUMN IF NOT EXISTS token_masked VARCHAR(128) NOT NULL DEFAULT '';
+	ALTER TABLE api_keys ADD COLUMN IF NOT EXISTS scopes JSONB NOT NULL DEFAULT '["content:read"]'::jsonb;
+	ALTER TABLE api_keys ADD COLUMN IF NOT EXISTS status VARCHAR(32) NOT NULL DEFAULT 'active';
+	ALTER TABLE api_keys ADD COLUMN IF NOT EXISTS expires_option VARCHAR(64) NOT NULL DEFAULT '90 Hari';
+	ALTER TABLE api_keys ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
+
+	CREATE TABLE IF NOT EXISTS leads (
+		id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+		tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+		name VARCHAR(255) NOT NULL,
+		email VARCHAR(255) NOT NULL,
+		message TEXT NOT NULL DEFAULT '',
+		source VARCHAR(128) NOT NULL DEFAULT 'headless_api',
 		created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 	);
 
@@ -2194,6 +2248,9 @@ func (r *Repository) seedInitialData() {
 	r.Messages = make(map[string][]gin.H)
 	r.Invoices = []gin.H{}
 	r.Webhooks = []gin.H{}
+	r.WebhookDeliveries = []gin.H{}
+	r.APIKeys = []gin.H{}
+	r.Leads = []gin.H{}
 }
 
 // DBHealthStats captures live PostgreSQL connection pool and RLS evaluation latency metrics.
