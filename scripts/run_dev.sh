@@ -4,8 +4,9 @@
 # 
 # Menjalankan seluruh stack pengembangan lokal secara bersamaan:
 # 1. Service 03: Provision Orchestrator (Golang API - Port 8083)
-# 2. Service 02: Dashboard CMS Backend (Golang API - Port 8085)
-# 3. Service 02: Dashboard CMS Frontend (Vue 3 / Vite - Port 5173)
+# 2. Service 08: Centralized Logs Gateway (Golang API - Port 8088)
+# 3. Service 02: Dashboard CMS Backend (Golang API - Port 8085)
+# 4. Service 02: Dashboard CMS Frontend (Vue 3 / Vite - Port 5173)
 # ==============================================================================
 
 set -eo pipefail
@@ -25,8 +26,11 @@ CLR_BLUE=$'\033[34m'
 
 # Default Ports
 PORT_ORCHESTRATOR="${ORCHESTRATOR_PORT:-8083}"
+PORT_LOGS_GATEWAY="${LOGS_PORT:-8088}"
 PORT_DASHBOARD_BACKEND="${DASHBOARD_BACKEND_PORT:-8085}"
 PORT_DASHBOARD_UI="${VITE_PORT:-5173}"
+INTERNAL_SECRET_TOKEN="${INTERNAL_SECRET_TOKEN:-herocms_internal_secret_key_v1}"
+LOKI_URL="${LOKI_URL:-http://127.0.0.1:3100}"
 
 # Array untuk menampung PID proses aktif
 PIDS=()
@@ -92,6 +96,7 @@ cleanup() {
     # Verifikasi port dibebaskan
     free_port "$PORT_DASHBOARD_UI" "Dashboard UI"
     free_port "$PORT_DASHBOARD_BACKEND" "Dashboard Go"
+    free_port "$PORT_LOGS_GATEWAY" "Logs Gateway Go"
     free_port "$PORT_ORCHESTRATOR" "Orchestrator Go"
 
     echo -e "${CLR_BOLD}${CLR_GREEN}✅ Seluruh proses dev telah dihentikan dengan aman. Sampai jumpa!${CLR_RESET}"
@@ -125,6 +130,7 @@ fi
 # Validasi direktori service
 DIR_DASHBOARD="$REPO_ROOT/services/02-dashboard-cms"
 DIR_ORCHESTRATOR="$REPO_ROOT/services/03-provision-orchestrator"
+DIR_LOGS="$REPO_ROOT/services/08-logs"
 
 if [ ! -d "$DIR_DASHBOARD" ]; then
     echo -e "${CLR_RED}❌ Error: Direktori $DIR_DASHBOARD tidak ditemukan.${CLR_RESET}"
@@ -176,12 +182,14 @@ fi
 
 # Bersihkan port dari proses sebelumnya jika ada
 free_port "$PORT_ORCHESTRATOR" "Orchestrator Go"
+free_port "$PORT_LOGS_GATEWAY" "Logs Gateway Go"
 free_port "$PORT_DASHBOARD_BACKEND" "Dashboard Go"
 free_port "$PORT_DASHBOARD_UI" "Dashboard UI"
 
 echo ""
 echo -e "${CLR_BOLD}Daftar Layanan yang Dijalankan:${CLR_RESET}"
 echo -e "  ${CLR_CYAN}• Service 03 (Orchestrator) : http://localhost:$PORT_ORCHESTRATOR${CLR_RESET}"
+echo -e "  ${CLR_YELLOW}• Service 08 (Logs Gateway) : http://localhost:$PORT_LOGS_GATEWAY${CLR_RESET}"
 echo -e "  ${CLR_GREEN}• Service 02 (Dashboard Go) : http://localhost:$PORT_DASHBOARD_BACKEND${CLR_RESET}"
 echo -e "  ${CLR_MAGENTA}• Service 02 (Dashboard UI) : http://localhost:$PORT_DASHBOARD_UI${CLR_RESET}"
 echo ""
@@ -190,6 +198,7 @@ echo -e "${CLR_BOLD}------------------------------------------------------------
 
 # Prefix formatters
 PREFIX_ORCH="${CLR_CYAN}[03-orchestrator]${CLR_RESET} "
+PREFIX_LOGS="${CLR_YELLOW}[08-logs]${CLR_RESET} "
 PREFIX_DASH_GO="${CLR_GREEN}[02-dashboard-go]${CLR_RESET} "
 PREFIX_DASH_UI="${CLR_MAGENTA}[02-dashboard-ui]${CLR_RESET} "
 
@@ -207,12 +216,29 @@ PIDS+=("$PID_ORCH")
 sleep 1
 
 # ------------------------------------------------------------------------------
+# 1b. Jalankan Service 08: Centralized Logs Gateway (Golang API)
+# ------------------------------------------------------------------------------
+if [ -d "$DIR_LOGS" ]; then
+    (
+        cd "$DIR_LOGS"
+        PORT="$PORT_LOGS_GATEWAY" \
+        LOKI_URL="$LOKI_URL" \
+        INTERNAL_SECRET="$INTERNAL_SECRET_TOKEN" \
+        exec go run ./cmd/server
+    ) > >(sed -u "s/^/$PREFIX_LOGS/") 2>&1 &
+    PID_LOGS=$!
+    PIDS+=("$PID_LOGS")
+fi
+
+# ------------------------------------------------------------------------------
 # 2. Jalankan Service 02: Dashboard CMS Backend (Golang API)
 # ------------------------------------------------------------------------------
 (
     cd "$DIR_DASHBOARD"
     PORT="$PORT_DASHBOARD_BACKEND" \
     ORCHESTRATOR_URL="http://127.0.0.1:$PORT_ORCHESTRATOR" \
+    LOGS_GATEWAY_URL="http://127.0.0.1:$PORT_LOGS_GATEWAY" \
+    INTERNAL_SECRET_TOKEN="$INTERNAL_SECRET_TOKEN" \
     exec go run ./cmd/server
 ) > >(sed -u "s/^/$PREFIX_DASH_GO/") 2>&1 &
 PID_DASH_GO=$!
