@@ -2,13 +2,31 @@ import type { ChangelogRelease } from '../types/docs';
 
 export const docsChangelogReleases: ChangelogRelease[] = [
   {
+    version: 'v1.7.3',
+    service: '07-docs',
+    serviceName: 'Service 07: Docs & Mission Control',
+    releaseDate: '15 Desember 2026',
+    title: 'Sinkronisasi Versi Dashboard Studio v1.51.1 (White-Label Infrastruktur Internal)',
+    summary: 'Memperbarui metadata versi 02-dashboard-cms ke v1.51.1 selaras dengan penghapusan dan penyamaran penyebutan vendor infrastruktur internal di seluruh antarmuka dan respons Dashboard Studio.',
+    badge: 'Latest',
+    author: 'HeroCMS Dev / AI Agent',
+    items: [
+      {
+        id: 'c-07docs-173-1',
+        type: 'improvement',
+        scope: 'Sinkronisasi Metadata Service 02 (team.ts)',
+        description: 'Memperbarui versi 02-dashboard-cms menjadi v1.51.1 pada katalog microservices Docs Hub.'
+      }
+    ]
+  },
+  {
     version: 'v1.7.2',
     service: '07-docs',
     serviceName: 'Service 07: Docs & Mission Control',
     releaseDate: '14 Desember 2026',
     title: 'Sinkronisasi Versi Dashboard Studio v1.51.0 (21 Scoped PAT Granular)',
     summary: 'Memperbarui metadata versi 02-dashboard-cms ke v1.51.0 pada katalog microservices selaras dengan penambahan 21 cakupan izin PAT granular dan rute Headless REST API /api/v1/*.',
-    badge: 'Latest',
+    badge: 'Stable',
     author: 'HeroCMS Dev / AI Agent',
     items: [
       {
