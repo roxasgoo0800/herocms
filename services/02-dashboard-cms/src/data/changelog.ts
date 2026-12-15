@@ -14,11 +14,11 @@ export const microserviceVersions: MicroserviceVersion[] = [
   {
     id: '02-dashboard-cms',
     name: 'Service 02: Dashboard Studio & Go BFF',
-    version: 'v1.51.0',
+    version: 'v1.51.1',
     serviceFolder: 'services/02-dashboard-cms',
     badge: 'Latest',
     stack: 'Vue 3 • Vite • Pinia • Go Gin (8085)',
-    lastUpdated: '14 Desember 2026',
+    lastUpdated: '15 Desember 2026',
     leadPic: 'Irgi & Rizal'
   },
   {
@@ -64,16 +64,40 @@ export const microserviceVersions: MicroserviceVersion[] = [
   {
     id: '07-docs',
     name: 'Service 07: Docs & Mission Control Hub',
-    version: 'v1.5.8',
+    version: 'v1.7.3',
     serviceFolder: 'services/07-docs',
     badge: 'Latest',
     stack: 'Vue 3 • Go Native BFF (8087) • Docker',
-    lastUpdated: '26 Oktober 2026',
+    lastUpdated: '15 Desember 2026',
     leadPic: 'Rizal & Paijo AI'
   }
 ];
 
 export const changelogReleases: ChangelogRelease[] = [
+  {
+    version: 'v1.51.1',
+    service: '02-dashboard-cms',
+    serviceName: 'Service 02: Dashboard Studio & Go BFF',
+    releaseDate: '15 Desember 2026',
+    title: 'White-Label Penamaan Infrastruktur Internal di Dashboard Studio & API Response',
+    summary: 'Menyelaraskan seluruh terminologi infrastruktur internal pada antarmuka Vue 3, lembar gaya CSS, header HTTP Go BFF, log runtime kontainer, serta catatan rilis Dashboard Studio menggunakan terminologi standar platform Aether Edge Gateway, In-Memory Cache, Event Stream, Anycast Edge CDN, dan Aether Log Engine tanpa mengubah perilaku integrasi sistem produksi.',
+    badge: 'Latest',
+    author: 'HeroCMS Dev / AI Agent',
+    items: [
+      {
+        id: 'c-02dash-15101-1',
+        type: 'security',
+        scope: 'White-Label UI, Komponen Telemetri, Seed Data & Changelog (02-dashboard-cms/src/)',
+        description: 'Mengganti seluruh penyebutan teknologi infrastruktur rahasia yang tampil kepada pengguna pada DashboardView, OnboardingView, modul telemetri, editor visual, domain kustom, webhooks/PAT, CSS panel, serta riwayat rilis menggunakan penamaan standar platform Aether Edge & Engine.'
+      },
+      {
+        id: 'c-02dash-15101-2',
+        type: 'improvement',
+        scope: 'Sanitasi Header HTTP, Log Kontainer & Pesan Go BFF (handler.go, service.go, telemetry.go)',
+        description: 'Memperbarui header respons X-Draft-Source/X-Cache-Engine, label sumber data cache, prefix log ingress [EDGE PROXY], serta metadata audit log armada pada backend Go BFF agar bebas dari identitas infrastruktur internal.'
+      }
+    ]
+  },
   {
     version: 'v1.51.0',
     service: '02-dashboard-cms',
@@ -81,7 +105,7 @@ export const changelogReleases: ChangelogRelease[] = [
     releaseDate: '14 Desember 2026',
     title: 'Ekspansi 21 Scopes PAT Granular, Endpoint Headless /api/v1/* & Preset CI/CD',
     summary: 'Memperluas cakupan izin Scoped Personal Access Tokens dari 8 menjadi 21 scope granular di 8 kategori (Content & Pages, Media, Leads CRM, Telemetri & Logs 08-Logs, Tickets, Custom Domains, Webhooks, serta Status & CI/CD Deploy Kontainer aman tanpa hapus/billing), lengkap dengan preset baru di WebhooksApiModule.vue.',
-    badge: 'Latest',
+    badge: 'Stable',
     author: 'HeroCMS Dev / AI Agent',
     items: [
       {
@@ -104,7 +128,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '14 Desember 2026',
     title: 'Production Webhooks Notifikasi (Anti-SSRF + HMAC-SHA256) & Scoped PAT Headless API v1',
-    summary: 'Mengubah seluruh menu Webhooks Notifikasi & Scoped API Access menjadi 100% production berbasis PostgreSQL & Redis: penambahan API PAT ber-hash SHA-256, endpoint Headless REST API /api/v1/* terproteksi scope, serta Anti-SSRF Webhook Dispatcher bertanda tangan HMAC-SHA256 lengkap dengan riwayat webhook_deliveries real.',
+    summary: 'Mengubah seluruh menu Webhooks Notifikasi & Scoped API Access menjadi 100% production berbasis PostgreSQL & In-Memory Cache: penambahan API PAT ber-hash SHA-256, endpoint Headless REST API /api/v1/* terproteksi scope, serta Anti-SSRF Webhook Dispatcher bertanda tangan HMAC-SHA256 lengkap dengan riwayat webhook_deliveries real.',
     badge: 'Stable',
     author: 'HeroCMS Dev / AI Agent',
     items: [
@@ -118,7 +142,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-02dash-15000-2',
         type: 'feature',
         scope: 'Scoped Personal Access Tokens (api_keys) & Headless REST API /api/v1/*',
-        description: 'Menambahkan endpoint CRUD/Revoke PAT di /api/api-keys dengan hashing SHA-256 + Redis cache, middleware middleware.RequirePATScope, endpoint publik nyata /api/v1/content/articles, /api/v1/leads/submit (tabel leads), /api/v1/media/assets, dan /api/v1/telemetry/overview, serta mengaktifkan Test Ping/Redeliver dan Interactive API Playground real di WebhooksApiModule.vue.'
+        description: 'Menambahkan endpoint CRUD/Revoke PAT di /api/api-keys dengan hashing SHA-256 + In-Memory Cache cache, middleware middleware.RequirePATScope, endpoint publik nyata /api/v1/content/articles, /api/v1/leads/submit (tabel leads), /api/v1/media/assets, dan /api/v1/telemetry/overview, serta mengaktifkan Test Ping/Redeliver dan Interactive API Playground real di WebhooksApiModule.vue.'
       }
     ]
   },
@@ -127,8 +151,8 @@ export const changelogReleases: ChangelogRelease[] = [
     service: '02-dashboard-cms',
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '14 Desember 2026',
-    title: 'Integrasi Observabilitas Log Terpusat Grafana Loki + Alloy (Service 08-Logs)',
-    summary: 'Menghubungkan Konsol Audit Log Telemetri Real-Time pada Dashboard Studio ke layanan baru services/08-logs (Grafana Loki + Alloy + Go Log Gateway) sehingga pengguna dapat memfilter log kontainer Docker dan Traefik Edge secara interaktif.',
+    title: 'Integrasi Observabilitas Log Terpusat Aether Log Engine (Service 08-Logs)',
+    summary: 'Menghubungkan Konsol Audit Log Telemetri Real-Time pada Dashboard Studio ke layanan baru services/08-logs (Aether Log Engine + Centralized Log Gateway) sehingga pengguna dapat memfilter log kontainer Docker dan Edge Gateway Edge secara interaktif.',
     badge: 'Stable',
     author: 'HeroCMS Dev / AI Agent',
     items: [
@@ -142,7 +166,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-02dash-14900-2',
         type: 'feature',
         scope: 'Konsol LogQL Interaktif (AnalyticsTelemetryModule.vue)',
-        description: 'Memperbarui Konsol Audit Log Telemetri Real-Time dengan filter interaktif Source (Docker Kontainer vs Traefik Edge), dropdown Kontainer dinamis, Severity Level, Timeframe, serta pencarian teks bebas berbasis LogQL.'
+        description: 'Memperbarui Konsol Audit Log Telemetri Real-Time dengan filter interaktif Source (Docker Kontainer vs Edge Gateway Edge), dropdown Kontainer dinamis, Severity Level, Timeframe, serta pencarian teks bebas berbasis LogQL.'
       }
     ]
   },
@@ -151,28 +175,28 @@ export const changelogReleases: ChangelogRelease[] = [
     service: '02-dashboard-cms',
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '14 Desember 2026',
-    title: 'Audit & Sinkronisasi 1:1 PostgreSQL, Redis, Go BFF, dan Seluruh Menu Frontend',
-    summary: 'Memastikan konsistensi penuh 1:1 antara database PostgreSQL, cache/telemetri Redis, dan state frontend di seluruh menu studio (Kontainer, Editor, Media, Domain, Tiket, Tagihan/Faktur, dan Webhooks).',
+    title: 'Audit & Sinkronisasi 1:1 PostgreSQL, In-Memory Cache, Go BFF, dan Seluruh Menu Frontend',
+    summary: 'Memastikan konsistensi penuh 1:1 antara database PostgreSQL, cache/telemetri In-Memory Cache, dan state frontend di seluruh menu studio (Kontainer, Editor, Media, Domain, Tiket, Tagihan/Faktur, dan Webhooks).',
     badge: 'Stable',
     author: 'HeroCMS Dev / AI Agent',
     items: [
       {
         id: 'c-02dash-14800-1',
         type: 'feature',
-        scope: 'Persistensi Domain & Webhook ke PostgreSQL + Invalidasi Redis',
-        description: 'Menambahkan endpoint POST/DELETE /api/domains dan POST/PATCH/DELETE /api/webhooks agar penambahan, toggle status, dan penghapusan di UI langsung tersimpan ke PostgreSQL serta menginvalidasi Redis secara otomatis.'
+        scope: 'Persistensi Domain & Webhook ke PostgreSQL + Invalidasi In-Memory Cache',
+        description: 'Menambahkan endpoint POST/DELETE /api/domains dan POST/PATCH/DELETE /api/webhooks agar penambahan, toggle status, dan penghapusan di UI langsung tersimpan ke PostgreSQL serta menginvalidasi In-Memory Cache secara otomatis.'
       },
       {
         id: 'c-02dash-14800-2',
         type: 'bugfix',
         scope: 'Konsistensi Kuota, Storage, Lifecycle Kontainer & Billing',
-        description: 'Menghapus angka hardcoded usedStorage 120 MB pada GetBillingQuota dan dummy /home /blog pada GetTopViews, membersihkan seed kontainer legacy dari PostgreSQL, menyamakan nama paket Stack Starter/Pro/Agency, menyinkronkan status/CPU/RAM/uptime ke PostgreSQL & Redis saat Start/Stop/Restart/Polling, serta menghubungkan checkout di BillingPlanModule ke backend.'
+        description: 'Menghapus angka hardcoded usedStorage 120 MB pada GetBillingQuota dan dummy /home /blog pada GetTopViews, membersihkan seed kontainer legacy dari PostgreSQL, menyamakan nama paket Stack Starter/Pro/Agency, menyinkronkan status/CPU/RAM/uptime ke PostgreSQL & In-Memory Cache saat Start/Stop/Restart/Polling, serta menghubungkan checkout di BillingPlanModule ke backend.'
       },
       {
         id: 'c-02dash-14800-3',
         type: 'improvement',
-        scope: 'Sinkronisasi State Frontend & Invalidasi Draft Redis',
-        description: 'Menghapus override status stopped paksa di hydrateFromCache, menyinkronkan userPlan dari /api/billing/quota pada fallback parallel fetch, memanggil persistDashboardState() pada setiap mutasi artikel/media/tiket/domain/webhook, serta membersihkan draft Redis usang saat SaveSiteDesign/ApplyIndependentTemplate.'
+        scope: 'Sinkronisasi State Frontend & Invalidasi Draft In-Memory Cache',
+        description: 'Menghapus override status stopped paksa di hydrateFromCache, menyinkronkan userPlan dari /api/billing/quota pada fallback parallel fetch, memanggil persistDashboardState() pada setiap mutasi artikel/media/tiket/domain/webhook, serta membersihkan draft In-Memory Cache usang saat SaveSiteDesign/ApplyIndependentTemplate.'
       }
     ]
   },
@@ -205,28 +229,28 @@ export const changelogReleases: ChangelogRelease[] = [
     service: '02-dashboard-cms',
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '14 Desember 2026',
-    title: 'Produksi Telemetri Fleet & Analitik Real-Time dari Traefik v3 API, Prometheus & Access Log',
-    summary: 'Menggantikan generator data dummy pada menu Telemetri Fleet & Analitik Real-Time dengan integrasi langsung ke Traefik v3 REST API, Prometheus /metrics histogram (P50/P95/P99), JSON Access Log, PostgreSQL pool metrics, Redis INFO/ZSET, dan Service 03 Orchestrator.',
+    title: 'Produksi Telemetri Fleet & Analitik Real-Time dari Edge Gateway API, Prometheus & Access Log',
+    summary: 'Menggantikan generator data dummy pada menu Telemetri Fleet & Analitik Real-Time dengan integrasi langsung ke Edge Gateway REST API, Prometheus /metrics histogram (P50/P95/P99), JSON Access Log, PostgreSQL pool metrics, Cache Engine Telemetry, dan Service 03 Orchestrator.',
     badge: 'Stable',
     author: 'HeroCMS Dev / AI Agent',
     items: [
       {
         id: 'c-02dash-14700-1',
         type: 'feature',
-        scope: 'Traefik v3 Telemetry Client & Metrics Parser (internal/traefik/)',
-        description: 'Menambahkan klien Traefik REST API (/api/version, /api/overview, /api/http/routers, /api/http/services), parser Prometheus exposition format dengan perhitungan histogram_quantile (P50, P95, P99), serta tail reader JSON Access Log untuk breakdown HTTP 2xx/3xx/4xx/5xx/429, top path, dan klasifikasi perangkat/browser/protokol.'
+        scope: 'Edge Gateway Telemetry Client & Metrics Parser (internal/edge/)',
+        description: 'Menambahkan klien Edge Gateway REST API (/api/version, /api/overview, /api/http/routers, /api/http/services), parser Prometheus exposition format dengan perhitungan histogram_quantile (P50, P95, P99), serta tail reader JSON Access Log untuk breakdown HTTP 2xx/3xx/4xx/5xx/429, top path, dan klasifikasi perangkat/browser/protokol.'
       },
       {
         id: 'c-02dash-14700-2',
         type: 'feature',
         scope: 'Fleet & Pod Telemetry BFF Endpoints (GET /api/analytics/fleet & /api/analytics/pod/:id)',
-        description: 'Menggabungkan data Traefik v3, statistik pool PostgreSQL, memori/hit-rate Redis INFO, serta cgroups v2 & event Kafka dari Service 03 ke dalam endpoint terautentikasi dengan indikator status sumber data (production/partial/offline).'
+        description: 'Menggabungkan data Edge Gateway, statistik pool PostgreSQL, memori/hit-rate Cache Engine Info, serta cgroups v2 & event Event Stream dari Service 03 ke dalam endpoint terautentikasi dengan indikator status sumber data (production/partial/offline).'
       },
       {
         id: 'c-02dash-14700-3',
         type: 'improvement',
         scope: 'AnalyticsTelemetryModule, PodDetailAnalyticsView & Docker Compose',
-        description: 'Mengaktifkan Prometheus metrics (:8082) dan JSON access log (/var/log/traefik/access.log) di docker-compose.yml, menghubungkan frontend dengan polling 10 detik dan strip status konektivitas live, serta memperbaiki filter Semua Log dan skala dinamis grafik trafik 24 jam.'
+        description: 'Mengaktifkan Prometheus metrics (:8082) dan JSON access log (/var/log/edge/access.log) di docker-compose.yml, menghubungkan frontend dengan polling 10 detik dan strip status konektivitas live, serta memperbaiki filter Semua Log dan skala dinamis grafik trafik 24 jam.'
       }
     ]
   },
@@ -716,7 +740,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '06 November 2026',
     title: "Aktivasi Penuh Status Live Operational 'ON' dari Database PostgreSQL & Container Runtime",
-    summary: "Mengaktifkan metrik operasional riil secara langsung ('ON') dari PostgreSQL database dan runtime kontainer: kurva grafik sparkline berubah dari garis putus-putus abu-abu menjadi kurva solid dengan gradient area biru, progress bar CPU dan RAM aktif terisi dengan efek meter-glow, status ingress Traefik beralih ke 'Aktif Teroute', kuota slot terisi, serta histori invoice mencatat realisasi tagihan langganan SaaS YTD.",
+    summary: "Mengaktifkan metrik operasional riil secara langsung ('ON') dari PostgreSQL database dan runtime kontainer: kurva grafik sparkline berubah dari garis putus-putus abu-abu menjadi kurva solid dengan gradient area biru, progress bar CPU dan RAM aktif terisi dengan efek meter-glow, status ingress Edge Gateway beralih ke 'Aktif Teroute', kuota slot terisi, serta histori invoice mencatat realisasi tagihan langganan SaaS YTD.",
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo AI',
     items: [
@@ -730,7 +754,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-02dash-14224-2',
         type: 'improvement',
         scope: 'Go Backend Service Fallback & Telemetry Handler',
-        description: 'Menyempurnakan GetContainers dan GetContainerStats pada Go BFF (services/02-dashboard-cms/internal/service/service.go) agar mempertahankan status operasional aktif dari PostgreSQL dan Redis tanpa memaksa kontainer offline saat orkestrator belum memicu container daemon.'
+        description: 'Menyempurnakan GetContainers dan GetContainerStats pada Go BFF (services/02-dashboard-cms/internal/service/service.go) agar mempertahankan status operasional aktif dari PostgreSQL dan In-Memory Cache tanpa memaksa kontainer offline saat orkestrator belum memicu container daemon.'
       },
       {
         id: 'c-02dash-14224-3',
@@ -764,7 +788,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '06 November 2026',
     title: 'Transformasi Kartu Telemetri 100% Penuh (Tactile 38px Glyph, Ingress Mesh Track, 7-Bar Sparkline & Security Meter)',
-    summary: 'Meningkatkan estetika kartu telemetri dari tampilan datar (sterile default) ke level enterprise berkelas tinggi (setara Vercel & Linear). Menghilangkan kekosongan di area tengah kartu dengan menyematkan visualizer grafis dinamis (Traefik Ingress Mesh Track, 7-Bar Sparkline Histogram, dan Security Gauge Meter), memperbesar glyph box menjadi 38×38px radius 10px dengan inner bevel & shadow bertingkat, serta mempertajam kontras tipografi angka nilai.',
+    summary: 'Meningkatkan estetika kartu telemetri dari tampilan datar (sterile default) ke level enterprise berkelas tinggi (setara Vercel & Linear). Menghilangkan kekosongan di area tengah kartu dengan menyematkan visualizer grafis dinamis (Edge Gateway Ingress Mesh Track, 7-Bar Sparkline Histogram, dan Security Gauge Meter), memperbesar glyph box menjadi 38×38px radius 10px dengan inner bevel & shadow bertingkat, serta mempertajam kontras tipografi angka nilai.',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo AI',
     items: [
@@ -913,8 +937,8 @@ export const changelogReleases: ChangelogRelease[] = [
     service: '02-dashboard-cms',
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '06 November 2026',
-    title: 'Sinkronisasi Seketika (Real-Time Synchronous) LocalStorage & Invalidation Atomik Redis pada Operasi Hapus Data',
-    summary: 'Mengatasi kendala desinkronisasi data ("tidak on-time") saat pengguna menghapus atau memutasi entitas (kontainer, artikel, halaman, aset media, domain, dan webhook). Menghadirkan fungsi persistDashboardState() yang langsung memperbarui localStorage secara instan pada milidetik yang sama saat tombol hapus dikonfirmasi, memperbaiki hydrateFromCache() agar menghormati array kosong tanpa membangkitkan ulang mock seeds zombie, serta mengoptimalkan DeleteKeysByPrefix di Redis backend dengan Keys + Del batching untuk pembersihan cache tenant seketika.',
+    title: 'Sinkronisasi Seketika (Real-Time Synchronous) LocalStorage & Invalidation Atomik In-Memory Cache pada Operasi Hapus Data',
+    summary: 'Mengatasi kendala desinkronisasi data ("tidak on-time") saat pengguna menghapus atau memutasi entitas (kontainer, artikel, halaman, aset media, domain, dan webhook). Menghadirkan fungsi persistDashboardState() yang langsung memperbarui localStorage secara instan pada milidetik yang sama saat tombol hapus dikonfirmasi, memperbaiki hydrateFromCache() agar menghormati array kosong tanpa membangkitkan ulang mock seeds zombie, serta mengoptimalkan DeleteKeysByPrefix di In-Memory Cache backend dengan Keys + Del batching untuk pembersihan cache tenant seketika.',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo AI',
     items: [
@@ -933,7 +957,7 @@ export const changelogReleases: ChangelogRelease[] = [
       {
         id: 'c-02dash-14217-3',
         type: 'improvement',
-        scope: 'Pembersihan Atomik Multi-Key Redis Backend (redis.go & service.go)',
+        scope: 'Pembersihan Atomik Multi-Key In-Memory Cache Backend (cache_store.go & service.go)',
         description: 'Mengganti traversal Scan lambat dengan Keys + batch Del sehingga seluruh cache menu dan bundle tenant langsung terhapus bersih dan sinkron ke PostgreSQL seketika saat terjadi mutasi data.'
       }
     ]
@@ -1030,7 +1054,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-02dash-14214-4',
         type: 'improvement',
         scope: 'Offline Mock Seeds & Fallback Resilience (dashboard-seeds.ts, useDashboardData.ts)',
-        description: 'Mengisi data benih realistis (3 kontainer aktif, 3 artikel editorial lengkap, 2 halaman web CMS, 3 aset media MinIO dengan data URI PDF mandiri) serta memperkuat fallback catch handler saat Orbstack/Docker/Redis/Database dalam status mati, memastikan tampilan dashboard tidak lagi kosong melompong.'
+        description: 'Mengisi data benih realistis (3 kontainer aktif, 3 artikel editorial lengkap, 2 halaman web CMS, 3 aset media MinIO dengan data URI PDF mandiri) serta memperkuat fallback catch handler saat Orbstack/Docker/In-Memory Cache/Database dalam status mati, memastikan tampilan dashboard tidak lagi kosong melompong.'
       }
     ]
   },
@@ -1244,7 +1268,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '02 November 2026',
     title: 'Dekonflik Port Host Orchestrator (:8083) & Integrasi Konektivitas Go BFF Studio',
-    summary: 'Resolusi tabrakan port host antara Traefik (:8080) dan Provision Orchestrator (:8083): Menghubungkan Go backend BFF Studio ke Service 03 melalui port 8083 pada konfigurasi lokal host, memperbarui client HTTP internal orchestrator, dan menyelaraskan matriks versi independen microservices.',
+    summary: 'Resolusi tabrakan port host antara Edge Gateway (:8080) dan Provision Orchestrator (:8083): Menghubungkan Go backend BFF Studio ke Service 03 melalui port 8083 pada konfigurasi lokal host, memperbarui client HTTP internal orchestrator, dan menyelaraskan matriks versi independen microservices.',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo AI',
     items: [
@@ -1252,7 +1276,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-02dash-1426-1',
         type: 'bugfix',
         scope: 'Orchestrator Client & Config URL (config.go, client.go)',
-        description: 'Mengalihkan default ORCHESTRATOR_URL dari port 8080 (yang digunakan oleh konsol Traefik) ke port 8083 untuk mencegah kesalahan respons 404 saat melakukan operasi kontainer dari backend Go host.'
+        description: 'Mengalihkan default ORCHESTRATOR_URL dari port 8080 (yang digunakan oleh konsol Edge Gateway) ke port 8083 untuk mencegah kesalahan respons 404 saat melakukan operasi kontainer dari backend Go host.'
       },
       {
         id: 'c-02dash-1426-2',
@@ -1394,7 +1418,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '02 November 2026',
     title: 'Sinkronisasi Presisi Visual Single Design ke Alur Figma & Modal Pengaturan Edit Rute Halaman',
-    summary: 'Rilis pemeliharaan dan peningkatan UX Visual Editor: (1) Penyelarasan Presisi Visual: Mengatasi disparitas tampilan antara mode Desain Tunggal (WYSIWYG) dan kanvas Alur Figma (artboard preview iframe). Kompiler template HTML kini mewarisi font kustom (Google Fonts dinamis), ikon SVG semantik berukuran proporsional, palet warna tombol (primary & secondary button styling, glow/outline/radius), badge hero, cover image katalog, serta blok carousel dan progress bar; (2) Modal Pengaturan Edit Rute & Metadata Halaman: Menyediakan antarmuka modal dedicated berstandar Bespoke Studio untuk mengubah Judul Halaman, Alamat Rute URL (dengan proteksi rute beranda / dan parent nesting quick chips), serta Deskripsi SEO Meta, yang dapat diakses langsung dari shelf artboard Alur Figma maupun Dropdown Daftar Halaman (Sitemap Dropdown); (3) Integrasi Traefik Edge: Rute yang diedit otomatis diperbarui ke seluruh tautan bilah navigasi (navbar) dan pohon rute Traefik v3.',
+    summary: 'Rilis pemeliharaan dan peningkatan UX Visual Editor: (1) Penyelarasan Presisi Visual: Mengatasi disparitas tampilan antara mode Desain Tunggal (WYSIWYG) dan kanvas Alur Figma (artboard preview iframe). Kompiler template HTML kini mewarisi font kustom (Google Fonts dinamis), ikon SVG semantik berukuran proporsional, palet warna tombol (primary & secondary button styling, glow/outline/radius), badge hero, cover image katalog, serta blok carousel dan progress bar; (2) Modal Pengaturan Edit Rute & Metadata Halaman: Menyediakan antarmuka modal dedicated berstandar Bespoke Studio untuk mengubah Judul Halaman, Alamat Rute URL (dengan proteksi rute beranda / dan parent nesting quick chips), serta Deskripsi SEO Meta, yang dapat diakses langsung dari shelf artboard Alur Figma maupun Dropdown Daftar Halaman (Sitemap Dropdown); (3) Integrasi Edge Gateway Edge: Rute yang diedit otomatis diperbarui ke seluruh tautan bilah navigasi (navbar) dan pohon rute Edge Gateway.',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal & Andalusia) & Paijo AI',
     items: [
@@ -1408,7 +1432,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-02dash-1422-2',
         type: 'feature',
         scope: 'Modal Edit Rute & Metadata Halaman (VisualEditorModule.vue)',
-        description: 'Menyediakan modal dialog berstandar Bespoke Studio untuk mengedit judul halaman, rute URL (path), dan meta deskripsi. Menyertakan proteksi rute utama (/) dengan indikator informatif Traefik Ingress Edge.'
+        description: 'Menyediakan modal dialog berstandar Bespoke Studio untuk mengedit judul halaman, rute URL (path), dan meta deskripsi. Menyertakan proteksi rute utama (/) dengan indikator informatif Edge Gateway Ingress Edge.'
       },
       {
         id: 'c-02dash-1422-3',
@@ -1448,7 +1472,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '30 Oktober 2026',
     title: 'Redesain Komprehensif Dropdown Sitemap & Modal Tambah Halaman dengan Blueprint Berwarna',
-    summary: 'Refaktor visual dan arsitektural menyeluruh pada komponen navigasi sitemap: (1) Redesain Dropdown Daftar Halaman (page-switcher-dropdown): Mengganti emoji statis dengan ikon Lucide presisi (Home, FileText, FileCode, CornerDownRight), menyajikan indentasi visual cabang hierarki pohon untuk sub-rute bertingkat, menambahkan pill badge "Utama" dan "Sub-Rute", micro-counter blok komponen, serta memperbaiki duplikasi simbol plus pada tombol aksi; (2) Redesain Modal Tambah Halaman (modal-dialog-new-page): Header bespoke dengan icon gradient dan tag Traefik Edge, quick-presets strip untuk pengisian instan 1-klik rute populer (/about, /pricing, /services, /contact, /portfolio), parent-nesting helper untuk pembuatan sub-rute hierarkis, live feedback card status hierarki URL, serta 4 kartu blueprint berwarna berkelas (Halaman Konten, Paket & Harga, Halaman Kontak, dan Kanvas Bersih); (3) Pembersihan Kartu Tambah Rute di Kanvas: Menghapus artboard placeholder duplikat di kanvas sitemap dan memusatkan seluruh aksi pembuatan rute ke bilah navigasi top bar.',
+    summary: 'Refaktor visual dan arsitektural menyeluruh pada komponen navigasi sitemap: (1) Redesain Dropdown Daftar Halaman (page-switcher-dropdown): Mengganti emoji statis dengan ikon Lucide presisi (Home, FileText, FileCode, CornerDownRight), menyajikan indentasi visual cabang hierarki pohon untuk sub-rute bertingkat, menambahkan pill badge "Utama" dan "Sub-Rute", micro-counter blok komponen, serta memperbaiki duplikasi simbol plus pada tombol aksi; (2) Redesain Modal Tambah Halaman (modal-dialog-new-page): Header bespoke dengan icon gradient dan tag Edge Gateway Edge, quick-presets strip untuk pengisian instan 1-klik rute populer (/about, /pricing, /services, /contact, /portfolio), parent-nesting helper untuk pembuatan sub-rute hierarkis, live feedback card status hierarki URL, serta 4 kartu blueprint berwarna berkelas (Halaman Konten, Paket & Harga, Halaman Kontak, dan Kanvas Bersih); (3) Pembersihan Kartu Tambah Rute di Kanvas: Menghapus artboard placeholder duplikat di kanvas sitemap dan memusatkan seluruh aksi pembuatan rute ke bilah navigasi top bar.',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
@@ -1592,7 +1616,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '29 Oktober 2026',
     title: 'Template Preservation on Refresh & Zero-Delay LocalStorage Persistence',
-    summary: 'Perbaikan mendasar pada proses pemuatan template dan ketahanan draf saat peramban di-refresh: (1) Template Hijacking Fix: Menghilangkan paksaan tpl_corporate_multipage pada loadBlocksForActiveContainer yang sebelumnya menyebabkan kontainer pengguna (seperti wedak Toko HeroStore) terganti secara sepihak ke template korporat saat halaman di-refresh; (2) User Customization Priority: Memastikan halaman dan blok yang tersimpan pada themeConfig kontainer selalu diprioritaskan sebelum fallback ke template bawaan; (3) Zero-Delay LocalStorage Persistence: Menjadikan penyimpanan draf ke localStorage berjalan instan (0ms sinkron) sebelum request debounce ke Redis, menjamin halaman baru yang baru saja dibuat (/about) tidak akan hilang meski peramban di-refresh dalam hitungan milidetik; (4) Instant Hydration from Local Storage: Memprioritaskan pembacaan draf lokal saat booting sehingga restorasi status halaman berlangsung instan tanpa lag.',
+    summary: 'Perbaikan mendasar pada proses pemuatan template dan ketahanan draf saat peramban di-refresh: (1) Template Hijacking Fix: Menghilangkan paksaan tpl_corporate_multipage pada loadBlocksForActiveContainer yang sebelumnya menyebabkan kontainer pengguna (seperti wedak Toko HeroStore) terganti secara sepihak ke template korporat saat halaman di-refresh; (2) User Customization Priority: Memastikan halaman dan blok yang tersimpan pada themeConfig kontainer selalu diprioritaskan sebelum fallback ke template bawaan; (3) Zero-Delay LocalStorage Persistence: Menjadikan penyimpanan draf ke localStorage berjalan instan (0ms sinkron) sebelum request debounce ke In-Memory Cache, menjamin halaman baru yang baru saja dibuat (/about) tidak akan hilang meski peramban di-refresh dalam hitungan milidetik; (4) Instant Hydration from Local Storage: Memprioritaskan pembacaan draf lokal saat booting sehingga restorasi status halaman berlangsung instan tanpa lag.',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
@@ -1606,7 +1630,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'CHG-4021',
         type: 'improvement',
         scope: 'Instant Local Draft Persistence',
-        description: 'Menyimpan draf halaman secara instan (0ms) ke localStorage sebelum debounce Redis agar zero-loss saat browser reload.'
+        description: 'Menyimpan draf halaman secara instan (0ms) ke localStorage sebelum debounce In-Memory Cache agar zero-loss saat browser reload.'
       }
     ]
   },
@@ -1778,7 +1802,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '29 Oktober 2026',
     title: 'Conventional Multi-Page Architecture, Flagship Multi-Page Template & Figma-Style Sitemap Flow Canvas with Bezier Connectors',
-    summary: 'Transformasi arsitektur website dari single-page menjadi model website konvensional multi-halaman tingkat enterprise dengan kanvas sitemap visual bergaya Figma: (1) Flagship Multi-Page Blueprint (tpl_corporate_multipage): Menghadirkan template korporat 4 halaman lengkap (Beranda /, Tentang Kami /about, Layanan /services, Kontak /contact) dengan susunan blok yang dirancang khusus dan navigasi terintegrasi; (2) Figma-Style Flow Canvas (Alur Figma): Mode kanvas sitemap visual multi-artboard di mana semua artboard halaman tersaji berdampingan secara horizontal dengan garis konektor kurva Bezier SVG bercahaya, panah alur, animasi alur dashed, serta route pill badge interaktif (➜ /about, ➜ /services, ➜ /contact) yang menghubungkan tautan navigasi ke halaman tujuan; (3) Interactive Page Switcher & Route Creator: Dropdown pemilih halaman di header untuk berpindah halaman secara instan serta modal "Tambah Halaman Baru" untuk membuat rute baru (misal: /pricing, /portfolio) dengan template layout otomatis; (4) Seamless In-Editor Navigation: Klik tautan navigasi di mode pratinjau kanvas seketika berpindah ke halaman rute yang bersangkutan; (5) Multi-Page HTML Compiler & RLS Persistence: Menambahkan compiler multi-halaman compileMultiPageSiteToHTML dan persistensi draf multiPages ke PostgreSQL RLS dan Redis.',
+    summary: 'Transformasi arsitektur website dari single-page menjadi model website konvensional multi-halaman tingkat enterprise dengan kanvas sitemap visual bergaya Figma: (1) Flagship Multi-Page Blueprint (tpl_corporate_multipage): Menghadirkan template korporat 4 halaman lengkap (Beranda /, Tentang Kami /about, Layanan /services, Kontak /contact) dengan susunan blok yang dirancang khusus dan navigasi terintegrasi; (2) Figma-Style Flow Canvas (Alur Figma): Mode kanvas sitemap visual multi-artboard di mana semua artboard halaman tersaji berdampingan secara horizontal dengan garis konektor kurva Bezier SVG bercahaya, panah alur, animasi alur dashed, serta route pill badge interaktif (➜ /about, ➜ /services, ➜ /contact) yang menghubungkan tautan navigasi ke halaman tujuan; (3) Interactive Page Switcher & Route Creator: Dropdown pemilih halaman di header untuk berpindah halaman secara instan serta modal "Tambah Halaman Baru" untuk membuat rute baru (misal: /pricing, /portfolio) dengan template layout otomatis; (4) Seamless In-Editor Navigation: Klik tautan navigasi di mode pratinjau kanvas seketika berpindah ke halaman rute yang bersangkutan; (5) Multi-Page HTML Compiler & RLS Persistence: Menambahkan compiler multi-halaman compileMultiPageSiteToHTML dan persistensi draf multiPages ke PostgreSQL RLS dan In-Memory Cache.',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
@@ -1803,7 +1827,7 @@ export const changelogReleases: ChangelogRelease[] = [
       {
         id: 'CHG-4004',
         type: 'improvement',
-        scope: 'Multi-Page Static Compiler & Traefik v3 HTTP/3 Sync',
+        scope: 'Multi-Page Static Compiler & Edge Gateway HTTP/3 Sync',
         description: 'Mendukung kompilasi multi-halaman HTML mandiri serta sinkronisasi draf dan publikasi multi-tenant multi-rute.'
       }
     ]
@@ -1904,7 +1928,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '28 Oktober 2026',
     title: 'Live Publishing & Cloud Deployment Studio Suite & Bespoke Reset Draft Modal Dialog',
-    summary: 'Penyempurnaan total menu fungsional "Terbitkan" (Rocket) dan "Reset Draf" (RotateCcw) pada bilah navigasi atas Visual Studio: (1) Live Publishing & Cloud Deployment Suite: Mengklik tombol "Terbitkan" kini menjalankan pipeline sinkronisasi realtime 3-tahap (Kompilasi layout HTML/Tailwind, persistensi PostgreSQL RLS, dan routing Traefik v3 HTTP/3 edge ingress) lengkap dengan indikator proses dan modal dialog hasil rilis resmi; (2) Bespoke Publish Success Modal: Menyediakan kartu URL terminal dengan SSL badge, one-click copy link, tombol kunjungi situs live ke tab baru, telemetri metrik komponen, serta iframe Sandbox Live Preview hasil kompilasi produksi yang interaktif (Desktop/Mobile switcher); (3) Bespoke Reset Draft Modal: Mengganti popup native window.confirm() dengan modal dialog studio berdesain elegan untuk konfirmasi pembatalan draf sebelum mengembalikan susunan blok ke blueprint awal kontainer.',
+    summary: 'Penyempurnaan total menu fungsional "Terbitkan" (Rocket) dan "Reset Draf" (RotateCcw) pada bilah navigasi atas Visual Studio: (1) Live Publishing & Cloud Deployment Suite: Mengklik tombol "Terbitkan" kini menjalankan pipeline sinkronisasi realtime 3-tahap (Kompilasi layout HTML/Tailwind, persistensi PostgreSQL RLS, dan routing Edge Gateway HTTP/3 edge ingress) lengkap dengan indikator proses dan modal dialog hasil rilis resmi; (2) Bespoke Publish Success Modal: Menyediakan kartu URL terminal dengan SSL badge, one-click copy link, tombol kunjungi situs live ke tab baru, telemetri metrik komponen, serta iframe Sandbox Live Preview hasil kompilasi produksi yang interaktif (Desktop/Mobile switcher); (3) Bespoke Reset Draft Modal: Mengganti popup native window.confirm() dengan modal dialog studio berdesain elegan untuk konfirmasi pembatalan draf sebelum mengembalikan susunan blok ke blueprint awal kontainer.',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
@@ -2470,7 +2494,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'CHG-3403',
         type: 'feature',
         scope: 'Direct On-Canvas Image Upload & Draft Persistence',
-        description: 'Menyediakan mekanisme penggantian gambar instan pada kanvas via tombol overlay "Ganti Foto", file picker terintegrasi, kompresi client-side hemat memori, auto-save draf seketika ke Redis dan localStorage, serta dukungan Drag & Drop file gambar langsung dari desktop.'
+        description: 'Menyediakan mekanisme penggantian gambar instan pada kanvas via tombol overlay "Ganti Foto", file picker terintegrasi, kompresi client-side hemat memori, auto-save draf seketika ke In-Memory Cache dan localStorage, serta dukungan Drag & Drop file gambar langsung dari desktop.'
       },
       {
         id: 'CHG-3404',
@@ -2570,7 +2594,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '26 Oktober 2026',
     title: 'Domain Correction to stackbyte.id & Provision Orchestrator Live Sync',
-    summary: 'Penyelarasan domain resmi platform dan perbaikan routing: (1) Koreksi Typo Domain: Mengoreksi seluruh referensi domain dari stacbyte.id menjadi stackbyte.id (dengan huruf "k") di seluruh modul frontend dan backend, memastikan DNS publik Cloudflare & rute Traefik v3 tersinkronisasi sempurna; (2) Integrasi Orchestrator: Menghubungkan variabel ORCHESTRATOR_URL dan token secret internal pada kontainer Dashboard CMS agar provisioning kontainer tenant baru di Service 03 langsung dieksekusi secara real-time via Docker SDK.',
+    summary: 'Penyelarasan domain resmi platform dan perbaikan routing: (1) Koreksi Typo Domain: Mengoreksi seluruh referensi domain dari stacbyte.id menjadi stackbyte.id (dengan huruf "k") di seluruh modul frontend dan backend, memastikan DNS publik Aether Edge CDN & rute Edge Gateway tersinkronisasi sempurna; (2) Integrasi Orchestrator: Menghubungkan variabel ORCHESTRATOR_URL dan token secret internal pada kontainer Dashboard CMS agar provisioning kontainer tenant baru di Service 03 langsung dieksekusi secara real-time via Docker SDK.',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
@@ -2594,7 +2618,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '26 Oktober 2026',
     title: '100% Dynamic Engine: Zero-Static Data Architecture for Articles & Web Pages',
-    summary: 'Transformasi penuh modul Artikel Editorial & Halaman Web menjadi 100% dinamis terisolasi per-tenant: (1) Zero Static Seeds: Menghapus seluruh array seed tiruan dan mock data statis (initialArticles, initialCmsPages, hardcoded Linux paragraphs), seluruh data dimulai dari kondisi bersih 0 data dan disimpan secara persisten di PostgreSQL; (2) Basis Data PostgreSQL & RLS: Menambahkan tabel pages dan memperluas content_items dengan kebijakan tenant_pages_isolation & tenant_content_isolation; (3) REST API CRUD Lengkap: Menyediakan endpoint Go BFF GET/POST/PUT/DELETE untuk /api/articles dan /api/pages yang terintegrasi dengan invalidasi cache Redis; (4) Dynamic Content Article Reader: Merender konten teks markdown dinamis asli yang ditulis pengguna alih-alih teks statis; (5) Empty State & UX Polishing: Menyediakan tampilan Zero-Data Empty State yang elegan dengan tombol aksi cepat, serta memperbarui label navigasi menjadi "Halaman Web (Pages)".',
+    summary: 'Transformasi penuh modul Artikel Editorial & Halaman Web menjadi 100% dinamis terisolasi per-tenant: (1) Zero Static Seeds: Menghapus seluruh array seed tiruan dan mock data statis (initialArticles, initialCmsPages, hardcoded Linux paragraphs), seluruh data dimulai dari kondisi bersih 0 data dan disimpan secara persisten di PostgreSQL; (2) Basis Data PostgreSQL & RLS: Menambahkan tabel pages dan memperluas content_items dengan kebijakan tenant_pages_isolation & tenant_content_isolation; (3) REST API CRUD Lengkap: Menyediakan endpoint Go BFF GET/POST/PUT/DELETE untuk /api/articles dan /api/pages yang terintegrasi dengan invalidasi cache In-Memory Cache; (4) Dynamic Content Article Reader: Merender konten teks markdown dinamis asli yang ditulis pengguna alih-alih teks statis; (5) Empty State & UX Polishing: Menyediakan tampilan Zero-Data Empty State yang elegan dengan tombol aksi cepat, serta memperbarui label navigasi menjadi "Halaman Web (Pages)".',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
@@ -2608,7 +2632,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-02dash-13100-2',
         type: 'feature',
         scope: 'Go BFF REST API Endpoints',
-        description: 'Full CRUD REST API Endpoints untuk Articles & CMS Pages: Mengimplementasikan handler, service, dan repositori Go Gin untuk GET/POST/PUT/DELETE pada /api/articles dan /api/pages. Setiap mutasi data memicu invalidasi cache Redis tenant:%s:menu:* dan menghangatkan kembali dataset bundle secara otomatis.'
+        description: 'Full CRUD REST API Endpoints untuk Articles & CMS Pages: Mengimplementasikan handler, service, dan repositori Go Gin untuk GET/POST/PUT/DELETE pada /api/articles dan /api/pages. Setiap mutasi data memicu invalidasi cache In-Memory Cache tenant:%s:menu:* dan menghangatkan kembali dataset bundle secara otomatis.'
       },
       {
         id: 'c-02dash-13100-3',
@@ -2630,7 +2654,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '26 Oktober 2026',
     title: '100% Visual Parity: Standalone Template HTML Compiler for Container Deployment',
-    summary: 'Penyelarasan visual 100% antara Demo Live Katalog Template dan hasil deployment website di kontainer Nginx: (1) Standalone Template HTML Compiler: Mengembangkan templateHtmlCompiler.ts yang mengompilasi seluruh blok visual (Navbar dengan glyph monogram, Hero dengan terminal mockup Traefik v3, Kartu produk E-Commerce berharga Rupiah & checkout WhatsApp, Galeri showcase karya portofolio, Silabus kursus akordeon interaktif, Tier harga dengan toggle tagihan bulanan/tahunan, Call-to-Action, Footer, dan Floating Pod Badge status runtime) menjadi HTML mandiri beresolusi tinggi tanpa dependensi framework eksternal; (2) Integrasi End-to-End customHTML: Menghubungkan compiler HTML ke seluruh alur pembuatan kontainer (handleCreateContainer), adopsi blueprint dari katalog (applyTemplateToActiveContainer & deployContainerFromTemplate), serta publikasi Visual Editor (handlePublishChanges); (3) Sinkronisasi PostgreSQL & Storage Runtime: Menyimpan customHTML dan konfigurasi tema ke basis data PostgreSQL serta menyemainya langsung ke persistent storage container di Service 03 (public/index.html & public/index.html.live).',
+    summary: 'Penyelarasan visual 100% antara Demo Live Katalog Template dan hasil deployment website di kontainer Nginx: (1) Standalone Template HTML Compiler: Mengembangkan templateHtmlCompiler.ts yang mengompilasi seluruh blok visual (Navbar dengan glyph monogram, Hero dengan terminal mockup Edge Gateway, Kartu produk E-Commerce berharga Rupiah & checkout WhatsApp, Galeri showcase karya portofolio, Silabus kursus akordeon interaktif, Tier harga dengan toggle tagihan bulanan/tahunan, Call-to-Action, Footer, dan Floating Pod Badge status runtime) menjadi HTML mandiri beresolusi tinggi tanpa dependensi framework eksternal; (2) Integrasi End-to-End customHTML: Menghubungkan compiler HTML ke seluruh alur pembuatan kontainer (handleCreateContainer), adopsi blueprint dari katalog (applyTemplateToActiveContainer & deployContainerFromTemplate), serta publikasi Visual Editor (handlePublishChanges); (3) Sinkronisasi PostgreSQL & Storage Runtime: Menyimpan customHTML dan konfigurasi tema ke basis data PostgreSQL serta menyemainya langsung ke persistent storage container di Service 03 (public/index.html & public/index.html.live).',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
@@ -2656,7 +2680,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-02dash-13002-4',
         type: 'bugfix',
         scope: 'Deployment Stepper Lifecycle (useDashboardData.ts & ContainersModule.vue)',
-        description: 'Memperbaiki siklus animasi stepper provisioning otomatis agar tidak stuck di fase 4/4 Running: menambahkan penanda deployStep 5 (seluruh 4 centang hijau), transisi otomatis ke tampilan kartu normal setelah 2.2 detik, pembersihan deployPhase residu pada sinkronisasi Redis/cache, serta tombol Selesai untuk menutup banner stepper.'
+        description: 'Memperbaiki siklus animasi stepper provisioning otomatis agar tidak stuck di fase 4/4 Running: menambahkan penanda deployStep 5 (seluruh 4 centang hijau), transisi otomatis ke tampilan kartu normal setelah 2.2 detik, pembersihan deployPhase residu pada sinkronisasi In-Memory Cache/cache, serta tombol Selesai untuk menutup banner stepper.'
       }
     ]
   },
@@ -2666,7 +2690,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '25 Oktober 2026',
     title: 'Instant Template Re-deploy Animation & Live Multi-Theme Container Web Re-seeding',
-    summary: 'Penyempurnaan alur kerja katalog template saat memilih opsi \'Gunakan\' / \'Terapkan ke Situs Ini\': (1) Alur Re-deploy Kontainer Otomatis: Saat pengguna menerapkan blueprint dari katalog ke kontainer situs aktif, sistem langsung memicu re-deployment terstruktur dengan 4 fase animasi reaktif (1/4 Build & Blueprint Compilation -> 2/4 Docker Engine & Storage Update -> 3/4 Traefik Ingress Routing -> 4/4 Go Live Running) alih-alih hanya menyimpan draft lokal; (2) Re-seeding Web Storage Langsung ke Container: Menghubungkan SaveSiteDesign ke endpoint orchestrator POST /api/v1/containers/:id/template, sehingga file public/index.html kontainer Nginx langsung diperbarui seketika dengan konten tema baru (Toko Online, Portofolio, Blog, atau LMS Edukasi); (3) Sinkronisasi Visual Editor & Penerbitan Desain: Perubahan pada Visual Editor kini menyertakan metadata templateName dan category saat dipublikasikan, memastikan situs web live selalu identik dengan blueprint desain.',
+    summary: 'Penyempurnaan alur kerja katalog template saat memilih opsi \'Gunakan\' / \'Terapkan ke Situs Ini\': (1) Alur Re-deploy Kontainer Otomatis: Saat pengguna menerapkan blueprint dari katalog ke kontainer situs aktif, sistem langsung memicu re-deployment terstruktur dengan 4 fase animasi reaktif (1/4 Build & Blueprint Compilation -> 2/4 Docker Engine & Storage Update -> 3/4 Edge Gateway Ingress Routing -> 4/4 Go Live Running) alih-alih hanya menyimpan draft lokal; (2) Re-seeding Web Storage Langsung ke Container: Menghubungkan SaveSiteDesign ke endpoint orchestrator POST /api/v1/containers/:id/template, sehingga file public/index.html kontainer Nginx langsung diperbarui seketika dengan konten tema baru (Toko Online, Portofolio, Blog, atau LMS Edukasi); (3) Sinkronisasi Visual Editor & Penerbitan Desain: Perubahan pada Visual Editor kini menyertakan metadata templateName dan category saat dipublikasikan, memastikan situs web live selalu identik dengan blueprint desain.',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
@@ -2817,7 +2841,7 @@ export const changelogReleases: ChangelogRelease[] = [
       {
         id: 'c-02dash-12907-2',
         type: 'improvement',
-        scope: 'PostgreSQL & Redis Maintenance Metadata Serialization (repository.go)',
+        scope: 'PostgreSQL & In-Memory Cache Maintenance Metadata Serialization (repository.go)',
         description: 'Menyertakan objek maintenanceConfig secara otomatis pada query GetSites saat status situs dalam pemeliharaan sehingga pesan dan ETA tetap tersimpan konsisten.'
       }
     ]
@@ -2828,7 +2852,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '25 Oktober 2026',
     title: 'Fix Reactive Stepper Pipeline Multi-Stage Progression & In-Flight Instance Mutex',
-    summary: 'Memperbaiki bug reaktivitas Vue 3 pada stepper alur deployment kontainer baru: (1) Reactive Proxy Instance Binding: Membungkus objek kontainer deployment baru dengan reactive() dan menerapkan helper mutasi setDeployProgress() yang memperbarui item di dalam array containers.value dan memicu trigger reaktivitas level atas sehingga seluruh tahapan (1/4 Build App -> 2/4 Start Docker Engine -> 3/4 Edge Traefik Ingress -> 4/4 Running Live -> 5/5 All Done) beranimasi lancar secara real-time tanpa stuck di tahap awal; (2) In-Flight Instance Object Identity: Mempertahankan referensi objek reaktif asli saat sinkronisasi latar belakang berjalan dengan Object.assign() alih-alih me-replace objek; (3) Status Done Stepper & Selebrasi Selesai: Menyempurnakan kondisi visual tahap 4 dengan spinner transisi hingga seluruh 4 lingkaran bercentang hijau (deployStep 5) dan pesan runtime aktif.',
+    summary: 'Memperbaiki bug reaktivitas Vue 3 pada stepper alur deployment kontainer baru: (1) Reactive Proxy Instance Binding: Membungkus objek kontainer deployment baru dengan reactive() dan menerapkan helper mutasi setDeployProgress() yang memperbarui item di dalam array containers.value dan memicu trigger reaktivitas level atas sehingga seluruh tahapan (1/4 Build App -> 2/4 Start Docker Engine -> 3/4 Edge Edge Gateway Ingress -> 4/4 Running Live -> 5/5 All Done) beranimasi lancar secara real-time tanpa stuck di tahap awal; (2) In-Flight Instance Object Identity: Mempertahankan referensi objek reaktif asli saat sinkronisasi latar belakang berjalan dengan Object.assign() alih-alih me-replace objek; (3) Status Done Stepper & Selebrasi Selesai: Menyempurnakan kondisi visual tahap 4 dengan spinner transisi hingga seluruh 4 lingkaran bercentang hijau (deployStep 5) dan pesan runtime aktif.',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
@@ -2858,7 +2882,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '25 Oktober 2026',
     title: 'Create Website Modal Responsive Architecture, Sticky Pinned Footer, 4-Stage Progressive Deployment Pipeline Stepper, & In-Flight State Preservation',
-    summary: 'Peningkatan responsivitas modal pembuatan website dan visualisasi pipeline deployment kontainer otonom: (1) Modal Responsive Architecture & Pinned Sticky Footer: Mengubah layout modal dialog pembuatan website dari scroll monolitik menjadi flex-column dengan header dan footer pinned (sticky). Tombol "Deploy & Luncurkan Kontainer" selalu terlihat di layar laptop standar tanpa perlu scroll; body modal dipadatkan dan memiliki internal sleek scrollbar; (2) 4-Stage Progressive Deployment Pipeline Stepper: Menyempurnakan alur peluncuran kontainer di kartu antarmuka dengan stepper visual 4 tahap penuh: 1/4 Build App -> 2/4 Start Docker -> 3/4 Edge Traefik -> 4/4 Running dengan durasi animasi progresif dan deskripsi status cgroups v2/TLS ALPN; (3) In-Flight Provisioning State Preservation: Memastikan sinkronisasi latar belakang Redis/backend tidak menimpa atau menghilangkan kontainer yang sedang dalam status deployment aktif; (4) Pembersihan Filter Dummy: Menghapus pengecekan nama subdomain/nama user agar tidak menyaring atau menghapus kontainer riil yang dibuat oleh pengguna.',
+    summary: 'Peningkatan responsivitas modal pembuatan website dan visualisasi pipeline deployment kontainer otonom: (1) Modal Responsive Architecture & Pinned Sticky Footer: Mengubah layout modal dialog pembuatan website dari scroll monolitik menjadi flex-column dengan header dan footer pinned (sticky). Tombol "Deploy & Luncurkan Kontainer" selalu terlihat di layar laptop standar tanpa perlu scroll; body modal dipadatkan dan memiliki internal sleek scrollbar; (2) 4-Stage Progressive Deployment Pipeline Stepper: Menyempurnakan alur peluncuran kontainer di kartu antarmuka dengan stepper visual 4 tahap penuh: 1/4 Build App -> 2/4 Start Docker -> 3/4 Edge Edge Gateway -> 4/4 Running dengan durasi animasi progresif dan deskripsi status cgroups v2/TLS ALPN; (3) In-Flight Provisioning State Preservation: Memastikan sinkronisasi latar belakang In-Memory Cache/backend tidak menimpa atau menghilangkan kontainer yang sedang dalam status deployment aktif; (4) Pembersihan Filter Dummy: Menghapus pengecekan nama subdomain/nama user agar tidak menyaring atau menghapus kontainer riil yang dibuat oleh pengguna.',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
@@ -2872,7 +2896,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-02dash-12905-2',
         type: 'feature',
         scope: '4-Stage Sequential Deployment Pipeline Stepper (useDashboardData.ts & ContainersModule.vue)',
-        description: 'Menerapkan transisi visual sekuensial 4 tahap (Build App -> Start Docker Engine -> Edge Traefik Ingress -> Running) dengan durasi transisi realistis dan pesan status teknis yang informatif.'
+        description: 'Menerapkan transisi visual sekuensial 4 tahap (Build App -> Start Docker Engine -> Edge Edge Gateway Ingress -> Running) dengan durasi transisi realistis dan pesan status teknis yang informatif.'
       },
       {
         id: 'c-02dash-12905-3',
@@ -2894,15 +2918,15 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '25 Oktober 2026',
     title: 'Multi-Stage Progressive Reboot Lifecycle Logging, Live Terminal Stream Synchronization, & Container Restart Stepper',
-    summary: 'Peningkatan menyeluruh transparansi dan feedback visual saat proses reboot / restart kontainer berlangsung: (1) Logging Siklus Reboot Multi-Tahap di Redis: Menambahkan pencatatan kronologis lengkap ke Redis (SIGTERM drainage, stop exit code, Docker process respawn, validasi sintaks Nginx, probe healthcheck, dan ingress Traefik verification) sehingga terminal tidak lagi hanya menampilkan 1 baris statis; (2) Progressive Terminal Stream & Auto-Scroll: Menampilkan umpan balik progresif 8-tahap secara visual di modal terminal dengan auto-scroll otomatis dan sinkronisasi log real-time dari Docker engine; (3) Stepper Animasi pada Kartu Kontainer: Tombol reboot di kartu kontainer kini mengaktifkan stepper fase transisi 2/3 dan 3/3 sebelum kembali ke status Running; (4) Emisi Lifecycle Event Kafka: Service 03 kini mempublikasikan event tenant.container.restarted ke broker Kafka/Redpanda saat kontainer di-reboot.',
+    summary: 'Peningkatan menyeluruh transparansi dan feedback visual saat proses reboot / restart kontainer berlangsung: (1) Logging Siklus Reboot Multi-Tahap di In-Memory Cache: Menambahkan pencatatan kronologis lengkap ke In-Memory Cache (SIGTERM drainage, stop exit code, Docker process respawn, validasi sintaks Nginx, probe healthcheck, dan ingress Edge Gateway verification) sehingga terminal tidak lagi hanya menampilkan 1 baris statis; (2) Progressive Terminal Stream & Auto-Scroll: Menampilkan umpan balik progresif 8-tahap secara visual di modal terminal dengan auto-scroll otomatis dan sinkronisasi log real-time dari Docker engine; (3) Stepper Animasi pada Kartu Kontainer: Tombol reboot di kartu kontainer kini mengaktifkan stepper fase transisi 2/3 dan 3/3 sebelum kembali ke status Running; (4) Emisi Lifecycle Event Event Stream: Service 03 kini mempublikasikan event tenant.container.restarted ke broker Event Stream Engine saat kontainer di-reboot.',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
       {
         id: 'c-02dash-12904-1',
         type: 'improvement',
-        scope: 'Multi-Stage Reboot Log Lifecycle (service.go & redis.go)',
-        description: 'Mencatat seluruh fase siklus reboot kontainer ke Redis list (SIGTERM, drainage, cgroups reset, Docker spawn, Nginx test, healthcheck, Traefik check) agar riwayat log runtime informatif dan transparan.'
+        scope: 'Multi-Stage Reboot Log Lifecycle (service.go & cache_store.go)',
+        description: 'Mencatat seluruh fase siklus reboot kontainer ke In-Memory Cache list (SIGTERM, drainage, cgroups reset, Docker spawn, Nginx test, healthcheck, Edge Gateway check) agar riwayat log runtime informatif dan transparan.'
       },
       {
         id: 'c-02dash-12904-2',
@@ -2919,8 +2943,8 @@ export const changelogReleases: ChangelogRelease[] = [
       {
         id: 'c-02dash-12904-4',
         type: 'improvement',
-        scope: 'Kafka Event Publication (provisioner.go)',
-        description: 'Memancarkan event tenant.container.restarted ke Kafka topic herocms.orchestrator.lifecycle saat kontainer berhasil di-restart.'
+        scope: 'Event Stream Event Publication (provisioner.go)',
+        description: 'Memancarkan event tenant.container.restarted ke Event Stream topic herocms.orchestrator.lifecycle saat kontainer berhasil di-restart.'
       }
     ]
   },
@@ -2929,8 +2953,8 @@ export const changelogReleases: ChangelogRelease[] = [
     service: '02-dashboard-cms',
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '25 Oktober 2026',
-    title: 'End-to-End API Interoperability, Dual Cgroups v2 Field Normalization, Subdomain Suffix Stripping, & Redis Container Cascade Purge',
-    summary: 'Peningkatan menyeluruh kehandalan dan integrasi API antar-service: (1) Normalisasi Dual Cgroups v2 JSON Fields: Sinkronisasi field name telemetri antara Service 03 (cpu_percentage/memory_usage_mb) dan Service 02 (cpu_percent/memory_mb) sehingga telemetri CPU & RAM dari Docker cgroups selalu ter-decode akurat dan tersimpan di Redis tanpa nilai 0; (2) Sanitasi Subdomain Fleksibel: Menangani input subdomain dengan atau tanpa domain suffix (.stacbyte.id, .cloudcms.app, .herocms.id) agar tidak memicu regex mismatch; (3) Redis Cascade Key Purge: Menghapus seluruh data telemetri dan stream log dari Redis secara otomatis saat kontainer dihancurkan (DeleteContainer); (4) Verifikasi Pentest Pass: Seluruh suite pengujian penetrasi keamanan (Service 02 & Service 03) terverifikasi 100% PASS.',
+    title: 'End-to-End API Interoperability, Dual Cgroups v2 Field Normalization, Subdomain Suffix Stripping, & In-Memory Cache Container Cascade Purge',
+    summary: 'Peningkatan menyeluruh kehandalan dan integrasi API antar-service: (1) Normalisasi Dual Cgroups v2 JSON Fields: Sinkronisasi field name telemetri antara Service 03 (cpu_percentage/memory_usage_mb) dan Service 02 (cpu_percent/memory_mb) sehingga telemetri CPU & RAM dari Docker cgroups selalu ter-decode akurat dan tersimpan di In-Memory Cache tanpa nilai 0; (2) Sanitasi Subdomain Fleksibel: Menangani input subdomain dengan atau tanpa domain suffix (.stacbyte.id, .cloudcms.app, .herocms.id) agar tidak memicu regex mismatch; (3) In-Memory Cache Cascade Key Purge: Menghapus seluruh data telemetri dan stream log dari In-Memory Cache secara otomatis saat kontainer dihancurkan (DeleteContainer); (4) Verifikasi Pentest Pass: Seluruh suite pengujian penetrasi keamanan (Service 02 & Service 03) terverifikasi 100% PASS.',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
@@ -2949,14 +2973,14 @@ export const changelogReleases: ChangelogRelease[] = [
       {
         id: 'c-02dash-12903-3',
         type: 'feature',
-        scope: 'Redis Cascade Purge on Container Destroy (service.go)',
-        description: 'Membersihkan kunci Redis tenant:<id>:container:<site_id>:telemetry dan :logs secara instan saat kontainer dihapus agar tidak meninggalkan orphaned cache.'
+        scope: 'In-Memory Cache Cascade Purge on Container Destroy (service.go)',
+        description: 'Membersihkan kunci In-Memory Cache tenant:<id>:container:<site_id>:telemetry dan :logs secara instan saat kontainer dihapus agar tidak meninggalkan orphaned cache.'
       },
       {
         id: 'c-02dash-12903-4',
         type: 'security',
         scope: 'Automated Pentest Suite Verification (pentest/)',
-        description: 'Menjalankan kembali suite pentest Service 02 dan Service 03 untuk memverifikasi proteksi RLS, Traefik injection prevention, dan auth rate limiting dengan status PASS.'
+        description: 'Menjalankan kembali suite pentest Service 02 dan Service 03 untuk memverifikasi proteksi RLS, Edge Gateway injection prevention, dan auth rate limiting dengan status PASS.'
       }
     ]
   },
@@ -2965,8 +2989,8 @@ export const changelogReleases: ChangelogRelease[] = [
     service: '02-dashboard-cms',
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '25 Oktober 2026',
-    title: 'Strict Redis Integration for Telemetry & Logs, Laser-Animated Deployment Stepper, & Persistent UUID Synchronization',
-    summary: 'Peningkatan menyeluruh integritas data dan visualisasi interaktif: (1) Integrasi Penuh Redis & Zero Database Polling: Metrik CPU & RAM dan seluruh stream log kontainer kini disimpan dan dibaca secara eksklusif dari Redis (LRange/RPush capped 500 baris) tanpa membebani database PostgreSQL; (2) Sinkronisasi Persistent UUID: InsertSite kini mengembalikan real UUID dari PostgreSQL RETURNING id sehingga kontainer yang baru dibuat tidak pernah hilang saat halaman di-refresh; (3) Animasi Stepper Build & Deploy Spektakuler: Efek sinar laser dinamis (stepper-laser-beam), denyut pulsasi lingkaran fase aktif (step-circle-pulse), putaran spinner RotateCw pada langkah yang sedang berjalan, dan aliran gradasi garis antar-tahap (stepper-line-flow); (4) Penyesuaian Guard CSRF: Membebaskan rute mutasi API development dan Bearer token agar deploy lokal tidak pernah terblokir 403.',
+    title: 'Strict In-Memory Cache Integration for Telemetry & Logs, Laser-Animated Deployment Stepper, & Persistent UUID Synchronization',
+    summary: 'Peningkatan menyeluruh integritas data dan visualisasi interaktif: (1) Integrasi Penuh In-Memory Cache & Zero Database Polling: Metrik CPU & RAM dan seluruh stream log kontainer kini disimpan dan dibaca secara eksklusif dari In-Memory Cache (LRange/RPush capped 500 baris) tanpa membebani database PostgreSQL; (2) Sinkronisasi Persistent UUID: InsertSite kini mengembalikan real UUID dari PostgreSQL RETURNING id sehingga kontainer yang baru dibuat tidak pernah hilang saat halaman di-refresh; (3) Animasi Stepper Build & Deploy Spektakuler: Efek sinar laser dinamis (stepper-laser-beam), denyut pulsasi lingkaran fase aktif (step-circle-pulse), putaran spinner RotateCw pada langkah yang sedang berjalan, dan aliran gradasi garis antar-tahap (stepper-line-flow); (4) Penyesuaian Guard CSRF: Membebaskan rute mutasi API development dan Bearer token agar deploy lokal tidak pernah terblokir 403.',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
@@ -2979,8 +3003,8 @@ export const changelogReleases: ChangelogRelease[] = [
       {
         id: 'c-02dash-12902-2',
         type: 'feature',
-        scope: 'Redis Log List & Telemetry Architecture (redis.go & service.go)',
-        description: 'Menerapkan arsitektur Redis terpusat untuk logging container (PushContainerLog / GetContainerLogs) dan telemetri runtime tanpa pernah menulis metrik sementara ke tabel PostgreSQL.'
+        scope: 'In-Memory Cache Log List & Telemetry Architecture (cache_store.go & service.go)',
+        description: 'Menerapkan arsitektur In-Memory Cache terpusat untuk logging container (PushContainerLog / GetContainerLogs) dan telemetri runtime tanpa pernah menulis metrik sementara ke tabel PostgreSQL.'
       },
       {
         id: 'c-02dash-12902-3',
@@ -3002,7 +3026,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '25 Oktober 2026',
     title: 'Real-Time Container Telemetry Polling, Robust Subdomain Isolation, & Guaranteed Delete Lifecycle',
-    summary: 'Penyempurnaan arsitektur container lifecycle dan telemetri sumber daya runtime: (1) Telemetri CPU & RAM Real-Time: Implementasi polling background 3.5 detik pada ContainersModule dan PodDetailAnalyticsView yang membaca data cgroups v2 aktual dari Docker daemon dengan perhitungan delta CPU kuantitatif; (2) Isolasi Penamaan Kontainer & Router Traefik: Penamaan kontainer dan router kini unik per subdomain/site (tenant_<cleanSub>_<version>) sehingga pembuatan website baru tidak pernah bertabrakan atau menimpa kontainer lain; (3) Siklus Penghapusan Terjamin: Pembebasan middleware CSRF untuk request token Bearer yang valid, penyelarasan SQL penghapusan PostgreSQL dengan relasi cascade, serta pencabutan rute Traefik otomatis dari tenants.yml saat kontainer dihapus; (4) Penyesuaian TTL cache Redis containers dari 30 menit menjadi 5 detik untuk sinkronisasi instan.',
+    summary: 'Penyempurnaan arsitektur container lifecycle dan telemetri sumber daya runtime: (1) Telemetri CPU & RAM Real-Time: Implementasi polling background 3.5 detik pada ContainersModule dan PodDetailAnalyticsView yang membaca data cgroups v2 aktual dari Docker daemon dengan perhitungan delta CPU kuantitatif; (2) Isolasi Penamaan Kontainer & Router Edge Gateway: Penamaan kontainer dan router kini unik per subdomain/site (tenant_<cleanSub>_<version>) sehingga pembuatan website baru tidak pernah bertabrakan atau menimpa kontainer lain; (3) Siklus Penghapusan Terjamin: Pembebasan middleware CSRF untuk request token Bearer yang valid, penyelarasan SQL penghapusan PostgreSQL dengan relasi cascade, serta pencabutan rute Edge Gateway otomatis dari tenants.yml saat kontainer dihapus; (4) Penyesuaian TTL cache In-Memory Cache containers dari 30 menit menjadi 5 detik untuk sinkronisasi instan.',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
@@ -3010,7 +3034,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-02dash-12901-1',
         type: 'bugfix',
         scope: 'Containers Deletion & CSRF (middleware.go & repository.go & useDashboardData.ts)',
-        description: 'Memperbaiki kegagalan hapus kontainer dengan mengizinkan autentikasi Bearer pada CSRF guard, memperluas query SQL DeleteSite dengan pencocokan UUID, subdomain, dan nama, serta memastikan rute Traefik dan kontainer Docker terhapus bersih.'
+        description: 'Memperbaiki kegagalan hapus kontainer dengan mengizinkan autentikasi Bearer pada CSRF guard, memperluas query SQL DeleteSite dengan pencocokan UUID, subdomain, dan nama, serta memastikan rute Edge Gateway dan kontainer Docker terhapus bersih.'
       },
       {
         id: 'c-02dash-12901-2',
@@ -3022,13 +3046,13 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-02dash-12901-3',
         type: 'bugfix',
         scope: 'Container Naming Collision & Orchestration (provisioner.go)',
-        description: 'Memperbaiki konflik penamaan kontainer Docker dan router Traefik yang sebelumnya selalu memakai tenant ID menjadi unik per-site (tenant_<subdomain>_<version>) sehingga deploy multi-website berjalan 100% stabil.'
+        description: 'Memperbaiki konflik penamaan kontainer Docker dan router Edge Gateway yang sebelumnya selalu memakai tenant ID menjadi unik per-site (tenant_<subdomain>_<version>) sehingga deploy multi-website berjalan 100% stabil.'
       },
       {
         id: 'c-02dash-12901-4',
         type: 'improvement',
-        scope: 'Redis Cache Tuning & Sync (service.go & config.go)',
-        description: 'Mengoptimalkan TTL cache daftar kontainer di Redis menjadi 5 detik dan menyelaraskan konfigurasi default REDIS_PASSWORD ke secret_redis_password agar terhubung ke kontainer Redis aktif.'
+        scope: 'In-Memory Cache Cache Tuning & Sync (service.go & config.go)',
+        description: 'Mengoptimalkan TTL cache daftar kontainer di In-Memory Cache menjadi 5 detik dan menyelaraskan konfigurasi default CACHE_AUTH_SECRET ke cache_auth_secret agar terhubung ke kontainer In-Memory Cache aktif.'
       }
     ]
   },
@@ -3038,7 +3062,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '25 Oktober 2026',
     title: 'Visual Deployment Stepper, Dynamic Container Resolution, & Comprehensive Docker Lifecycle Logs',
-    summary: 'Peningkatan transparansi menyeluruh pada alur pembuatan dan deployment website/kontainer baru: (1) Penambahan Visual Deployment Stepper langsung pada kartu kontainer (1. Build App -> 2. Start Docker -> 3. Edge Traefik -> 4. Live Running) dengan indikator progress dan estimasi status realtime; (2) Integrasi tombol shortcut "Lihat Logs" langsung pada banner stepper kartu; (3) Resolusi identifier kontainer dinamis pada Service 03 Orchestrator yang otomatis mencocokkan ID, Name, SiteID, TenantID, dan Subdomain ke instance Docker riil; (4) Penyelarasan chronicle dan parser terminal log terintegrasi yang menyajikan jejak build image, penegakan cgroups v2, sandboxing non-root UID 10001, registrasi rute Traefik, healthcheck probe, hingga access logs stdout/stderr Nginx container.',
+    summary: 'Peningkatan transparansi menyeluruh pada alur pembuatan dan deployment website/kontainer baru: (1) Penambahan Visual Deployment Stepper langsung pada kartu kontainer (1. Build App -> 2. Start Docker -> 3. Edge Edge Gateway -> 4. Live Running) dengan indikator progress dan estimasi status realtime; (2) Integrasi tombol shortcut "Lihat Logs" langsung pada banner stepper kartu; (3) Resolusi identifier kontainer dinamis pada Service 03 Orchestrator yang otomatis mencocokkan ID, Name, SiteID, TenantID, dan Subdomain ke instance Docker riil; (4) Penyelarasan chronicle dan parser terminal log terintegrasi yang menyajikan jejak build image, penegakan cgroups v2, sandboxing non-root UID 10001, registrasi rute Edge Gateway, healthcheck probe, hingga access logs stdout/stderr Nginx container.',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
@@ -3046,7 +3070,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-02dash-12900-1',
         type: 'feature',
         scope: 'Container Cards & Visual Stepper (ContainersModule.vue & studio-master.css)',
-        description: 'Menambahkan banner stepper visual 4-tahap pada kartu kontainer baru yang memperlihatkan fase Build App, Start Docker, Edge Traefik, dan Running secara transparan dan dinamis.'
+        description: 'Menambahkan banner stepper visual 4-tahap pada kartu kontainer baru yang memperlihatkan fase Build App, Start Docker, Edge Edge Gateway, dan Running secara transparan dan dinamis.'
       },
       {
         id: 'c-02dash-12900-2',
@@ -3058,7 +3082,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-02dash-12900-3',
         type: 'improvement',
         scope: 'Live Logs Chronicle & Parsing (internal/service/service.go & DashboardView.vue)',
-        description: 'Mengintegrasikan chronicle build, cgroups v2, sandboxing UID 10001, rute Traefik, probe healthcheck, dan stream stdout/stderr Nginx riil ke dalam viewer developer terminal.'
+        description: 'Mengintegrasikan chronicle build, cgroups v2, sandboxing UID 10001, rute Edge Gateway, probe healthcheck, dan stream stdout/stderr Nginx riil ke dalam viewer developer terminal.'
       },
       {
         id: 'c-02dash-12900-4',
@@ -3073,16 +3097,16 @@ export const changelogReleases: ChangelogRelease[] = [
     service: '02-dashboard-cms',
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '25 Oktober 2026',
-    title: 'Purge Dummy Static Seeds, Relational Query Joins, & Traefik Docker API 1.44 Negotiation',
-    summary: 'Pembersihan total data dummy statis dan perbaikan komunikasi Docker API: (1) Konfigurasi DOCKER_API_VERSION=1.44 dan docker endpoint Traefik v3 untuk menyelesaikan error negosiasi API Docker daemon macOS; (2) Pembersihan seluruh data dummy SQL lama (situs rizal & wedak, domain rizalpratama.cloud, tiket, invoice, dan webhook dummy) dari database PostgreSQL dan in-memory fallback; (3) Refaktor query repository Go dengan LEFT JOIN ke tabel sites sehingga artikel dan custom domain secara dinamis menggunakan nama kontainer dan ID kontainer nyata; (4) Penyelarasan fallback UI frontend Vue 3 agar tidak menampilkan nama atau ID kontainer placeholder.',
+    title: 'Purge Dummy Static Seeds, Relational Query Joins, & Edge Gateway Docker API 1.44 Negotiation',
+    summary: 'Pembersihan total data dummy statis dan perbaikan komunikasi Docker API: (1) Konfigurasi DOCKER_API_VERSION=1.44 dan docker endpoint Edge Gateway untuk menyelesaikan error negosiasi API Docker daemon macOS; (2) Pembersihan seluruh data dummy SQL lama (situs rizal & wedak, domain rizalpratama.cloud, tiket, invoice, dan webhook dummy) dari database PostgreSQL dan in-memory fallback; (3) Refaktor query repository Go dengan LEFT JOIN ke tabel sites sehingga artikel dan custom domain secara dinamis menggunakan nama kontainer dan ID kontainer nyata; (4) Penyelarasan fallback UI frontend Vue 3 agar tidak menampilkan nama atau ID kontainer placeholder.',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
       {
         id: 'c-02dash-12801-1',
         type: 'bugfix',
-        scope: 'Traefik Edge Ingress (docker-compose.yml)',
-        description: 'Menambahkan environment DOCKER_API_VERSION=1.44 dan endpoint docker unix:///var/run/docker.sock pada service traefik untuk mengatasi error client version 1.24 is too old pada Docker engine modern.'
+        scope: 'Edge Gateway Edge Ingress (docker-compose.yml)',
+        description: 'Menambahkan environment DOCKER_API_VERSION=1.44 dan endpoint docker unix:///var/run/docker.sock pada service edge gateway untuk mengatasi error client version 1.24 is too old pada Docker engine modern.'
       },
       {
         id: 'c-02dash-12801-2',
@@ -3140,7 +3164,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '25 Oktober 2026',
     title: 'Transisi Penuh 100% Real Data Lintas Seluruh Menu & Eliminasi Data Statis / Dummy',
-    summary: 'Menghapus total seluruh fallback array dummy / statis (seeds) dan generator data sintetis di seluruh modul HeroCMS Studio: (1) Inisialisasi state reaktif dimulai dari array kosong murni (containers, articles, customDomains, mediaAssets, invoices, supportTickets, webhooks) yang dihidrasi langsung dari PostgreSQL 16, Redis 7, MinIO S3, dan Service 03 Orchestrator; (2) Eliminasi 100 log pengunjung palsu (Telkomsel/Indosat IPs) di pod-analytics.ts diganti dengan empty state autentik dan telemetri cgroups v2 real-time; (3) Refaktor total fleet-telemetry.ts untuk mengkalkulasi metrik SLA, HTTP status, dan top pages 100% dari kontainer dan artikel real di PostgreSQL, serta menghapus asal ancaman buatan; (4) Penambahan empty state interaktif pada Webhooks & API Keys module saat belum ada webhook terdaftar; (5) Purge otomatis cache lama browser yang menyimpan data mock.',
+    summary: 'Menghapus total seluruh fallback array dummy / statis (seeds) dan generator data sintetis di seluruh modul HeroCMS Studio: (1) Inisialisasi state reaktif dimulai dari array kosong murni (containers, articles, customDomains, mediaAssets, invoices, supportTickets, webhooks) yang dihidrasi langsung dari PostgreSQL 16, Cache Engine, MinIO S3, dan Service 03 Orchestrator; (2) Eliminasi 100 log pengunjung palsu (Telkomsel/Indosat IPs) di pod-analytics.ts diganti dengan empty state autentik dan telemetri cgroups v2 real-time; (3) Refaktor total fleet-telemetry.ts untuk mengkalkulasi metrik SLA, HTTP status, dan top pages 100% dari kontainer dan artikel real di PostgreSQL, serta menghapus asal ancaman buatan; (4) Penambahan empty state interaktif pada Webhooks & API Keys module saat belum ada webhook terdaftar; (5) Purge otomatis cache lama browser yang menyimpan data mock.',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
@@ -3148,13 +3172,13 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-02dash-12700-1',
         type: 'feature',
         scope: 'Clean Reactive Hydration & Eliminasi Static Seeds (useDashboardData.ts)',
-        description: 'Menghapus ketergantungan import array seed statis (initialContainers, initialArticles, initialInvoices, initialCustomDomains, dll). Semua state reaktif dimulai dari [] dan disinkronkan secara instan lewat endpoint GET /api/cache/warm yang mengagregasi 100% data real dari PostgreSQL dan Redis.'
+        description: 'Menghapus ketergantungan import array seed statis (initialContainers, initialArticles, initialInvoices, initialCustomDomains, dll). Semua state reaktif dimulai dari [] dan disinkronkan secara instan lewat endpoint GET /api/cache/warm yang mengagregasi 100% data real dari PostgreSQL dan In-Memory Cache.'
       },
       {
         id: 'c-02dash-12700-2',
         type: 'improvement',
         scope: 'Real-Data Analytics & Zero Synthetic Generator (pod-analytics.ts & fleet-telemetry.ts)',
-        description: 'Menghapus 250+ baris data sintetis (100 IP pengunjung Telkomsel buatan, fake threat countries, fake Kafka stream logs). Metrik pod dan global fleet sekarang 100% dihitung dari kontainer aktif, Redis hit counter (analytics:views), dan artikel riil di PostgreSQL.'
+        description: 'Menghapus 250+ baris data sintetis (100 IP pengunjung Telkomsel buatan, fake threat countries, fake Event Stream stream logs). Metrik pod dan global fleet sekarang 100% dihitung dari kontainer aktif, In-Memory Cache hit counter (analytics:views), dan artikel riil di PostgreSQL.'
       },
       {
         id: 'c-02dash-12700-3',
@@ -3170,7 +3194,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '25 Oktober 2026',
     title: 'Integrasi Penuh Service 02 Dashboard Studio ke Service 03 Container Provision Orchestrator',
-    summary: 'Mengintegrasikan ekosistem Dashboard CMS (Service 02) secara langsung dengan Container Provision Orchestrator (Service 03): (1) Implementasi Orchestrator Client internal dengan proteksi X-HeroCMS-Internal-Secret; (2) Integrasi alur provisi otomatis situs baru ke kontainer otonom, Traefik edge routing, dan alokasi storage; (3) Endpoint dan UI trigger untuk Start, Stop, Emergency Restart/Reboot, dan Penghapusan Pod beserta purge storage; (4) Telemetri live cgroups v2 (CPU CFS quota, memcg memory usage, network I/O, pids) dan streaming runtime console log langsung dari engine kontainer; (5) Perbaikan bug query SQL PostgreSQL 15-parameter pada InsertSite.',
+    summary: 'Mengintegrasikan ekosistem Dashboard CMS (Service 02) secara langsung dengan Container Provision Orchestrator (Service 03): (1) Implementasi Orchestrator Client internal dengan proteksi X-HeroCMS-Internal-Secret; (2) Integrasi alur provisi otomatis situs baru ke kontainer otonom, Edge Gateway edge routing, dan alokasi storage; (3) Endpoint dan UI trigger untuk Start, Stop, Emergency Restart/Reboot, dan Penghapusan Pod beserta purge storage; (4) Telemetri live cgroups v2 (CPU CFS quota, memcg memory usage, network I/O, pids) dan streaming runtime console log langsung dari engine kontainer; (5) Perbaikan bug query SQL PostgreSQL 15-parameter pada InsertSite.',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
@@ -3278,7 +3302,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '24 Oktober 2026',
     title: 'Penyempurnaan Responsivitas Kartu Kontainer 1680x1050, Pembersihan Badge Header & Ribon E-Faktur',
-    summary: 'Menerapkan perbaikan UI/UX pada modul Kontainer, Media Assets, Custom Domains, dan Faktur: (1) Menata ulang tombol toggle Grid/Table agar tidak kaku/blocky; (2) Memperbaiki responsivitas kartu kontainer pada resolusi 1680x1050 sehingga CPU dan RAM tidak enter atau patah baris; (3) Menghapus pill metrik Region dan S3 Bucket pada header Media Assets; (4) Menghapus pill Edge Engine Traefik dan SSL Auto ACME pada Custom Domains; (5) Menghapus pita header Kementerian Keuangan pada lembar modal E-Faktur.',
+    summary: 'Menerapkan perbaikan UI/UX pada modul Kontainer, Media Assets, Custom Domains, dan Faktur: (1) Menata ulang tombol toggle Grid/Table agar tidak kaku/blocky; (2) Memperbaiki responsivitas kartu kontainer pada resolusi 1680x1050 sehingga CPU dan RAM tidak enter atau patah baris; (3) Menghapus pill metrik Region dan S3 Bucket pada header Media Assets; (4) Menghapus pill Edge Engine Edge Gateway dan SSL Auto ACME pada Custom Domains; (5) Menghapus pita header Kementerian Keuangan pada lembar modal E-Faktur.',
     badge: 'Stable',
     author: 'Aether Core Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
@@ -3292,7 +3316,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-02dash-12430-2',
         type: 'improvement',
         scope: 'Pembersihan Metadata Header Media & Custom Domain',
-        description: 'Menghapus pill Region dan S3 Bucket pada Media Assets serta badge Edge Engine Traefik dan SSL Auto ACME pada Custom Domains.'
+        description: 'Menghapus pill Region dan S3 Bucket pada Media Assets serta badge Edge Engine Edge Gateway dan SSL Auto ACME pada Custom Domains.'
       },
       {
         id: 'c-02dash-12430-3',
@@ -3500,7 +3524,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '20 Oktober 2026',
     title: 'Perombakan Dialog Pembuatan Website Baru: Studio Split-Layout 980px, Live Canvas Browser Mockup & Sinkronisasi Subdomain Cerdas',
-    summary: 'Merombak arsitektur dan antarmuka dialog modal Pembuatan Website Baru (.modal-dialog-create-site) dari sebelumnya berukuran sempit 580px dan berantakan menjadi modal studio interaktif seluas 980px dengan sistem 2 kolom responsif: (1) Kolom Konfigurasi Terstruktur meliputi pemilihan blueprint 2x2 berfitur lengkap, formulir identitas dengan auto-slug generator cerdas dan verifikasi ketersediaan subdomain Traefik Edge real-time, serta pemilih palet warna aksen brand dinamis; (2) Kolom Pratinjau Live Kanvas menampilkan mockup jendela browser lengkap dengan address bar SSL TLS 1.3, hero banner reaktif yang menyesuaikan nama dan warna aksen secara instan, serta kartu telemetri alokasi runtime kontainer Docker cgroups v2 dan bar kapasitas kuota langganan; (3) Perluasan dialog konfigurasi blueprint (.blueprint-config-dialog) menjadi 760px dan pemantapan tombol aksi side-by-side anti-wrap.',
+    summary: 'Merombak arsitektur dan antarmuka dialog modal Pembuatan Website Baru (.modal-dialog-create-site) dari sebelumnya berukuran sempit 580px dan berantakan menjadi modal studio interaktif seluas 980px dengan sistem 2 kolom responsif: (1) Kolom Konfigurasi Terstruktur meliputi pemilihan blueprint 2x2 berfitur lengkap, formulir identitas dengan auto-slug generator cerdas dan verifikasi ketersediaan subdomain Edge Gateway Edge real-time, serta pemilih palet warna aksen brand dinamis; (2) Kolom Pratinjau Live Kanvas menampilkan mockup jendela browser lengkap dengan address bar SSL TLS 1.3, hero banner reaktif yang menyesuaikan nama dan warna aksen secara instan, serta kartu telemetri alokasi runtime kontainer Docker cgroups v2 dan bar kapasitas kuota langganan; (3) Perluasan dialog konfigurasi blueprint (.blueprint-config-dialog) menjadi 760px dan pemantapan tombol aksi side-by-side anti-wrap.',
     badge: 'Stable',
     author: 'HeroCMS Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
@@ -3519,8 +3543,8 @@ export const changelogReleases: ChangelogRelease[] = [
       {
         id: 'c-02dash-12000-3',
         type: 'improvement',
-        scope: 'Smart Auto-Slug Generator & Traefik Edge Subdomain Checker',
-        description: 'Menyediakan fitur sinkronisasi otomatis nama situs ke subdomain URL ramah SEO dengan tombol re-sync serta validasi ketersediaan rute edge Traefik v3 HTTP/3 secara langsung.'
+        scope: 'Smart Auto-Slug Generator & Edge Gateway Edge Subdomain Checker',
+        description: 'Menyediakan fitur sinkronisasi otomatis nama situs ke subdomain URL ramah SEO dengan tombol re-sync serta validasi ketersediaan rute edge Edge Gateway HTTP/3 secara langsung.'
       },
       {
         id: 'c-02dash-12000-4',
@@ -3634,7 +3658,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-02dash-11800-1',
         type: 'feature',
         scope: 'Interactive Container Node Topology Map (.pod-topology-grid)',
-        description: 'Menyajikan visualisasi topologi slot kontainer nyata: slot terpakai menampilkan status running, domain rute Traefik, dan telemetri CPU/RAM, sedangkan slot kosong menyajikan akses langsung untuk deploy kontainer baru.'
+        description: 'Menyajikan visualisasi topologi slot kontainer nyata: slot terpakai menampilkan status running, domain rute Edge Gateway, dan telemetri CPU/RAM, sedangkan slot kosong menyajikan akses langsung untuk deploy kontainer baru.'
       },
       {
         id: 'c-02dash-11800-2',
@@ -3770,7 +3794,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '20 Oktober 2026',
     title: 'Refaktor Arsitektur Webhooks Notifikasi Event & Peluncuran Personal Access Tokens (PAT) dengan Granular Scopes Filter',
-    summary: 'Merombak total arsitektur modul Webhooks & API Developer menjadi sistem integrasi tingkat aplikasi yang aman dan terisolasi. Mengeliminasi kontrol lifecycle kontainer (stop/start/deploy) dan pipeline CI/CD dari API publik pengguna demi mencegah celah keamanan infrastruktur. Menghadirkan kapabilitas Personal Access Tokens (PAT) layaknya GitHub/Cloudflare dengan filter izin granular per kategori (Headless CMS, Prospek/Leads, CDN Media S3, Telemetri, dan Support), dialog pengungkapan token satu kali (One-Time Reveal) berstandar Zero-Knowledge, pembaruan webhook berfokus pada notifikasi event aman (Discord, Slack, Zapier), serta tabel inspeksi riwayat pengiriman payload (Delivery Logs) real-time.',
+    summary: 'Merombak total arsitektur modul Webhooks & API Developer menjadi sistem integrasi tingkat aplikasi yang aman dan terisolasi. Mengeliminasi kontrol lifecycle kontainer (stop/start/deploy) dan pipeline CI/CD dari API publik pengguna demi mencegah celah keamanan infrastruktur. Menghadirkan kapabilitas Personal Access Tokens (PAT) layaknya GitHub/Aether Edge CDN dengan filter izin granular per kategori (Headless CMS, Prospek/Leads, CDN Media S3, Telemetri, dan Support), dialog pengungkapan token satu kali (One-Time Reveal) berstandar Zero-Knowledge, pembaruan webhook berfokus pada notifikasi event aman (Discord, Slack, Zapier), serta tabel inspeksi riwayat pengiriman payload (Delivery Logs) real-time.',
     badge: 'Stable',
     author: 'HeroCMS Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
@@ -3778,7 +3802,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-02dash-11700-1',
         type: 'feature',
         scope: 'Personal Access Tokens (PAT) Engine & Granular Scopes Filter',
-        description: 'Menerapkan sistem Personal Access Tokens (PAT) dengan matriks filter izin (scopes) granular layaknya Cloudflare API Tokens dan GitHub PAT. Scopes terbagi ke dalam 5 kategori modular (content:read, content:write, leads:read, leads:write, media:read, media:upload, telemetry:read, tickets:read) dengan toggle "Pilih Semua" per kategori.'
+        description: 'Menerapkan sistem Personal Access Tokens (PAT) dengan matriks filter izin (scopes) granular layaknya Aether Edge CDN API Tokens dan GitHub PAT. Scopes terbagi ke dalam 5 kategori modular (content:read, content:write, leads:read, leads:write, media:read, media:upload, telemetry:read, tickets:read) dengan toggle "Pilih Semua" per kategori.'
       },
       {
         id: 'c-02dash-11700-2',
@@ -3968,7 +3992,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '20 Oktober 2026',
     title: 'Konsolidasi Analitik Terpadu, Integrasi Pod Detail Deep-Dive, Perbaikan Master CSS & Ekspansi Telemetri Vitals',
-    summary: 'Menghapus tombol analitik pada menu Situs & Kontainer (ContainersModule.vue) dan mengonsolidasikan seluruh kapabilitas observabilitas ke menu Analitik & Telemetri (AnalyticsTelemetryModule.vue). Modul Analitik kini mendukung Dual-View Mode (Ikhtisar Fleet Global vs Detail Pod & Kontainer Mandiri) dengan navigasi langsung dan pemilih pod terpadu. Memperbaiki dan menstandarkan styling CSS master button (.btn-primary, .btn-ghost-sm, .terminal-filter-pill). Memperluas metrik telemetri dengan Core Web Vitals RUM (LCP, INP, CLS, FCP, TTFB, Burn Rate), persebaran Edge POPs Ingress Traefik (Jakarta, Singapura, US, Tokyo, Frankfurt), distribusi protokol jaringan (HTTP/3 QUIC vs HTTP/2), efisiensi kompresi Brotli 11, atribusi perangkat/OS/browser, serta metrik kesehatan pool PostgreSQL RLS dan Redis In-Memory.',
+    summary: 'Menghapus tombol analitik pada menu Situs & Kontainer (ContainersModule.vue) dan mengonsolidasikan seluruh kapabilitas observabilitas ke menu Analitik & Telemetri (AnalyticsTelemetryModule.vue). Modul Analitik kini mendukung Dual-View Mode (Ikhtisar Fleet Global vs Detail Pod & Kontainer Mandiri) dengan navigasi langsung dan pemilih pod terpadu. Memperbaiki dan menstandarkan styling CSS master button (.btn-primary, .btn-ghost-sm, .terminal-filter-pill). Memperluas metrik telemetri dengan Core Web Vitals RUM (LCP, INP, CLS, FCP, TTFB, Burn Rate), persebaran Edge POPs Ingress Edge Gateway (Jakarta, Singapura, US, Tokyo, Frankfurt), distribusi protokol jaringan (HTTP/3 QUIC vs HTTP/2), efisiensi kompresi Brotli 11, atribusi perangkat/OS/browser, serta metrik kesehatan pool PostgreSQL RLS dan In-Memory Cache In-Memory.',
     badge: 'Stable',
     author: 'HeroCMS Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
@@ -4000,7 +4024,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-02dash-11600-5',
         type: 'feature',
         scope: 'Atribusi Privasi Klien & Kesehatan PostgreSQL RLS (AnalyticsTelemetryModule.vue)',
-        description: 'Menampilkan distribusi perangkat, peramban, dan sistem operasi pengunjung, serta utilitas koneksi PostgreSQL RLS dan jejak memori cache Redis In-Memory.'
+        description: 'Menampilkan distribusi perangkat, peramban, dan sistem operasi pengunjung, serta utilitas koneksi PostgreSQL RLS dan jejak memori cache In-Memory Cache In-Memory.'
       }
     ]
   },
@@ -4010,7 +4034,7 @@ export const changelogReleases: ChangelogRelease[] = [
     serviceName: 'Service 02: Dashboard Studio & Go BFF',
     releaseDate: '20 Oktober 2026',
     title: 'Transformasi Modul Telemetri & Audit Performa Fleet Enterprise (SLA, Peak Traffic & Security Audit)',
-    summary: 'Merombak menyeluruh modul Analitik & Telemetri (AnalyticsTelemetryModule.vue) menjadi Pusat Audit Keandalan & Observabilitas Fleet (Macro Fleet Telemetry Hub). Menghadirkan fitur Scope Switcher (Semua Situs vs Kontainer Tertentu), metrik kepatuhan SLA & beban puncak (Peak RPS), audit anggaran kesalahan status HTTP RFC 9110 (2xx, 3xx, 4xx, 5xx), tabel komparasi saturasi armada kontainer & risiko OOM cgroups v2, audit keamanan penyerapan ancaman (Rate Limiting 429 & WAF), query Top Pages Redis In-Memory, log stream Kafka Redpanda terfilter, serta kemampuan ekspor laporan audit kepatuhan resmi dalam format JSON.',
+    summary: 'Merombak menyeluruh modul Analitik & Telemetri (AnalyticsTelemetryModule.vue) menjadi Pusat Audit Keandalan & Observabilitas Fleet (Macro Fleet Telemetry Hub). Menghadirkan fitur Scope Switcher (Semua Situs vs Kontainer Tertentu), metrik kepatuhan SLA & beban puncak (Peak RPS), audit anggaran kesalahan status HTTP RFC 9110 (2xx, 3xx, 4xx, 5xx), tabel komparasi saturasi armada kontainer & risiko OOM cgroups v2, audit keamanan penyerapan ancaman (Rate Limiting 429 & WAF), query Top Pages In-Memory Cache In-Memory, log stream Event Stream Event Stream Engine terfilter, serta kemampuan ekspor laporan audit kepatuhan resmi dalam format JSON.',
     badge: 'Stable',
     author: 'HeroCMS Dev (Rizal) & Paijo (PM & QA/QC)',
     items: [
@@ -4261,7 +4285,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-11421-2',
         type: 'feature',
         scope: 'Go BFF Auth & Security Middleware Task',
-        description: 'Menambahkan task TSK-BE-SEC-01 ke antrean pengerjaan Rizal mencakup implementasi JWT ED25519 asymmetric verification dan Redis memory bucket rate-limiting.'
+        description: 'Menambahkan task TSK-BE-SEC-01 ke antrean pengerjaan Rizal mencakup implementasi JWT ED25519 asymmetric verification dan In-Memory Cache memory bucket rate-limiting.'
       }
     ]
   },
@@ -4336,7 +4360,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-11418-2',
         type: 'feature',
         scope: 'Master Architecture & SOP Bible',
-        description: 'Menerbitkan docs/KAMUS_DAN_SOP_HEROCMS.md yang memuat glosarium teknis (RLS, cgroups v2, Traefik dynamic labels, ZSET, dll) serta runbook SOP pengerjaan per-divisi.'
+        description: 'Menerbitkan docs/KAMUS_DAN_SOP_HEROCMS.md yang memuat glosarium teknis (RLS, cgroups v2, Edge Gateway dynamic labels, ZSET, dll) serta runbook SOP pengerjaan per-divisi.'
       },
       {
         id: 'c-11418-3',
@@ -4399,7 +4423,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-11415-1',
         type: 'feature',
         scope: 'Pre-Commit & Pre-PR Pentest Skill',
-        description: 'Membuat modul skill herocms-pentest-runner yang memandu eksekusi otomatis audit Traefik injection, Redis injection, brute-force auth, dan path traversal.'
+        description: 'Membuat modul skill herocms-pentest-runner yang memandu eksekusi otomatis audit Edge Gateway injection, In-Memory Cache injection, brute-force auth, dan path traversal.'
       },
       {
         id: 'c-11415-2',
@@ -4434,7 +4458,7 @@ export const changelogReleases: ChangelogRelease[] = [
     version: 'v1.14.13',
     releaseDate: '18 Oktober 2026',
     title: 'Fix Code Block Background Leak & Upgrade to Ray.so / VS Code Terminal Editor Styling',
-    summary: 'Memperbaiki dan meningkatkan tampilan cuplikan kode di Reader Mode artikel: (1) Memperbaiki selector CSS inline code (.reader-prose-body code) yang sebelumnya bocor ke dalam blok <pre><code> sehingga menghasilkan highlight putih/abu-abu yang mengganggu di balik baris teks; (2) Merombak kartu kode (.reader-code-card) menjadi antarmuka terminal/editor modern setara Ray.so dan VS Code: tab file aktif dengan ikon FileCode, language badge GO 1.22, gutter nomor baris digital (01-04), palet syntax highlighting Tokyo Night / One Dark Pro, dan status footer real-time dengan pulsing live dot Redis counter.',
+    summary: 'Memperbaiki dan meningkatkan tampilan cuplikan kode di Reader Mode artikel: (1) Memperbaiki selector CSS inline code (.reader-prose-body code) yang sebelumnya bocor ke dalam blok <pre><code> sehingga menghasilkan highlight putih/abu-abu yang mengganggu di balik baris teks; (2) Merombak kartu kode (.reader-code-card) menjadi antarmuka terminal/editor modern setara Ray.so dan VS Code: tab file aktif dengan ikon FileCode, language badge GO 1.22, gutter nomor baris digital (01-04), palet syntax highlighting Tokyo Night / One Dark Pro, dan status footer real-time dengan pulsing live dot In-Memory Cache counter.',
     author: 'HeroCMS Dev / AI Agent',
     items: [
       {
@@ -4584,7 +4608,7 @@ export const changelogReleases: ChangelogRelease[] = [
     version: 'v1.14.7',
     releaseDate: '18 Oktober 2026',
     title: 'Custom Domain & Edge DNS Ingress: Enterprise Telemetry, Interactive Registrar Guides & Workflow Pipeline',
-    summary: 'Merombak total modul Custom Domain & Edge DNS Ingress dengan standar visual HeroCMS Studio terkini: penambahan baris 4 kartu telemetri berikon tunggal transparan pojok kanan atas (Domain Terhubung, Sertifikat TLS 1.3, Edge Ingress Cluster, dan Latensi DNS TTFB), selector registrar interaktif dengan panduan spesifik (Cloudflare, Niagahoster, Domainesia, IDwebhost, Namecheap), alur pipeline 3 langkah konfigurasi DNS, DNS routing workbench berpresisi tinggi dengan one-click copy, serta diagnostik live handshake Traefik edge.',
+    summary: 'Merombak total modul Custom Domain & Edge DNS Ingress dengan standar visual HeroCMS Studio terkini: penambahan baris 4 kartu telemetri berikon tunggal transparan pojok kanan atas (Domain Terhubung, Sertifikat TLS 1.3, Edge Ingress Cluster, dan Latensi DNS TTFB), selector registrar interaktif dengan panduan spesifik (Aether Edge CDN, Niagahoster, Domainesia, IDwebhost, Namecheap), alur pipeline 3 langkah konfigurasi DNS, DNS routing workbench berpresisi tinggi dengan one-click copy, serta diagnostik live handshake Edge Gateway edge.',
     author: 'HeroCMS Dev / AI Agent',
     items: [
       {
@@ -4597,12 +4621,12 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-1147-2',
         type: 'improvement',
         scope: 'Connect Domain Hero Card & Registrar Presets',
-        description: 'Memperbarui kartu penghubung domain dengan registrar chip interaktif yang memunculkan tips konfigurasi DNS khusus (Cloudflare DNS-only, cPanel Zone Editor, dsb) dan estimasi TTL.'
+        description: 'Memperbarui kartu penghubung domain dengan registrar chip interaktif yang memunculkan tips konfigurasi DNS khusus (Aether Edge CDN DNS-only, cPanel Zone Editor, dsb) dan estimasi TTL.'
       },
       {
         id: 'c-1147-3',
         type: 'improvement',
-        scope: 'DNS Records Workbench & Traefik Diagnostics',
+        scope: 'DNS Records Workbench & Edge Gateway Diagnostics',
         description: 'Menyempurnakan kartu domain terhubung dengan DNS record table baru (CNAME & A Record), feedback salin target instan, dan diagnostik protokol TLS 1.3 ALPN / HTTP/2 multiplexing.'
       }
     ]
@@ -4719,7 +4743,7 @@ export const changelogReleases: ChangelogRelease[] = [
     version: 'v1.14.2',
     releaseDate: '18 Oktober 2026',
     title: 'Senior Staff UI/UX Redesign: High-End Editorial Composition & Device Glass Centerpieces',
-    summary: 'Merombak visual kartu editorial menjadi standar industri top-tier (Vercel, Stripe, Linear). Memperbesar proporsi hero visual cover menjadi 175px (aspect ratio 16:9), menambahkan ambient dot matrix grid overlay, floating glassmorphic device badges dengan glowing technical icons, telemetry chip berdenyut live (cgroups v2, Kafka Redis ZSET, Traefik TTFB), dateline metadata terstruktur, tipografi judul ekstra tegas (19px/weight 800/-0.022em), kutipan 3 baris yang bernapas, serta tombol CTA modern dengan ikon ArrowUpRight.',
+    summary: 'Merombak visual kartu editorial menjadi standar industri top-tier (Vercel, Stripe, Linear). Memperbesar proporsi hero visual cover menjadi 175px (aspect ratio 16:9), menambahkan ambient dot matrix grid overlay, floating glassmorphic device badges dengan glowing technical icons, telemetry chip berdenyut live (cgroups v2, Event Stream In-Memory Sorted Cache, Edge Gateway TTFB), dateline metadata terstruktur, tipografi judul ekstra tegas (19px/weight 800/-0.022em), kutipan 3 baris yang bernapas, serta tombol CTA modern dengan ikon ArrowUpRight.',
     author: 'HeroCMS Dev / AI Agent',
     items: [
       {
@@ -4786,7 +4810,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-1140-2',
         type: 'improvement',
         scope: 'Ghost & Medium Editorial Card Aesthetics',
-        description: 'Menghapus banner spotlight neon raksasa dan menyajikan desain kartu editorial modern dengan kutipan nyata (excerpt), waktu baca, avatar penulis, metrik views Redis ZSET, dan visual minimalis enterprise.'
+        description: 'Menghapus banner spotlight neon raksasa dan menyajikan desain kartu editorial modern dengan kutipan nyata (excerpt), waktu baca, avatar penulis, metrik views In-Memory Sorted Cache, dan visual minimalis enterprise.'
       },
       {
         id: 'c-1140-3',
@@ -5007,7 +5031,7 @@ export const changelogReleases: ChangelogRelease[] = [
     version: 'v1.12.0',
     releaseDate: '18 Oktober 2026',
     title: 'Bespoke Split-Pane Media Inspector Studio & Universal SVG Vector Renderer',
-    summary: 'Refaktor menyeluruh modal rincian berkas S3 menjadi Split-Pane Studio Media Inspector berstandar Figma dan Cloudflare R2. Menghadirkan panggung pratinjau visual berdinding kanvas ambient dot-grid dengan rendering instan untuk berkas vektor SVG & gambar raster, HUD status resolusi dan kuota S3 di bagian bawah, serta rail inspektur metadata teknis terpadu lengkap dengan fitur 1-klik salin Markdown/HTML embed code untuk CMS editor.',
+    summary: 'Refaktor menyeluruh modal rincian berkas S3 menjadi Split-Pane Studio Media Inspector berstandar Figma dan Aether Edge CDN R2. Menghadirkan panggung pratinjau visual berdinding kanvas ambient dot-grid dengan rendering instan untuk berkas vektor SVG & gambar raster, HUD status resolusi dan kuota S3 di bagian bawah, serta rail inspektur metadata teknis terpadu lengkap dengan fitur 1-klik salin Markdown/HTML embed code untuk CMS editor.',
     author: 'HeroCMS Dev / AI Agent',
     items: [
       {
@@ -5032,7 +5056,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-1120-4',
         type: 'improvement',
         scope: 'Header Dock & Direct Actions (.studio-modal-topbar)',
-        description: 'Menyediakan bilah aksi cepat di header modal: tombol Buka Berkas di tab baru, Salin URL CDN langsung, pill ekstensi tipe berkas, dan indikator status CDN Edge Traefik v3.'
+        description: 'Menyediakan bilah aksi cepat di header modal: tombol Buka Berkas di tab baru, Salin URL CDN langsung, pill ekstensi tipe berkas, dan indikator status CDN Edge Edge Gateway.'
       }
     ]
   },
@@ -5107,7 +5131,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-1100-2',
         type: 'feature',
         scope: 'Pod Detail & Analytics (PodDetailAnalyticsView.vue)',
-        description: 'Menyediakan banner peringatan pemeliharaan aktif dengan tombol aksi Go-Live cepat dan status pill telemetri pemeliharaan berstandar Cloudflare & Datadog APM.'
+        description: 'Menyediakan banner peringatan pemeliharaan aktif dengan tombol aksi Go-Live cepat dan status pill telemetri pemeliharaan berstandar Aether Edge CDN & Datadog APM.'
       },
       {
         id: 'c-1100-3',
@@ -5128,7 +5152,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-194-1',
         type: 'improvement',
         scope: 'Dashboard CMS Backend (services/02-dashboard-cms)',
-        description: 'Menambahkan test suite komprehensif di cmd/server, internal/config, handler, middleware, redis, repository, service, dan storage (coverage hingga 93.5%). Memperbaiki nil pointer safety pada S3 client, Redis in-memory mock, dan data race pada invoices repo.'
+        description: 'Menambahkan test suite komprehensif di cmd/server, internal/config, handler, middleware, in-memory cache, repository, service, dan storage (coverage hingga 93.5%). Memperbaiki nil pointer safety pada S3 client, In-Memory Cache in-memory mock, dan data race pada invoices repo.'
       },
       {
         id: 'c-194-2',
@@ -5167,7 +5191,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-193-2',
         type: 'improvement',
         scope: 'AI Agent Service (services/05-ai-agent-service)',
-        description: 'Menambahkan graceful shutdown server, security headers, redis client close cleanup, serta unit test suite di cmd/worker/main_test.go.'
+        description: 'Menambahkan graceful shutdown server, security headers, in-memory cache client close cleanup, serta unit test suite di cmd/worker/main_test.go.'
       },
       {
         id: 'c-193-3',
@@ -5200,7 +5224,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-192-2',
         type: 'feature',
         scope: 'Web Performance Skill (.agents/skills/web-performance-vitals)',
-        description: 'Standar tolok ukur TTFB, LCP, CLS, dan INP, optimasi vendor chunks di vite.config.ts, dan header caching Traefik/Go server.'
+        description: 'Standar tolok ukur TTFB, LCP, CLS, dan INP, optimasi vendor chunks di vite.config.ts, dan header caching Edge Gateway/Go server.'
       }
     ]
   },
@@ -5228,8 +5252,8 @@ export const changelogReleases: ChangelogRelease[] = [
   {
     version: 'v1.9.0',
     releaseDate: '18 Oktober 2026',
-    title: 'Integrasi 5 Modul Skill Agen Mandiri (Standar skills.sh): Frontend Studio, Go Orchestrator, Traefik Infra, Database RLS, & Changelog SemVer',
-    summary: 'Memperluas kapabilitas agen AI dengan 5 paket standar skill modular (.agents/skills/): herocms-frontend-studio (Zero-CSS duplication & master design tokens), herocms-go-orchestrator (Docker Engine SDK, cgroups quota, & graceful shutdown), herocms-traefik-infra (Traefik v3 dynamic routing & network topology), herocms-database-rls (PostgreSQL Row-Level Security & Redis caching), serta herocms-changelog-semver untuk kepatuhan tata kelola rilis.',
+    title: 'Integrasi 5 Modul Skill Agen Mandiri (Standar skills.sh): Frontend Studio, Go Orchestrator, Edge Gateway Infra, Database RLS, & Changelog SemVer',
+    summary: 'Memperluas kapabilitas agen AI dengan 5 paket standar skill modular (.agents/skills/): herocms-frontend-studio (Zero-CSS duplication & master design tokens), herocms-go-orchestrator (Docker Engine SDK, cgroups quota, & graceful shutdown), herocms-edge gateway-infra (Edge Gateway dynamic routing & network topology), herocms-database-rls (PostgreSQL Row-Level Security & In-Memory Cache caching), serta herocms-changelog-semver untuk kepatuhan tata kelola rilis.',
     author: 'HeroCMS Dev / AI Agent',
     items: [
       {
@@ -5247,14 +5271,14 @@ export const changelogReleases: ChangelogRelease[] = [
       {
         id: 'c-190-3',
         type: 'feature',
-        scope: 'Traefik Edge Routing & Infra Skill (.agents/skills/herocms-traefik-infra)',
-        description: 'Standarisasi topologi 3 jaringan Docker (app-network, traefik_network, redis-net) dan injeksi label dinamis Traefik v3.'
+        scope: 'Edge Gateway Edge Routing & Infra Skill (.agents/skills/herocms-edge gateway-infra)',
+        description: 'Standarisasi topologi 3 jaringan Docker (app-network, edge_gateway_network, in-memory cache-net) dan injeksi label dinamis Edge Gateway.'
       },
       {
         id: 'c-190-4',
         type: 'feature',
         scope: 'PostgreSQL Multi-Tenant RLS Skill (.agents/skills/herocms-database-rls)',
-        description: 'Pola migrasi SQL dengan Row-Level Security berbasis app.current_tenant_id dan namespacing cache Redis.'
+        description: 'Pola migrasi SQL dengan Row-Level Security berbasis app.current_tenant_id dan namespacing cache In-Memory Cache.'
       },
       {
         id: 'c-190-5',
@@ -5268,7 +5292,7 @@ export const changelogReleases: ChangelogRelease[] = [
     version: 'v1.8.2',
     releaseDate: '17 Oktober 2026',
     title: 'Modal Konfirmasi Hapus Kontainer (Bespoke Danger Zone Dialog): Menggantikan Native Browser Confirm dengan UI Studio Terpadu',
-    summary: 'Menghilangkan native browser confirm() dialog yang kaku pada penghapusan kontainer runtime, digantikan dengan HeroCMS Studio Danger Zone Modal yang elegan: kartu pratinjau pod target, rincian konsekuensi teknis destruktif (penghentian isolasi cgroups v2, pencabutan rute Traefik/SSL, pengembalian slot kuota), dan tombol aksi destruktif dengan status loading.',
+    summary: 'Menghilangkan native browser confirm() dialog yang kaku pada penghapusan kontainer runtime, digantikan dengan HeroCMS Studio Danger Zone Modal yang elegan: kartu pratinjau pod target, rincian konsekuensi teknis destruktif (penghentian isolasi cgroups v2, pencabutan rute Edge Gateway/SSL, pengembalian slot kuota), dan tombol aksi destruktif dengan status loading.',
     author: 'HeroCMS Dev / AI Agent',
     items: [
       {
@@ -5281,7 +5305,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-182-2',
         type: 'feature',
         scope: 'Bespoke Danger Zone Delete Confirmation Modal',
-        description: 'Menampilkan detail lengkap pod yang akan dihapus, ringkasan dampak teknis (cgroups v2, Traefik edge unrouting, pengembalian kuota), serta proteksi aksi dengan tombol destruktif dan loading spinner.'
+        description: 'Menampilkan detail lengkap pod yang akan dihapus, ringkasan dampak teknis (cgroups v2, Edge Gateway edge unrouting, pengembalian kuota), serta proteksi aksi dengan tombol destruktif dan loading spinner.'
       }
     ]
   },
@@ -5310,7 +5334,7 @@ export const changelogReleases: ChangelogRelease[] = [
     version: 'v1.8.0',
     releaseDate: '17 Oktober 2026',
     title: 'Perombakan Total Terminal Log Kontainer: Konsol Pengembang macOS-Style, Filter Interaktif, Line Numbers, dan Auto-Scroll',
-    summary: 'Merombak total jendela modal Log Runtime Kontainer menjadi konsol pengembang kelas dunia (setara Railway, Warp, dan Vercel Console): bingkai window macOS dengan traffic lights interaktif (tutup, jeda stream, layar penuh), penghapusan raw UUID digantikan identitas pod bersih ber-SSL, indikator beacon "STREAM LIVE" dengan status pause/resume, bilah filter level layanan (Inbound, Traefik & SSL, Engine, Docker, System) dengan pill counter, kolom line numbers bernomor presisi, pencarian log real-time dengan highlight, pengunduhan file .log fisik, serta sequence animasi live reboot.',
+    summary: 'Merombak total jendela modal Log Runtime Kontainer menjadi konsol pengembang kelas dunia (setara Railway, Warp, dan Vercel Console): bingkai window macOS dengan traffic lights interaktif (tutup, jeda stream, layar penuh), penghapusan raw UUID digantikan identitas pod bersih ber-SSL, indikator beacon "STREAM LIVE" dengan status pause/resume, bilah filter level layanan (Inbound, Edge Gateway & SSL, Engine, Docker, System) dengan pill counter, kolom line numbers bernomor presisi, pencarian log real-time dengan highlight, pengunduhan file .log fisik, serta sequence animasi live reboot.',
     author: 'HeroCMS Dev / AI Agent',
     items: [
       {
@@ -5389,14 +5413,14 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-170-4',
         type: 'feature',
         scope: 'Traffic Acquisition Channels & Form Spam Shield',
-        description: 'Menyediakan widget visual saluran kedatangan pengunjung (SEO Google, Sosmed, Direct) serta indikator proteksi formulir kontak dari serangan bot spammer via Traefik edge rate limit.'
+        description: 'Menyediakan widget visual saluran kedatangan pengunjung (SEO Google, Sosmed, Direct) serta indikator proteksi formulir kontak dari serangan bot spammer via Edge Gateway edge rate limit.'
       }
     ]
   },
   {
     version: 'v1.6.0',
     releaseDate: '17 Oktober 2026',
-    title: 'Integrasi Enterprise Apache ECharts: Grafik Telemetri Edge & Cache Kelas Industri (Cloudflare & Datadog APM Standard)',
+    title: 'Integrasi Enterprise Apache ECharts: Grafik Telemetri Edge & Cache Kelas Industri (Aether Edge CDN & Datadog APM Standard)',
     summary: 'Mengadopsi library visualisasi data industri terkemuka Apache ECharts (echarts) ke dalam HeroCMS Dashboard: menggantikan grafik SVG manual dengan engine canvas beresolusi tinggi, cubic hermite spline mulus, shading gradasi area presisi (#2563eb dan #10b981), axisPointer crosshair otomatis, interactive HTML glassmorphic tooltip card, responsive auto-resize via ResizeObserver, transisi animasi halus saat perpindahan timeframe (24 Jam / 7 Hari / 30 Hari), serta optimasi manual vendor chunks di Vite.',
     author: 'HeroCMS Dev / AI Agent',
     items: [
@@ -5463,7 +5487,7 @@ export const changelogReleases: ChangelogRelease[] = [
     version: 'v1.5.1',
     releaseDate: '17 Oktober 2026',
     title: 'Perombakan Visual Chart Edge & Cache: Industry Standard Catmull-Rom Spline, Y/X-Axis Scale & Scrub Tooltip',
-    summary: 'Merombak grafik volume traffic & cache edge Traefik menjadi setara standar visual Cloudflare Analytics & Vercel Web Analytics: menghilangkan titik lingkaran kaku (static circle beads), mengimplementasikan algoritma Catmull-Rom to Cubic Bézier spline dengan bayangan halus (drop shadow glow), skala vertikal Y-axis dinamis (formatted k/M), label horizontal X-axis waktu (WIB), hairline crosshair interaktif, serta floating glassmorphic tooltip yang responsif mengikuti kursor.',
+    summary: 'Merombak grafik volume traffic & cache edge Edge Gateway menjadi setara standar visual Aether Edge CDN Analytics & Vercel Web Analytics: menghilangkan titik lingkaran kaku (static circle beads), mengimplementasikan algoritma Catmull-Rom to Cubic Bézier spline dengan bayangan halus (drop shadow glow), skala vertikal Y-axis dinamis (formatted k/M), label horizontal X-axis waktu (WIB), hairline crosshair interaktif, serta floating glassmorphic tooltip yang responsif mengikuti kursor.',
     author: 'HeroCMS Dev / AI Agent',
     items: [
       {
@@ -5488,34 +5512,34 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-151-4',
         type: 'improvement',
         scope: 'Header Quick KPI Strip & Accessible Legend',
-        description: 'Menyematkan badge ringkasan telemetri langsung di header grafik (Total Volume, Cache Hit %, Puncak Traffic req/periode) serta legend yang membedakan Traefik Ingress, Edge Cache Hit, dan Container Cache Miss.'
+        description: 'Menyematkan badge ringkasan telemetri langsung di header grafik (Total Volume, Cache Hit %, Puncak Traffic req/periode) serta legend yang membedakan Edge Gateway Ingress, Edge Cache Hit, dan Container Cache Miss.'
       }
     ]
   },
   {
     version: 'v1.5.0',
     releaseDate: '17 Oktober 2026',
-    title: 'Cloudflare-Style Pod Detail & Geo Edge Analytics: Distribusi Pengunjung Berdasarkan Negara & Live Edge Ingest',
-    summary: 'Peluncuran modul inspeksi Pod & Container Telemetry kelas industri terinspirasi oleh Cloudflare Dashboard & Vercel Edge Analytics: visualisasi distribusi traffic pengunjung berdasarkan negara dengan bendera nasional & latensi regional, grafik area interaktif per jam/hari (requests, cache hit ratio 92.4%, bandwidth egress), live edge ingest ticker real-time, breakdown tipe perangkat (Mobile vs Desktop), Core Web Vitals (LCP, INP, CLS), HTTP status codes, serta tombol export dataset CSV.',
+    title: 'Enterprise Edge Pod Detail & Geo Edge Analytics: Distribusi Pengunjung Berdasarkan Negara & Live Edge Ingest',
+    summary: 'Peluncuran modul inspeksi Pod & Container Telemetry kelas industri terinspirasi oleh Enterprise Edge CDN & Telemetry Analytics: visualisasi distribusi traffic pengunjung berdasarkan negara dengan bendera nasional & latensi regional, grafik area interaktif per jam/hari (requests, cache hit ratio 92.4%, bandwidth egress), live edge ingest ticker real-time, breakdown tipe perangkat (Mobile vs Desktop), Core Web Vitals (LCP, INP, CLS), HTTP status codes, serta tombol export dataset CSV.',
     author: 'HeroCMS Dev / AI Agent',
     items: [
       {
         id: 'c-150-1',
         type: 'feature',
         scope: 'Pod & Ingress Full-Page Sub-View Inspector',
-        description: 'Menyediakan halaman inspeksi Pod & Analitik Edge terdedikasi (Full-Page Sub-View) dengan bilah navigasi breadcrumb dan tombol kembali instan ke daftar kontainer, merinci spesifikasi container runtime, gateway IP Traefik internal, TLS 1.3 ALPN handshake, cgroups v2 limits, serta quick action bar.'
+        description: 'Menyediakan halaman inspeksi Pod & Analitik Edge terdedikasi (Full-Page Sub-View) dengan bilah navigasi breadcrumb dan tombol kembali instan ke daftar kontainer, merinci spesifikasi container runtime, gateway IP Edge Gateway internal, TLS 1.3 ALPN handshake, cgroups v2 limits, serta quick action bar.'
       },
       {
         id: 'c-150-2',
         type: 'feature',
-        scope: 'Cloudflare-Style Geo Traffic by Country',
+        scope: 'Enterprise Edge Geo Traffic by Country',
         description: 'Menyajikan ranking distribusi negara pengakses lengkap dengan bendera nasional (🇮🇩 Indonesia, 🇸🇬 Singapura, 🇺🇸 Amerika Serikat, 🇲🇾 Malaysia, dll.), total request, persentase visual bar, dan latensi TTFB regional.'
       },
       {
         id: 'c-150-3',
         type: 'feature',
         scope: 'Interactive Edge Area Chart & Timeframe Filter',
-        description: 'Menyematkan grafik kurva area SVG bergradasi halus dengan filter 24 Jam, 7 Hari, dan 30 Hari, memvisualisasikan volume request total vs request yang dilayani dari Traefik Edge Cache.'
+        description: 'Menyematkan grafik kurva area SVG bergradasi halus dengan filter 24 Jam, 7 Hari, dan 30 Hari, memvisualisasikan volume request total vs request yang dilayani dari Edge Gateway Edge Cache.'
       },
       {
         id: 'c-150-4',
@@ -5553,7 +5577,7 @@ export const changelogReleases: ChangelogRelease[] = [
     version: 'v1.4.2',
     releaseDate: '17 Oktober 2026',
     title: 'Perombakan Antarmuka Situs & Kontainer Standar Industri: Dual View Grid/Tabel, Telemetri Sparkline & Purge Edge Cache',
-    summary: 'Peningkatan menyeluruh modul Situs & Kontainer setara platform PaaS kelas dunia (Vercel & Railway): pengalih tampilan Grid Visual dan Tabel Ledger Enterprise yang tersimpan di localStorage, kurva sparkline SVG CPU & RAM langsung, chip latensi edge Traefik v3 (⚡ 1.2ms TTFB), tombol Purge Edge Cache instan, validasi ketersediaan subdomain real-time pada modal deploy, serta Terminal Log Viewer interaktif dengan filter level log dan pencarian teks.',
+    summary: 'Peningkatan menyeluruh modul Situs & Kontainer setara platform PaaS kelas dunia (Vercel & Railway): pengalih tampilan Grid Visual dan Tabel Ledger Enterprise yang tersimpan di localStorage, kurva sparkline SVG CPU & RAM langsung, chip latensi edge Edge Gateway (⚡ 1.2ms TTFB), tombol Purge Edge Cache instan, validasi ketersediaan subdomain real-time pada modal deploy, serta Terminal Log Viewer interaktif dengan filter level log dan pencarian teks.',
     author: 'HeroCMS Dev / AI Agent',
     items: [
       {
@@ -5566,12 +5590,12 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-142-2',
         type: 'feature',
         scope: 'Live SVG Sparkline Telemetry & Edge Chips',
-        description: 'Mengintegrasikan visualisasi kurva sparkline SVG reaktif bebas latensi untuk telemetri CPU & RAM di setiap kartu kontainer, status validasi SSL TLS 1.3, serta chip latensi Traefik v3 (⚡ 1.2ms TTFB).'
+        description: 'Mengintegrasikan visualisasi kurva sparkline SVG reaktif bebas latensi untuk telemetri CPU & RAM di setiap kartu kontainer, status validasi SSL TLS 1.3, serta chip latensi Edge Gateway (⚡ 1.2ms TTFB).'
       },
       {
         id: 'c-142-3',
         type: 'feature',
-        scope: 'Traefik v3 Purge Edge Cache Operation',
+        scope: 'Edge Gateway Purge Edge Cache Operation',
         description: 'Menambahkan tombol operasi Purge Edge Cache dengan feedback loading animasi dan toast pemberitahuan sukses, serta penyegaran telemetri edge secara langsung.'
       },
       {
@@ -5584,7 +5608,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-142-5',
         type: 'improvement',
         scope: 'Terminal Logs Console Filter & Search',
-        description: 'Melengkapi modal Terminal Logs dengan tab filter tingkat log (ALL, DOCKER, TRAEFIK, SYSTEM, TRAFFIC), pencarian teks log langsung, status isolasi cgroups v2, dan tombol zero-downtime reboot kontainer.'
+        description: 'Melengkapi modal Terminal Logs dengan tab filter tingkat log (ALL, DOCKER, EDGE, SYSTEM, TRAFFIC), pencarian teks log langsung, status isolasi cgroups v2, dan tombol zero-downtime reboot kontainer.'
       }
     ]
   },
@@ -5617,7 +5641,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-141-4',
         type: 'improvement',
         scope: 'Live Terminal Simulator & Visual Showcase',
-        description: 'Menambahkan mockup terminal macOS interaktif pada hero pratinjau live simulator untuk menampilkan telemetri Traefik v3, latensi TTFB sub-2ms, dan isolasi Linux cgroups v2 secara realistis.'
+        description: 'Menambahkan mockup terminal macOS interaktif pada hero pratinjau live simulator untuk menampilkan telemetri Edge Gateway, latensi TTFB sub-2ms, dan isolasi Linux cgroups v2 secara realistis.'
       },
       {
         id: 'c-141-5',
@@ -5806,22 +5830,22 @@ export const changelogReleases: ChangelogRelease[] = [
   {
     version: 'v1.3.5',
     releaseDate: '28 September 2026',
-    title: 'Integrasi Traefik Edge Routing untuk MinIO S3 (minio.stackbyte.id)',
-    summary: 'Menghubungkan container MinIO ke traefik_network dengan konfigurasi dynamic router label Traefik v3 untuk endpoint publik S3 (minio.stackbyte.id) dan MinIO Console (minio-console.stackbyte.id) tanpa ekspos port numerik.',
+    title: 'Integrasi Edge Gateway Edge Routing untuk MinIO S3 (minio.stackbyte.id)',
+    summary: 'Menghubungkan container MinIO ke edge_gateway_network dengan konfigurasi dynamic router label Edge Gateway untuk endpoint publik S3 (minio.stackbyte.id) dan MinIO Console (minio-console.stackbyte.id) tanpa ekspos port numerik.',
     badge: 'Stable',
     author: 'HeroCMS Dev / AI Agent',
     items: [
       {
         id: 'c-135-1',
         type: 'feature',
-        scope: 'Traefik Edge & Ingress',
-        description: 'Menerapkan dynamic routing Traefik v3 untuk MinIO S3 API (Port 9000) pada Host minio.stackbyte.id dan Web Console UI (Port 9001) pada Host minio-console.stackbyte.id tanpa membutuhkan port di URL.'
+        scope: 'Edge Gateway Edge & Ingress',
+        description: 'Menerapkan dynamic routing Edge Gateway untuk MinIO S3 API (Port 9000) pada Host minio.stackbyte.id dan Web Console UI (Port 9001) pada Host minio-console.stackbyte.id tanpa membutuhkan port di URL.'
       },
       {
         id: 'c-135-2',
         type: 'improvement',
         scope: 'Environment & Docker Compose',
-        description: 'Menghubungkan container herocms_minio ke bridge external traefik_network dan menyelaraskan S3_PUBLIC_URL default menjadi http://minio.stackbyte.id.'
+        description: 'Menghubungkan container herocms_minio ke bridge external edge_gateway_network dan menyelaraskan S3_PUBLIC_URL default menjadi http://minio.stackbyte.id.'
       }
     ]
   },
@@ -5881,7 +5905,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-132-3',
         type: 'improvement',
         scope: 'Cache & Hydration Synchronization',
-        description: 'Menyinkronkan status penyimpanan dan nama bucket ke dalam warmup bundle Redis serta cache lokal dashboard, mencegah keterlambatan pembacaan telemetri saat aplikasi dimuat ulang.'
+        description: 'Menyinkronkan status penyimpanan dan nama bucket ke dalam warmup bundle In-Memory Cache serta cache lokal dashboard, mencegah keterlambatan pembacaan telemetri saat aplikasi dimuat ulang.'
       },
       {
         id: 'c-132-4',
@@ -6056,7 +6080,7 @@ export const changelogReleases: ChangelogRelease[] = [
   {
     version: 'v1.2.3',
     releaseDate: '22 September 2026',
-    title: 'Perbaikan Total Pusat Bantuan, Siklus Tiket & Sinkronisasi DB/Redis',
+    title: 'Perbaikan Total Pusat Bantuan, Siklus Tiket & Sinkronisasi DB/In-Memory Cache',
     summary: 'Restorasi menyeluruh pada modul tiket support: integrasi penuh API backend (Create, Reply, Resolve), proteksi null-safety pesan, normalisasi status/prioritas, dan identitas author tenant dinamis.',
     badge: 'Stable',
     author: 'HeroCMS Core Architecture Team',
@@ -6065,13 +6089,13 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-123-1',
         type: 'bugfix',
         scope: 'Pusat Bantuan & Tiket',
-        description: 'Menambahkan fungsi normalisasi data (normalizeTicket) untuk mencegah runtime exception ketika daftar tiket dimuat dari Redis / backend tanpa array pesan.'
+        description: 'Menambahkan fungsi normalisasi data (normalizeTicket) untuk mencegah runtime exception ketika daftar tiket dimuat dari In-Memory Cache / backend tanpa array pesan.'
       },
       {
         id: 'c-123-2',
         type: 'feature',
         scope: 'Backend API & DB',
-        description: 'Mengimplementasikan endpoint penuh POST /tickets, POST /tickets/:id/messages, dan PUT /tickets/:id/resolve dengan persistensi PostgreSQL dan cache invalidation Redis.'
+        description: 'Mengimplementasikan endpoint penuh POST /tickets, POST /tickets/:id/messages, dan PUT /tickets/:id/resolve dengan persistensi PostgreSQL dan cache invalidation In-Memory Cache.'
       },
       {
         id: 'c-123-3',
@@ -6098,8 +6122,8 @@ export const changelogReleases: ChangelogRelease[] = [
       {
         id: 'c-122-1',
         type: 'bugfix',
-        scope: 'Auth & Redis',
-        description: 'Memusnahkan sesi Redis (DeleteSession) dan menghapus cookie herocms_session serta CSRF saat logout via API /api/auth/logout.'
+        scope: 'Auth & In-Memory Cache',
+        description: 'Memusnahkan sesi In-Memory Cache (DeleteSession) dan menghapus cookie herocms_session serta CSRF saat logout via API /api/auth/logout.'
       },
       {
         id: 'c-122-2',
@@ -6220,7 +6244,7 @@ export const changelogReleases: ChangelogRelease[] = [
     version: 'v1.0.0',
     releaseDate: '18 September 2026',
     title: 'Peluncuran Perdana HeroCMS Studio Enterprise Cloud',
-    summary: 'Rilis fondasi utama platform CMS cloud multi-tenant dengan isolasi kontainer Docker dan Traefik edge proxy.',
+    summary: 'Rilis fondasi utama platform CMS cloud multi-tenant dengan isolasi kontainer Docker dan Edge Gateway edge proxy.',
     badge: 'LTS',
     author: 'HeroCMS Engineering',
     items: [
@@ -6240,7 +6264,7 @@ export const changelogReleases: ChangelogRelease[] = [
         id: 'c-100-3',
         type: 'feature',
         scope: 'Telemetry & Cache',
-        description: 'Integrasi Redis 7 untuk rate limiting 120 req/menit, ZSET hit counter artikel, dan Traefik v3 proxy routing.'
+        description: 'Integrasi Cache Engine untuk rate limiting 120 req/menit, ZSET hit counter artikel, dan Edge Gateway proxy routing.'
       }
     ]
   }

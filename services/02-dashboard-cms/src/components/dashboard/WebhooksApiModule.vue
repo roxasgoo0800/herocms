@@ -324,7 +324,7 @@ const webhookEventCategories: WebhookEventCategory[] = [
       {
         id: 'ssl.renewed',
         label: 'Sertifikat SSL Diperbarui',
-        desc: 'Konfirmasi sertifikat Let\'s Encrypt TLS 1.3 sukses diperpanjang otomatis di Edge Traefik v3'
+        desc: 'Konfirmasi sertifikat Let\'s Encrypt TLS 1.3 sukses diperpanjang otomatis di Aether Edge Gateway'
       },
       {
         id: 'traffic.spike',
@@ -461,7 +461,7 @@ const getSamplePayload = (eventId: string) => {
           issuer: "Let's Encrypt Authority X3",
           tls_version: 'TLS 1.3',
           valid_until: '2027-01-18T00:00:00Z',
-          edge_router: 'traefik-v3-edge-01'
+          edge_router: 'aether-edge-01'
         }
       };
     case 'traffic.spike':
@@ -476,7 +476,7 @@ const getSamplePayload = (eventId: string) => {
           requests_per_minute: 4820,
           normal_baseline: 450,
           ratio: '10.7x spike',
-          action_taken: 'Traefik rate-limit & edge caching activated'
+          action_taken: 'Edge rate-limit & caching activated'
         }
       };
     case 'backup.completed':
@@ -879,7 +879,7 @@ const copyActiveSnippet = () => {
           <span class="pulse-beacon"></span>
         </div>
         <div class="stat-value">Aktif & Listening</div>
-        <div class="stat-sub">Redis Stream Ingest • Zero Dropped</div>
+        <div class="stat-sub">Real-Time Event Stream Ingest • Zero Dropped</div>
       </div>
 
       <div class="stat-card">
@@ -913,7 +913,7 @@ const copyActiveSnippet = () => {
         <div>
           <h3 class="pat-section-title">Personal Access Tokens Terdaftar</h3>
           <p class="pat-section-desc">
-            Token autentikasi aman dengan filter izin (scopes) granular layaknya Cloudflare API Tokens atau GitHub PAT. Gunakan token ini sebagai header <code>Authorization: Bearer &lt;TOKEN&gt;</code> pada aplikasi frontend Next.js, Flutter, atau otomasi Zapier.
+            Token autentikasi aman dengan filter izin (scopes) granular setara standar Enterprise API Tokens. Gunakan token ini sebagai header <code>Authorization: Bearer &lt;TOKEN&gt;</code> pada aplikasi frontend Next.js, Flutter, atau otomasi Zapier.
           </p>
         </div>
         <button class="btn-primary-gradient" @click="openCreatePatModal">

@@ -122,7 +122,7 @@ const fetchPodAnalytics = async () => {
       livePodTelemetry.value = data as Partial<PodAnalyticsReport>;
     }
   } catch {
-    // Graceful fallback when Go BFF or Traefik is offline
+    // Graceful fallback when Go BFF or Edge Gateway is offline
   }
 };
 
@@ -210,7 +210,7 @@ const chartStats = computed(() => {
 });
 
 // -----------------------------------------------------------------------------
-// Enterprise Apache ECharts Setup (Cloudflare / Datadog APM Standard)
+// Enterprise Apache ECharts Setup (Edge Telemetry / APM Standard)
 // -----------------------------------------------------------------------------
 const chartContainerRef = ref<HTMLDivElement | null>(null);
 let chartInstance: echarts.ECharts | null = null;
@@ -274,7 +274,7 @@ const updateChart = () => {
           <div style="font-family: inherit; font-size: 12px; color: #ffffff; min-width: 220px;">
             <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 8px; font-weight: 600; color: #94a3b8; font-size: 11px;">
               <span>🕒 ${pt.label} (${timeframeLabel.value})</span>
-              <span style="color: #38bdf8; font-family: ui-monospace, monospace;">Cloudflare Edge</span>
+              <span style="color: #38bdf8; font-family: ui-monospace, monospace;">Aether Edge CDN</span>
             </div>
             <div style="display: flex; flex-direction: column; gap: 6px;">
               <div style="display: flex; align-items: center; justify-content: space-between;">
@@ -497,7 +497,7 @@ const exportTelemetry = () => {
             :class="report.dataSource?.traefikConnected ? 'badge-success' : 'badge-warning'"
             style="font-size: 0.68rem; margin-left: 6px;"
           >
-            {{ report.dataSource?.traefikConnected ? 'Traefik Live' : 'Fallback' }}
+            {{ report.dataSource?.traefikConnected ? 'Edge Live' : 'Fallback' }}
           </span>
         </div>
       </div>
@@ -516,7 +516,7 @@ const exportTelemetry = () => {
           <Wrench :size="13" />
           <span>{{ container.status === 'maintenance' ? 'Akhiri Maintenance' : 'Mode Maintenance' }}</span>
         </button>
-        <button type="button" class="btn-modal-ghost btn-accent-purple" @click="emit('purgeCache', container)" title="Purge Edge Cloudflare Cache">
+        <button type="button" class="btn-modal-ghost btn-accent-purple" @click="emit('purgeCache', container)" title="Purge Edge CDN Cache">
           <Sparkles :size="13" />
           <span>Purge Edge Cache</span>
         </button>
@@ -636,8 +636,8 @@ const exportTelemetry = () => {
       </div>
 
       <div class="standards-flex">
-        <span class="standard-badge cf-badge" title="Cloudflare Enterprise Anycast, TTFB Sub-2ms & Geo Edge Cache">
-          <strong>Cloudflare Enterprise</strong> (Edge Traffic & Geo Standard)
+        <span class="standard-badge cf-badge" title="Aether Edge Anycast, TTFB Sub-2ms & Geo Edge Cache">
+          <strong>Aether Edge Enterprise</strong> (Edge Traffic & Geo Standard)
         </span>
         <span class="standard-badge dd-badge" title="Datadog APM & Linux cgroups v2 Kernel Resource Isolation">
           <strong>Datadog APM & Kubernetes</strong> (Pod cgroups v2 & Process Tree)
@@ -1080,7 +1080,7 @@ const exportTelemetry = () => {
       </div>
     </div>
 
-    <!-- 5. Top Cloudflare Metric Strips (4 KPIs) -->
+    <!-- 5. Top Edge Metric Strips (4 KPIs) -->
     <div class="cf-metrics-grid">
       <div class="cf-metric-card">
         <div class="cf-metric-top">
@@ -1106,7 +1106,7 @@ const exportTelemetry = () => {
           <span style="color: #059669;">{{ report.cacheHitRatio }}%</span>
         </div>
         <div class="cf-metric-sub">
-          <span>Traefik Edge In-Memory Cache</span>
+          <span>Aether Edge In-Memory Cache</span>
         </div>
       </div>
 
@@ -1306,7 +1306,7 @@ const exportTelemetry = () => {
       </div>
     </div>
 
-    <!-- 8. Cloudflare-Style Interactive Area Chart -->
+    <!-- 8. Edge-Style Interactive Area Chart -->
     <div class="cf-chart-panel">
       <div class="cf-chart-header">
         <div class="cf-chart-title-group">
@@ -1314,7 +1314,7 @@ const exportTelemetry = () => {
             <Activity :size="16" style="color: #2563eb;" />
             <span>Permintaan Edge & Efisiensi Cache</span>
           </h4>
-          <p>Volume request yang dilayani langsung dari cache edge Traefik vs Origin Pod</p>
+          <p>Volume request yang dilayani langsung dari cache edge gateway vs Origin Pod</p>
 
           <!-- Quick Telemetry KPI Badges -->
           <div class="cf-chart-kpi-bar">
@@ -1365,7 +1365,7 @@ const exportTelemetry = () => {
         </div>
       </div>
 
-      <!-- Enterprise ECharts Canvas Area (Cloudflare / Datadog APM Standard) -->
+      <!-- Enterprise ECharts Canvas Area (Edge Telemetry / APM Standard) -->
       <div class="cf-echarts-wrapper">
         <div ref="chartContainerRef" class="cf-echarts-canvas"></div>
       </div>
@@ -1375,7 +1375,7 @@ const exportTelemetry = () => {
         <div class="cf-legend-left">
           <div class="cf-legend-item">
             <span class="legend-swatch swatch-total"></span>
-            <span>Total Permintaan Masuk (Traefik Ingress)</span>
+            <span>Total Permintaan Masuk (Edge Ingress)</span>
           </div>
           <div class="cf-legend-item">
             <span class="legend-swatch swatch-cached"></span>
@@ -1395,7 +1395,7 @@ const exportTelemetry = () => {
 
     <!-- 9. Dual Columns: Geo Traffic by Country vs Device & Vitals -->
     <div class="analytics-dual-grid">
-      <!-- Left: Cloudflare Geo Traffic by Country -->
+      <!-- Left: Edge Geo Traffic by Country -->
       <div class="analytics-sub-card">
         <div class="card-title-row">
           <h4>
@@ -1508,7 +1508,7 @@ const exportTelemetry = () => {
         <div class="bot-shield-card">
           <ShieldCheck :size="18" style="flex-shrink: 0;" />
           <div>
-            <strong>Traefik Bot & DDoS Shield Aktif</strong>
+            <strong>Edge Bot & DDoS Shield Aktif</strong>
             <div style="font-size: 0.7rem; opacity: 0.9;">Rate limit: 120 req/s • 0 anomali serangan terdeteksi</div>
           </div>
         </div>

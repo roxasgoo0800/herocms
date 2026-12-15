@@ -281,7 +281,7 @@ export function compileTemplateToHTML(
                 <span class="d-red"></span><span class="d-yellow"></span><span class="d-green"></span>
               </div>
               <span class="terminal-strip-title">node-edge-cluster ~ zsh</span>
-              <span class="terminal-strip-badge">Traefik v3 HTTP/3</span>
+              <span class="terminal-strip-badge">Edge Gateway HTTP/3</span>
             </div>
             <div class="terminal-strip-content">
               <div class="t-line">
@@ -292,7 +292,7 @@ export function compileTemplateToHTML(
                 <span class="t-bracket">{</span>
                 <div class="t-indent">
                   <div><span class="t-key">"status"</span>: <span class="t-green">"200_ACTIVE_RUNNING"</span>,</div>
-                  <div><span class="t-key">"edge_router"</span>: <span class="t-cyan">"Traefik v3.1 TLS 1.3"</span>,</div>
+                  <div><span class="t-key">"edge_router"</span>: <span class="t-cyan">"Aether Edge TLS 1.3"</span>,</div>
                   <div><span class="t-key">"isolation"</span>: <span class="t-blue">"Docker Linux cgroups v2"</span>,</div>
                   <div><span class="t-key">"avg_ttfb"</span>: <span class="t-yellow">"1.2ms"</span></div>
                 </div>
@@ -790,7 +790,7 @@ export function compileTemplateToHTML(
                   <span class="sim-meta-icon" style="color: ${cAccent};">${renderIconSvg('shieldcheck', 18, cAccent)}</span>
                   <div>
                     <span class="meta-label" style="color: #94a3b8; font-size: 0.75rem; display: block;">Keamanan Ingress</span>
-                    <strong style="color: ${isDarkMode ? '#ffffff' : '#0f172a'}; font-size: 0.9rem;">Traefik TLS 1.3 Terisolasi</strong>
+                    <strong style="color: ${isDarkMode ? '#ffffff' : '#0f172a'}; font-size: 0.9rem;">Aether Edge TLS 1.3 Terisolasi</strong>
                   </div>
                 </div>
               </div>
@@ -927,7 +927,7 @@ export function compileTemplateToHTML(
             </div>
             <div class="footer-right">
               <span class="edge-status-pill">
-                <span class="edge-dot"></span> Traefik v3 Edge Router
+                <span class="edge-dot"></span> Aether Edge Router
               </span>
             </div>
           </div>

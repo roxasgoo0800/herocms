@@ -1094,7 +1094,7 @@ onUnmounted(() => {
                       <td>
                         <strong>{{ selectedInvoice.planName }} (Hero SaaS Subscription)</strong>
                         <p class="inv-item-desc">
-                          Alokasi dedicated CPU cgroups v2, Traefik edge proxy ingress SSL TLS 1.3, Redis telemetry, automated snapshot backups, cluster node healthcheck.
+                          Alokasi dedicated CPU cgroups v2, Edge Gateway proxy ingress SSL TLS 1.3, Real-Time Cache telemetry, automated snapshot backups, cluster node healthcheck.
                         </p>
                       </td>
                       <td>{{ selectedInvoice.period }}</td>

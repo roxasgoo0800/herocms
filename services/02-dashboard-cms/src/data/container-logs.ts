@@ -5,7 +5,7 @@ export interface ContainerLogEntry {
   id: string;
   lineNum: number;
   timestamp: string;
-  service: 'system' | 'docker' | 'traefik' | 'tls' | 'engine' | 'health' | 'traffic' | 'security';
+  service: 'system' | 'docker' | 'edge' | 'tls' | 'engine' | 'health' | 'traffic' | 'security';
   serviceLabel: string;
   level: 'info' | 'warn' | 'error' | 'success';
   message: string;
@@ -53,8 +53,8 @@ export const generateContainerLogs = (container: ContainerSite): ContainerLogEnt
     {
       id: 'log-4',
       timestamp: '19:20:13.142',
-      service: 'traefik',
-      serviceLabel: 'traefik-proxy',
+      service: 'edge',
+      serviceLabel: 'edge-proxy',
       level: 'success',
       message: `Ingress router attached: Host(\`${subdomain}\`) -> upstream pod target 127.0.0.1:8080`
     },

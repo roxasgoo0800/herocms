@@ -446,7 +446,7 @@ const getAssetCmsUsage = (item: MediaAssetItem): { count: number; places: string
   if (type === 'SVG') {
     return {
       count: 2,
-      places: ['Artikel: Panduan Multi-Tenant Traefik', 'Komponen Brand Header Situs'],
+      places: ['Artikel: Panduan Multi-Tenant Edge Gateway', 'Komponen Brand Header Situs'],
       status: 'Aktif Terhubung'
     };
   }
@@ -532,7 +532,7 @@ const handleDeleteFromModal = (item: MediaAssetItem) => {
     <div class="page-intro-row">
       <div>
         <h1 class="page-title">Media Assets & Dokumen</h1>
-        <p class="page-desc">Pusat Digital Asset Management (DAM) terisolasi untuk foto, vektor, berkas PDF, spreadsheet Excel (.xlsx), dan dokumen Word (.docx) dengan CDN edge proxy Traefik v3.</p>
+        <p class="page-desc">Pusat Digital Asset Management (DAM) terisolasi untuk foto, vektor, berkas PDF, spreadsheet Excel (.xlsx), dan dokumen Word (.docx) dengan CDN proxy Aether Edge Gateway.</p>
       </div>
       <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
         <button type="button" class="btn-top-create" @click="triggerFileInput">
@@ -766,7 +766,7 @@ const handleDeleteFromModal = (item: MediaAssetItem) => {
             </div>
             <div class="telemetry-sub">
               <span class="dot-lead live"></span>
-              <span>Cache Zero-Miss Edge Traefik</span>
+              <span>Cache Zero-Miss Aether Edge</span>
             </div>
           </div>
 
@@ -1157,7 +1157,7 @@ const handleDeleteFromModal = (item: MediaAssetItem) => {
                 <td>
                   <span class="edge-cached-tag">
                     <span class="pulse-green-dot"></span>
-                    <span>Traefik Edge (1.2ms)</span>
+                    <span>Aether Edge (1.2ms)</span>
                   </span>
                 </td>
                 <td style="color: #64748b; font-size: 11.5px;">{{ med.uploadedAt }}</td>
@@ -1234,7 +1234,7 @@ const handleDeleteFromModal = (item: MediaAssetItem) => {
                     <span>CDN Ready</span>
                   </span>
                 </div>
-                <p class="studio-modal-subtitle">MinIO Dedicated S3 • Traefik Edge Proxy • TLS 1.3 Strict</p>
+                <p class="studio-modal-subtitle">MinIO Dedicated S3 • Aether Edge Proxy • TLS 1.3 Strict</p>
               </div>
             </div>
 
@@ -1423,7 +1423,7 @@ const handleDeleteFromModal = (item: MediaAssetItem) => {
                           </div>
                           <div class="pdf-info-cell">
                             <span class="cell-label">Kebijakan Hak Akses</span>
-                            <span class="cell-value">Edge Public Read • Traefik TLS 1.3 Ingress</span>
+                            <span class="cell-value">Edge Public Read • Edge Gateway TLS 1.3 Ingress</span>
                           </div>
                           <div class="pdf-info-cell">
                             <span class="cell-label">Status Respon CDN</span>
@@ -1678,7 +1678,7 @@ const handleDeleteFromModal = (item: MediaAssetItem) => {
                   </div>
                   <div class="cdn-spec-row">
                     <span class="cdn-spec-key">Latensi Respon TTFB:</span>
-                    <span class="cdn-spec-val">1.2ms (Traefik Ingress Edge Hit)</span>
+                    <span class="cdn-spec-val">1.2ms (Edge Ingress Hit)</span>
                   </div>
                 </div>
               </div>
@@ -1742,7 +1742,7 @@ const handleDeleteFromModal = (item: MediaAssetItem) => {
                 <div class="security-badges-flex">
                   <span class="sec-badge green">
                     <span class="pulse-green-dot"></span>
-                    <span>Traefik Edge (1.2ms TTFB)</span>
+                    <span>Aether Edge (1.2ms TTFB)</span>
                   </span>
                   <span class="sec-badge blue">TLS 1.3 Strict</span>
                   <span class="sec-badge slate">Magic Bytes Verified</span>

@@ -236,7 +236,7 @@ export const studioApi = {
     };
   },
 
-  // Real-time Analytics (Traefik v3 + Redis ZSET + 08-logs Loki/Alloy)
+  // Real-time Analytics (Edge Gateway + In-Memory Cache + Aether Log Engine)
   getFleetTelemetry: (scope: string = 'all', timeframe: '24h' | '7d' | '30d' = '24h') =>
     apiFetch(`/analytics/fleet?scope=${encodeURIComponent(scope)}&timeframe=${encodeURIComponent(timeframe)}`),
   getPodAnalytics: (id: string, timeframe: '24h' | '7d' | '30d' = '24h') =>
@@ -264,7 +264,7 @@ export const studioApi = {
   getTopViews: () => apiFetch('/analytics/top-views'),
   recordHit: (path: string) => apiFetch('/analytics/hit', { method: 'POST', body: JSON.stringify({ path }) }),
 
-  // Redis Cache Warming & Pre-fetch
+  // Server Cache Warming & Pre-fetch
   warmAllMenusCache: () => apiFetch('/cache/warm', { method: 'GET' }),
 
   // System Health

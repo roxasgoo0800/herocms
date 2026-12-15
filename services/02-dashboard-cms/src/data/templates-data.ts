@@ -58,7 +58,7 @@ export const marketplacePulseMetrics = [
   { id: 'm1', label: 'Proyek Template Mandiri', value: '8 Proyek', sub: 'Terisolasi di templates/<slug>/', badge: 'Vite + Native CSS' },
   { id: 'm2', label: 'Status Build Produksi', value: '8 / 8 Siap', sub: 'Artefak dist/ Terkompilasi', badge: 'Preview = Deploy' },
   { id: 'm3', label: 'Total Halaman Multi-Page', value: '43 Halaman', sub: 'Navigasi Asli Antar Rute', badge: 'Zero Tailwind' },
-  { id: 'm4', label: 'Isolasi Runtime Tenant', value: 'Nginx Alpine', sub: 'cgroups v2 + Snapshot Rollback', badge: 'Traefik Ready' }
+  { id: 'm4', label: 'Isolasi Runtime Tenant', value: 'Nginx Alpine', sub: 'cgroups v2 + Snapshot Rollback', badge: 'Edge Ready' }
 ];
 
 export const blueprintWorkflowSteps = [
@@ -78,7 +78,7 @@ export const blueprintWorkflowSteps = [
     step: '03',
     badge: 'PROVISIONING',
     title: 'Deploy Mandiri 1-Klik',
-    desc: 'Sistem otomatis menyiapkan kontainer terisolasi, rute edge Traefik, dan sertifikat SSL otomatis di domain pilihan Anda.'
+    desc: 'Sistem otomatis menyiapkan kontainer terisolasi, rute Edge Gateway, dan sertifikat SSL otomatis di domain pilihan Anda.'
   }
 ];
 
@@ -97,7 +97,7 @@ export const officialTemplatesData: OfficialTemplateItem[] = [
       'Arsitektur Visual Figma Flow Canvas dengan Garis Alur Konektor Bezier',
       'Navigasi Navbar Dinamis yang Otomatis Berpindah Antar Halaman',
       'Formulir Lead Generation, Showcase Portofolio, dan Tabel Layanan',
-      'SEO Multi-Halaman Terisolasi & Cache Traefik v3 HTTP/3'
+      'SEO Multi-Halaman Terisolasi & Cache Edge HTTP/3'
     ],
     accentColor: '#2563eb',
     fontFamily: 'Plus Jakarta Sans',
@@ -177,9 +177,9 @@ export const officialTemplatesData: OfficialTemplateItem[] = [
             isVisible: true,
             isLocked: false,
             items: [
-              { id: 'hf_1', title: 'Orkestrasi Mandiri Traefik v3', desc: 'Routing otomatis dengan penerbitan SSL TLS v1.3 Let\'s Encrypt.', icon: 'globe' },
+              { id: 'hf_1', title: 'Orkestrasi Mandiri Edge Gateway', desc: 'Routing otomatis dengan penerbitan SSL TLS v1.3 Let\'s Encrypt.', icon: 'globe' },
               { id: 'hf_2', title: 'Isolasi Memori Linux cgroups v2', desc: 'Proteksi sumber daya RAM dan CPU per-kontainer tanpa bottleneck.', icon: 'server' },
-              { id: 'hf_3', title: 'Telemetri Realtime Kafka & Redis', desc: 'Pemrosesan data mikrodetik dengan analitik streaming latensi ultra-rendah.', icon: 'trending-up' }
+              { id: 'hf_3', title: 'Telemetri Realtime Stream & Cache', desc: 'Pemrosesan data mikrodetik dengan analitik streaming latensi ultra-rendah.', icon: 'trending-up' }
             ],
             styles: { paddingY: 60, align: 'center', bgMode: 'transparent' }
           },
@@ -343,7 +343,7 @@ export const officialTemplatesData: OfficialTemplateItem[] = [
             isLocked: false,
             items: [
               { id: 'sp_1', title: 'Startup Acceleration', price: 'Rp 2.490.000', period: '/ bln', desc: 'Pondasi cloud native dan domain kustom.', features: ['Isolasi Kontainer Docker', 'SSL Auto Let\'s Encrypt', 'SLA 99.9% Uptime'] },
-              { id: 'sp_2', title: 'Corporate Growth', price: 'Rp 5.990.000', period: '/ bln', tag: 'Paling Populer', desc: 'Optimalisasi penuh dan redis caching.', features: ['Dedicated Redis & Kafka', 'Audit Keamanan Berkala', 'Prioritas Engineer 24/7'] },
+              { id: 'sp_2', title: 'Corporate Growth', price: 'Rp 5.990.000', period: '/ bln', tag: 'Paling Populer', desc: 'Optimalisasi penuh dan high-speed caching.', features: ['Dedicated Cache & Event Stream', 'Audit Keamanan Berkala', 'Prioritas Engineer 24/7'] },
               { id: 'sp_3', title: 'Enterprise Bespoke', price: 'Hubungi Kami', period: '', desc: 'Arsitektur kustom multi-region dan disaster recovery.', features: ['Multi-Region Failover', 'Custom Dedicated VPC', 'Dedicated Solutions Architect'] }
             ],
             styles: { paddingY: 60, align: 'center', bgMode: 'transparent' }
@@ -489,9 +489,9 @@ export const officialTemplatesData: OfficialTemplateItem[] = [
         isVisible: true,
         isLocked: false,
         items: [
-          { id: 'hf_1', title: 'Orkestrasi Mandiri Traefik v3', desc: 'Routing otomatis dengan penerbitan SSL TLS v1.3 Let\'s Encrypt.', icon: 'globe' },
+          { id: 'hf_1', title: 'Orkestrasi Mandiri Edge Gateway', desc: 'Routing otomatis dengan penerbitan SSL TLS v1.3 Let\'s Encrypt.', icon: 'globe' },
           { id: 'hf_2', title: 'Isolasi Memori Linux cgroups v2', desc: 'Proteksi sumber daya RAM dan CPU per-kontainer tanpa bottleneck.', icon: 'server' },
-          { id: 'hf_3', title: 'Telemetri Realtime Kafka & Redis', desc: 'Pemrosesan data mikrodetik dengan analitik streaming latensi ultra-rendah.', icon: 'trending-up' }
+          { id: 'hf_3', title: 'Telemetri Realtime Stream & Cache', desc: 'Pemrosesan data mikrodetik dengan analitik streaming latensi ultra-rendah.', icon: 'trending-up' }
         ],
         styles: { paddingY: 60, align: 'center', bgMode: 'transparent' }
       },
@@ -731,7 +731,7 @@ export const officialTemplatesData: OfficialTemplateItem[] = [
     accentColor: '#2563eb',
     fontFamily: 'Inter',
     defaultRole: 'Senior Cloud & Platform Engineer',
-    defaultBio: 'Merancang sistem terdistribusi skala besar, orkestrasi kontainer Docker/Kubernetes mandiri, dan edge router Traefik berlatensi rendah.',
+    defaultBio: 'Merancang sistem terdistribusi skala besar, orkestrasi kontainer Docker/Kubernetes mandiri, dan Edge Gateway berlatensi rendah.',
     slug: 'portfolio',
     version: '1.0.0',
     status: 'ready',
@@ -781,7 +781,7 @@ export const officialTemplatesData: OfficialTemplateItem[] = [
         name: 'Hero Showcase Utama',
         badge: '◆ SENIOR CLOUD ARCHITECT',
         title: 'Membangun Infrastruktur Cloud Otonom & Kontainer Skalabel',
-        subtitle: 'Fokus pada rekayasa platform high-availability, orkestrasi Docker otonom, dan optimalisasi edge proxy Traefik v3 dengan latensi di bawah 2ms.',
+        subtitle: 'Fokus pada rekayasa platform high-availability, orkestrasi Docker otonom, dan optimalisasi Aether Edge Proxy dengan latensi di bawah 2ms.',
         buttonText: 'Lihat Studi Kasus',
         buttonUrl: '#showcase',
         secondaryButtonText: 'GitHub Profil',
@@ -833,7 +833,7 @@ export const officialTemplatesData: OfficialTemplateItem[] = [
           },
           {
             id: 'f2',
-            title: 'Edge Ingress Traefik TLS 1.3',
+            title: 'Edge Ingress TLS 1.3',
             desc: 'Routing dinamis berbasis label kontainer dengan otomatisasi penerbitan sertifikat SSL Let\'s Encrypt.',
             icon: 'globe'
           },
@@ -862,14 +862,14 @@ export const officialTemplatesData: OfficialTemplateItem[] = [
           {
             id: 'sc1',
             title: 'Stack Studio Enterprise (Aether Core)',
-            desc: 'Platform headless CMS & orkestrator kontainer dengan editor visual instan dan caching Redis multi-layer.',
+            desc: 'Platform headless CMS & orkestrator kontainer dengan editor visual instan dan caching in-memory multi-layer.',
             tag: 'Golang • Vue 3 • Docker'
           },
           {
             id: 'sc2',
-            title: 'Dynamic Edge Routing Traefik',
+            title: 'Dynamic Edge Routing Gateway',
             desc: 'Sistem reverse proxy cerdas multi-domain dengan sertifikat TLS otomatis dan auto-renewal.',
-            tag: 'Traefik v3 • TLS 1.3'
+            tag: 'Edge Gateway • TLS 1.3'
           },
           {
             id: 'sc3',
@@ -924,7 +924,7 @@ export const officialTemplatesData: OfficialTemplateItem[] = [
     tier: 'Included in Plan',
     priceText: 'Gratis dalam Kuota',
     isPro: false,
-    desc: 'Platform publikasi artikel modern dengan editor visual, estimasi waktu baca, generator otomatis OpenGraph card, dan pemantauan tren pembaca berbasis Redis ZSET.',
+    desc: 'Platform publikasi artikel modern dengan editor visual, estimasi waktu baca, generator otomatis OpenGraph card, dan pemantauan tren pembaca berbasis in-memory cache.',
     features: ['Editor Blok Kaya Format', 'Generator OpenGraph Otomatis', 'Analitik Tren Bacaan Real-Time', 'Sistem Topik & Kategori Tag'],
     accentColor: '#059669',
     fontFamily: 'Plus Jakarta Sans',
@@ -1010,7 +1010,7 @@ export const officialTemplatesData: OfficialTemplateItem[] = [
           },
           {
             id: 'a2',
-            title: 'Strategi Caching Traefik v3 dan Dynamic TLS Edge Router',
+            title: 'Strategi Caching Edge Gateway dan Dynamic TLS Router',
             desc: 'Mencapai skor TTFB 1.2ms pada jaringan global menggunakan proxy reverse mutakhir dan sertifikat otomatis.',
             tag: 'Infrastruktur • 5 Menit Baca',
             price: 'Trending #2'
@@ -1189,7 +1189,7 @@ export const officialTemplatesData: OfficialTemplateItem[] = [
           },
           {
             id: 'm2',
-            title: 'Modul 02: Reverse Proxy & Ingress Edge Traefik v3',
+            title: 'Modul 02: Reverse Proxy & Ingress Edge Gateway',
             desc: 'Konfigurasi router dinamis, otomatisasi SSL Let\'s Encrypt TLS v1.3, rate-limiting, dan middleware autentikasi.'
           },
           {
@@ -1200,7 +1200,7 @@ export const officialTemplatesData: OfficialTemplateItem[] = [
           {
             id: 'm4',
             title: 'Modul 04: Keamanan Produksi & Observabilitas Sistem',
-            desc: 'Audit Row-Level Security PostgreSQL, proteksi CSRF double submit cookie, dan pelacakan metrik real-time Redis.'
+            desc: 'Audit Row-Level Security PostgreSQL, proteksi CSRF double submit cookie, dan pelacakan metrik in-memory real-time.'
           }
         ],
         styles: {
@@ -1480,7 +1480,7 @@ export const officialTemplatesData: OfficialTemplateItem[] = [
         name: 'Hero Banner SaaS',
         badge: '◆ CLOUD NATIVE ORCHESTRATOR',
         title: 'Deploy dan Skalakan Kontainer Anda dalam Hitungan Detik',
-        subtitle: 'Tinggalkan kerumitan konfigurasi server manual. Nikmati orkestrasi kontainer otonom dengan isolasi memori penuh dan routing edge Traefik instan.',
+        subtitle: 'Tinggalkan kerumitan konfigurasi server manual. Nikmati orkestrasi kontainer otonom dengan isolasi memori penuh dan routing Edge Gateway instan.',
         buttonText: 'Mulai Uji Coba Gratis',
         buttonUrl: '#signup',
         secondaryButtonText: 'Dokumentasi API',
@@ -1517,8 +1517,8 @@ export const officialTemplatesData: OfficialTemplateItem[] = [
           },
           {
             id: 'sf3',
-            title: 'Caching Redis & Top Views',
-            desc: 'Akselerasi respon database dengan integrasi Redis caching bertingkat dan analitik hit instan.',
+            title: 'High-Speed Caching & Top Views',
+            desc: 'Akselerasi respon database dengan integrasi in-memory caching bertingkat dan analitik hit instan.',
             icon: 'zap'
           }
         ],

@@ -46,9 +46,9 @@ interface RegistrarGuide {
 
 const registrarGuides: RegistrarGuide[] = [
   {
-    id: 'cloudflare',
-    name: 'Cloudflare',
-    tip: 'Gunakan mode "DNS Only" (awan abu-abu) selama verifikasi handshake SSL awal Traefik Edge.',
+    id: 'edge_dns',
+    name: 'External Anycast DNS',
+    tip: 'Pastikan mode proxy eksternal dimatikan (DNS Only) selama verifikasi handshake SSL awal Edge Gateway.',
     recommendedTTL: 'Auto'
   },
   {
@@ -77,7 +77,7 @@ const registrarGuides: RegistrarGuide[] = [
   }
 ];
 
-const selectedRegistrar = ref<string>('cloudflare');
+const selectedRegistrar = ref<string>('edge_dns');
 const currentGuide = computed(() => {
   return registrarGuides.find(r => r.id === selectedRegistrar.value) || registrarGuides[0];
 });
@@ -153,7 +153,7 @@ ${dom.domain}.        3600    IN    A        ${a}`;
     <div class="page-intro-row">
       <div>
         <h1 class="page-title">Custom Domain & Edge DNS Ingress</h1>
-        <p class="page-desc">Tautkan domain kustom Anda ke proxy edge Traefik v3 dengan sertifikat SSL TLS v1.3 Let's Encrypt otomatis.</p>
+        <p class="page-desc">Tautkan domain kustom Anda ke proxy Aether Edge Gateway dengan sertifikat SSL TLS v1.3 Let's Encrypt otomatis.</p>
       </div>
     </div>
 
@@ -176,7 +176,7 @@ ${dom.domain}.        3600    IN    A        ${a}`;
         </div>
         <div class="telemetry-sub ready-state">
           <span class="pulse-mini-dot"></span>
-          <span>Traefik Ingress Router v3.1 siap</span>
+          <span>Edge Gateway Ingress Router siap</span>
         </div>
       </div>
 
@@ -343,7 +343,7 @@ ${dom.domain}.        3600    IN    A        ${a}`;
           <span class="flow-step-num">3</span>
           <div class="flow-step-txt">
             <strong>3. SSL Otomatis Terbit</strong>
-            <span>Traefik memvalidasi & menerbitkan TLS 1.3</span>
+            <span>Edge Gateway memvalidasi & menerbitkan TLS 1.3</span>
           </div>
         </div>
       </div>
@@ -445,7 +445,7 @@ ${dom.domain}.        3600    IN    A        ${a}`;
         <div class="dns-table-box">
           <div class="dns-table-header">
             <span class="table-title">Konfigurasi DNS di Registrar Domain Anda:</span>
-            <span class="table-note">Arahkan salah satu atau kedua record di bawah ke cluster Traefik kami:</span>
+            <span class="table-note">Arahkan salah satu atau kedua record di bawah ke cluster Edge Gateway kami:</span>
           </div>
 
           <div class="dns-records-list">
@@ -521,7 +521,7 @@ ${dom.domain}.        3600    IN    A        ${a}`;
           </div>
         </div>
 
-        <!-- Traefik Edge Diagnostics Bar -->
+        <!-- Aether Edge Diagnostics Bar -->
         <div class="domain-diagnostics-bar">
           <div class="diag-item clickable" @click="openSslInspector(dom)" title="Lihat sertifikat X.509">
             <Lock :size="13" color="#059669" />
@@ -529,7 +529,7 @@ ${dom.domain}.        3600    IN    A        ${a}`;
           </div>
           <div class="diag-item clickable" @click="openDnsInspector(dom)" title="Lihat status edge node">
             <Network :size="13" color="#2563eb" />
-            <span>Proxy Ingress: <strong>Traefik v3.1 Ingress Router</strong></span>
+            <span>Proxy Ingress: <strong>Aether Edge Ingress Router</strong></span>
           </div>
           <div class="diag-item">
             <Zap :size="13" color="#0284c7" />
@@ -565,7 +565,7 @@ ${dom.domain}.        3600    IN    A        ${a}`;
                 Verifikasi Propagasi DNS Edge Global
               </h3>
               <p style="margin: 0; font-size: 0.76rem; color: #64748b;">
-                Simulasi resolusi kueri CNAME & A Record ke 14 cluster Anycast Traefik untuk <strong>{{ activeDomainForModal?.domain }}</strong>
+                Simulasi resolusi kueri CNAME & A Record ke 14 cluster Anycast Edge untuk <strong>{{ activeDomainForModal?.domain }}</strong>
               </p>
             </div>
           </div>

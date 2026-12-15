@@ -176,7 +176,7 @@ const handleDemoClick = (actionName: string) => {
               <span class="d-green"></span>
             </div>
             <span class="terminal-strip-title">node-edge-cluster ~ zsh</span>
-            <span class="terminal-strip-badge">Traefik v3 HTTP/3</span>
+            <span class="terminal-strip-badge">Edge Gateway HTTP/3</span>
           </div>
           <div class="terminal-strip-content">
             <div class="t-line">
@@ -187,7 +187,7 @@ const handleDemoClick = (actionName: string) => {
               <span class="t-bracket">{</span>
               <div class="t-indent">
                 <div><span class="t-key">"status"</span>: <span class="t-green">"200_ACTIVE_RUNNING"</span>,</div>
-                <div><span class="t-key">"edge_router"</span>: <span class="t-cyan">"Traefik v3.1 TLS 1.3"</span>,</div>
+                <div><span class="t-key">"edge_router"</span>: <span class="t-cyan">"Aether Edge TLS 1.3"</span>,</div>
                 <div><span class="t-key">"isolation"</span>: <span class="t-blue">"Docker Linux cgroups v2"</span>,</div>
                 <div><span class="t-key">"avg_ttfb"</span>: <span class="t-yellow">"1.2ms"</span></div>
               </div>
@@ -515,7 +515,7 @@ const handleDemoClick = (actionName: string) => {
           </div>
           <div class="footer-right">
             <span class="edge-status-pill">
-              <span class="edge-dot"></span> Traefik v3 Edge Router
+              <span class="edge-dot"></span> Aether Edge Router
             </span>
           </div>
         </div>

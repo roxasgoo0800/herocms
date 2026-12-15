@@ -617,7 +617,7 @@ func (s *Services) CreateContainer(ctx context.Context, tenantID string, input C
 			if s.Redis != nil {
 				nowStr := time.Now().Format("15:04:05")
 				_ = s.Redis.PushContainerLog(ctx, tenantID, siteUUID, fmt.Sprintf("[%s] 🐳 [DOCKER] Container %s aktif di Docker Engine & terhubung ke herocms_edge_net", nowStr, deployRes.ContainerID[:12]))
-				_ = s.Redis.PushContainerLog(ctx, tenantID, siteUUID, fmt.Sprintf("[%s] 🌐 [TRAEFIK] Rute ingress %s terverifikasi aktif (TLS 1.3 ALPN HTTP/2)", nowStr, deployRes.Subdomain))
+				_ = s.Redis.PushContainerLog(ctx, tenantID, siteUUID, fmt.Sprintf("[%s] 🌐 [EDGE PROXY] Rute ingress %s terverifikasi aktif (TLS 1.3 ALPN HTTP/2)", nowStr, deployRes.Subdomain))
 				_ = s.Redis.PushContainerLog(ctx, tenantID, siteUUID, fmt.Sprintf("[%s] 🚀 [RUNNING] Kontainer siap melayani trafik publik", nowStr))
 			}
 		}
@@ -725,7 +725,7 @@ func (s *Services) StartContainer(ctx context.Context, tenantID, id string) (boo
 	}
 	t2 := time.Now().UTC().Format("15:04:05")
 	if s != nil && s.Redis != nil {
-		_ = s.Redis.PushContainerLog(ctx, tenantID, id, fmt.Sprintf("[%s] 🌐 [TRAEFIK] Rute ingress Traefik diaktifkan kembali.", t2))
+		_ = s.Redis.PushContainerLog(ctx, tenantID, id, fmt.Sprintf("[%s] 🌐 [EDGE PROXY] Rute Edge Gateway diaktifkan kembali.", t2))
 		_ = s.Redis.PushContainerLog(ctx, tenantID, id, fmt.Sprintf("[%s] 🚀 [RUNNING] Kontainer online dan melayani trafik publik (Status: running).", t2))
 	}
 	if s != nil && s.Repo != nil {
@@ -815,7 +815,7 @@ func (s *Services) RestartContainer(ctx context.Context, tenantID, id string) (b
 		_ = s.Redis.PushContainerLog(ctx, tenantID, id, fmt.Sprintf("[%s] 🐳 [SPAWN] Docker daemon respawned container process (PID 1, UID 10001, tmpfs on /tmp).", t2))
 		_ = s.Redis.PushContainerLog(ctx, tenantID, id, fmt.Sprintf("[%s] ⚙️ [RUNTIME] Nginx configuration verified (syntax ok, test successful). Worker process spawned on port 80.", t2))
 		_ = s.Redis.PushContainerLog(ctx, tenantID, id, fmt.Sprintf("[%s] 🩺 [HEALTHCHECK] Container internal health probe (GET http://127.0.0.1:80/healthz) -> 200 OK.", t2))
-		_ = s.Redis.PushContainerLog(ctx, tenantID, id, fmt.Sprintf("[%s] 🌐 [TRAEFIK] Edge router ingress re-verified active (TLS 1.3 ALPN HTTP/2).", t2))
+		_ = s.Redis.PushContainerLog(ctx, tenantID, id, fmt.Sprintf("[%s] 🌐 [EDGE PROXY] Edge router ingress re-verified active (TLS 1.3 ALPN HTTP/2).", t2))
 		_ = s.Redis.PushContainerLog(ctx, tenantID, id, fmt.Sprintf("[%s] 🚀 [RUNNING] Container process spawned successfully. cgroups v2 resource tree intact. Ingress route active.", t2))
 	}
 	if s != nil && s.Repo != nil {
@@ -1155,7 +1155,7 @@ func (s *Services) SaveSiteDesign(ctx context.Context, tenantID, id string, payl
 			nowStr := time.Now().Format("15:04:05")
 			if s.Redis != nil {
 				_ = s.Redis.PushContainerLog(ctx, tenantID, id, fmt.Sprintf("[%s] 🎨 [TEMPLATE] Blueprint '%s' (%s) diterapkan ke kontainer", nowStr, tplName, cat))
-				_ = s.Redis.PushContainerLog(ctx, tenantID, id, fmt.Sprintf("[%s] 🌐 [TRAEFIK] Rute ingress %s disinkronkan", nowStr, sub))
+				_ = s.Redis.PushContainerLog(ctx, tenantID, id, fmt.Sprintf("[%s] 🌐 [EDGE PROXY] Rute ingress %s disinkronkan", nowStr, sub))
 				_ = s.Redis.PushContainerLog(ctx, tenantID, id, fmt.Sprintf("[%s] 🚀 [RUNNING] Kontainer live dengan template baru", nowStr))
 			}
 		}

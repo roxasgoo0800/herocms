@@ -42,7 +42,7 @@ export const subscriptionPlansCatalog: SubscriptionPlanCatalogItem[] = [
     tagline: 'Ideal untuk portofolio tunggal, proyek riset, atau situs pribadi.',
     features: [
       '1 Kontainer Docker Otonom',
-      'Traefik v3 TLS Let\'s Encrypt SSL',
+      'Aether Edge TLS Let\'s Encrypt SSL',
       'PostgreSQL RLS Database Terisolasi',
       'MinIO S3 Media Storage (1 GB)',
       'Subdomain default aetherstack.id',
@@ -66,9 +66,9 @@ export const subscriptionPlansCatalog: SubscriptionPlanCatalogItem[] = [
     features: [
       '3 Kontainer Docker Otonom (Ekspansi Slot)',
       'Visual Live Canvas Page Builder',
-      'Traefik v3 HTTP/3 & Custom Ingress SSL',
+      'Edge Gateway HTTP/3 & Custom Ingress SSL',
       'Scoped Webhooks & Headless REST API',
-      'Real-Time Analytics (Redis ZSET)',
+      'Real-Time Analytics (In-Memory Cache)',
       'Dukungan Multi-Tenant RLS Penuh'
     ]
   },
@@ -208,12 +208,12 @@ export const initialArticles: ContentArticle[] = [
     siteName: 'Situs Utama Corporate',
     title: 'Arsitektur Cloud-Native & Orkestrasi Kontainer Otonom',
     slug: 'arsitektur-cloud-native',
-    excerpt: 'Panduan teknis perancangan microservices otonom berbasis Docker Engine SDK, Traefik edge proxy, dan multi-tenant PostgreSQL RLS.',
-    content: `## Pengantar Arsitektur Cloud-Native\n\nDalam membangun sistem komputasi modern, isolasi beban kerja (workload isolation) menjadi faktor penentu keandalan infrastruktur. HeroCMS dirancang menggunakan pendekatan kontainerisasi mandiri per-tenant, di mana setiap website berjalan di lingkungan Linux cgroups v2 yang terpisah.\n\n### Keunggulan Traefik Dynamic Ingress\n\nTraefik v3 bertindak sebagai gerbang ingress utama yang menangani terminasi TLS 1.3 secara otomatis melalui integrasi Let's Encrypt ACME ALPN. Routing dilakukan secara dinamis berdasarkan label kontainer Docker tanpa perlu me-reload daemon proxy.\n\n\`\`\`go\n// Dynamic label routing configuration\nlabels := map[string]string{\n    "traefik.enable": "true",\n    "traefik.http.routers.site.rule": "Host(\`site.stackbyte.id\`)",\n}\n\`\`\`\n\n### Kesimpulan\n\nDengan model komputasi terdistribusi ini, setiap tenant memiliki jaminan performa CPU dan RAM mandiri tanpa risiko noisy neighbor effect.`,
+    excerpt: 'Panduan teknis perancangan microservices otonom berbasis Docker Engine SDK, Aether Edge Proxy, dan multi-tenant PostgreSQL RLS.',
+    content: `## Pengantar Arsitektur Cloud-Native\n\nDalam membangun sistem komputasi modern, isolasi beban kerja (workload isolation) menjadi faktor penentu keandalan infrastruktur. HeroCMS dirancang menggunakan pendekatan kontainerisasi mandiri per-tenant, di mana setiap website berjalan di lingkungan Linux cgroups v2 yang terpisah.\n\n### Keunggulan Edge Dynamic Ingress\n\nAether Edge Proxy bertindak sebagai gerbang ingress utama yang menangani terminasi TLS 1.3 secara otomatis melalui integrasi Let's Encrypt ACME ALPN. Routing dilakukan secara dinamis berdasarkan label kontainer Docker tanpa perlu me-reload daemon proxy.\n\n\`\`\`go\n// Dynamic label routing configuration\nlabels := map[string]string{\n    "aether.edge.enable": "true",\n    "aether.edge.router.site.host": "site.stackbyte.id",\n}\n\`\`\`\n\n### Kesimpulan\n\nDengan model komputasi terdistribusi ini, setiap tenant memiliki jaminan performa CPU dan RAM mandiri tanpa risiko noisy neighbor effect.`,
     category: 'Engineering',
     status: 'published',
     author: 'Rizal Pratama',
-    tags: ['Golang', 'Docker', 'Edge CDN', 'Traefik'],
+    tags: ['Golang', 'Docker', 'Edge CDN', 'Edge Proxy'],
     publishedAt: '04 November 2026',
     views: 1420
   },
@@ -239,7 +239,7 @@ export const initialArticles: ContentArticle[] = [
     title: 'Optimasi Core Web Vitals (LCP, CLS, INP) pada Arsitektur Edge',
     slug: 'optimasi-core-web-vitals',
     excerpt: 'Strategi pencapaian skor 100/100 Google Lighthouse dengan memanfaatkan kompresi Brotli, cache HTTP immutable, dan code-splitting Vite.',
-    content: `## Mengapa Core Web Vitals Sangat Krusial?\n\nPengalaman pengguna di web bergantung langsung pada kecepatan visual rendering. Tiga metrik utama Google CWV—Largest Contentful Paint (LCP), Cumulative Layout Shift (CLS), dan Interaction to Next Paint (INP)—menentukan peringkat SEO dan konversi pengunjung.\n\n### Kebijakan Caching Immutability\n\nAset statis ter-hash yang disajikan melalui Traefik dikonfigurasi dengan cache header tahunan:\n\n\`\`\`http\nCache-Control: public, max-age=31536000, immutable\n\`\`\`\n\nHal ini menjamin latensi respon TTFB tetap berada di bawah 2 milidetik pada kunjungan berulang.`,
+    content: `## Mengapa Core Web Vitals Sangat Krusial?\n\nPengalaman pengguna di web bergantung langsung pada kecepatan visual rendering. Tiga metrik utama Google CWV—Largest Contentful Paint (LCP), Cumulative Layout Shift (CLS), dan Interaction to Next Paint (INP)—menentukan peringkat SEO dan konversi pengunjung.\n\n### Kebijakan Caching Immutability\n\nAset statis ter-hash yang disajikan melalui Edge Gateway dikonfigurasi dengan cache header tahunan:\n\n\`\`\`http\nCache-Control: public, max-age=31536000, immutable\n\`\`\`\n\nHal ini menjamin latensi respon TTFB tetap berada di bawah 2 milidetik pada kunjungan berulang.`,
     category: 'DevOps',
     status: 'published',
     author: 'Andalusia',
@@ -390,7 +390,7 @@ export const availablePatScopes: PatScopeDefinition[] = [
     category: 'media',
     categoryLabel: 'Media Assets & CDN S3',
     action: 'read',
-    description: 'Membaca daftar file gambar, thumbnail, dan link publik CDN Cloudflare/S3.'
+    description: 'Membaca daftar file gambar, thumbnail, dan link publik Edge CDN/S3.'
   },
   {
     id: 'media:upload',
@@ -423,15 +423,15 @@ export const availablePatScopes: PatScopeDefinition[] = [
     category: 'telemetry',
     categoryLabel: 'Telemetri, Analitik & Logs (08-Logs)',
     action: 'write',
-    description: 'Mencatat hit pageview dari situs Jamstack eksternal ke Redis ZSET analytics tanpa cookie sesi.'
+    description: 'Mencatat hit pageview dari situs Jamstack eksternal ke In-Memory Cache analytics tanpa cookie sesi.'
   },
   {
     id: 'logs:read',
-    name: 'Baca Log Kontainer & Traefik (08-Logs)',
+    name: 'Baca Log Kontainer & Edge Gateway',
     category: 'telemetry',
     categoryLabel: 'Telemetri, Analitik & Logs (08-Logs)',
     action: 'read',
-    description: 'Mengambil stream log Grafana Loki + Alloy (Docker stdout/stderr & Traefik JSON) untuk monitoring/SIEM.'
+    description: 'Mengambil stream log terpusat Aether Log Engine (Docker stdout/stderr & Edge JSON) untuk monitoring/SIEM.'
   },
   // Pusat Bantuan
   {
@@ -648,7 +648,7 @@ export const initialWebhookDeliveryLogs: WebhookDeliveryLog[] = [
         issuer: "Let's Encrypt Authority X3",
         tls_version: 'TLS 1.3',
         valid_until: '2027-01-18T00:00:00Z',
-        edge_router: 'traefik-v3-edge-01'
+        edge_router: 'aether-edge-01'
       }
     },
     responseBody: '{"id": "1290349812904", "type": 0, "content": "Sertifikat SSL Let\'s Encrypt TLS 1.3 Sukses Diperbarui", "channel_id": "128940029"}'
@@ -679,7 +679,7 @@ export const initialWebhookDeliveryLogs: WebhookDeliveryLog[] = [
         requests_per_minute: 4820,
         normal_baseline: 450,
         ratio: '10.7x spike',
-        action_taken: 'Traefik rate-limit & edge caching activated'
+        action_taken: 'Edge rate-limit & caching activated'
       }
     },
     responseBody: 'ok'

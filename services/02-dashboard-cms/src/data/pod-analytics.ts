@@ -1,4 +1,4 @@
-// Aether Core Stack Studio - Pod & Container Cloudflare-Style Edge Analytics Dataset
+// Aether Core Stack Studio - Pod & Container Edge Analytics Dataset
 import type { ContainerSite } from '../types/dashboard';
 import type { TelemetryDataSourceStatus } from './fleet-telemetry';
 
@@ -227,9 +227,9 @@ export const generatePodAnalytics = (container: ContainerSite): PodAnalyticsRepo
   });
 
   return {
-    podId: `pod-${container.id}-traefik-cgroups`,
+    podId: `pod-${container.id}-edge-cgroups`,
     gatewayIp: '172.20.0.1',
-    ingressRouter: `traefik-v3-ingress-${container.id}`,
+    ingressRouter: `aether-edge-ingress-${container.id}`,
     totalRequests: visits,
     cacheHitRatio: visits > 0 ? 94.6 : 0,
     totalBandwidth: visits > 0 ? `${totalBandwidthMB} MB` : '0 MB',
@@ -330,9 +330,9 @@ export const generatePodAnalytics = (container: ContainerSite): PodAnalyticsRepo
     },
     // SSL Wildcard Certificate
     sslCertificate: {
-      issuer: "Let's Encrypt Authority X3 / Traefik v3 ACME",
+      issuer: "Let's Encrypt Authority X3 / Aether ACME",
       protocol: 'TLS 1.3 / HTTP/3 QUIC',
-      validUntil: 'Otomatis Diperbarui Traefik',
+      validUntil: 'Otomatis Diperbarui Edge',
       autoRenew: true,
       daysRemaining: 90
     },
@@ -362,7 +362,7 @@ export const generatePodAnalytics = (container: ContainerSite): PodAnalyticsRepo
       sitemapStatus: 'Valid (200 OK)',
       lastPurgeLatency: '1.2 ms',
       lastModified: container.lastDeployed || 'Baru saja',
-      engineMode: 'Traefik v3 Edge Proxy'
+      engineMode: 'Aether Edge Proxy'
     },
     cmsMedia: {
       usedMB: 0,
@@ -392,7 +392,7 @@ export const generatePodAnalytics = (container: ContainerSite): PodAnalyticsRepo
       totalSubmissions: 0,
       legitimateCount: 0,
       botSpamBlocked: 0,
-      rateLimitPolicy: 'Traefik IP Shield (Max 15 req/min auth, 120 req/min API)',
+      rateLimitPolicy: 'Edge IP Shield (Max 15 req/min auth, 120 req/min API)',
       avgVerificationMs: 1
     }
   };

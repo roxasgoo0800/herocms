@@ -535,9 +535,9 @@ func (s *Services) GetFleetTelemetry(ctx context.Context, tenantID, scopeID, tim
 	}
 	peakTimestamp := "Belum ada trafik masuk"
 	if peakHourLabel != "" {
-		peakTimestamp = fmt.Sprintf("Pukul %s:00 (Traefik Log)", peakHourLabel)
+		peakTimestamp = fmt.Sprintf("Pukul %s:00 (Edge Log)", peakHourLabel)
 	} else if aggStatus.Total > 0 {
-		peakTimestamp = "Tercatat di Traefik Prometheus"
+		peakTimestamp = "Tercatat di Edge Metrics"
 	}
 
 	errorRatePct := 0.0
@@ -625,8 +625,8 @@ func (s *Services) GetFleetTelemetry(ctx context.Context, tenantID, scopeID, tim
 	}
 	edgePops := []EdgeDataCenterPop{
 		{
-			Code:            "TRAEFIK-EDGE",
-			Name:            "Traefik v3 Edge Ingress (Primary Node)",
+			Code:            "AETHER-EDGE",
+			Name:            "Aether Edge Gateway (Primary Node)",
 			Country:         "Local / Production Gateway",
 			Flag:            "🌐",
 			TrafficSharePct: 100,
@@ -956,8 +956,8 @@ func (s *Services) GetPodAnalytics(ctx context.Context, tenantID, containerID, t
 
 	return gin.H{
 		"dataSource":           dsStatus,
-		"podId":                fmt.Sprintf("pod-%s-traefik-cgroups", target.ID),
-		"gatewayIp":            "traefik:8080",
+		"podId":                fmt.Sprintf("pod-%s-edge-cgroups", target.ID),
+		"gatewayIp":            "edge-gateway:8080",
 		"ingressRouter":        ingressRouter,
 		"totalRequests":        summary.Requests,
 		"cacheHitRatio":        summary.CacheHitPct,
@@ -1456,7 +1456,7 @@ func buildClientFingerprint(logs []traefik.AccessLogEntry, snap *traefik.Snapsho
 		}
 		if gzipEnc > 0 {
 			compressions = append(compressions, CompressionShare{
-				Method: "Gzip (Traefik Middleware)",
+				Method: "Gzip (Edge Middleware)",
 				Pct:    roundTo1(float64(gzipEnc) / float64(totalEnc) * 100),
 				Ratio:  fmt.Sprintf("%d req", gzipEnc),
 			})
@@ -1504,7 +1504,7 @@ func buildTopPages(logs []traefik.AccessLogEntry, topViews []redis.TopItem, arti
 		if !ok {
 			cName := hostToName[strings.ToLower(entry.RequestHost)]
 			if cName == "" {
-				cName = safeStr(entry.RequestHost, "Traefik Edge")
+				cName = safeStr(entry.RequestHost, "Aether Edge Proxy")
 			}
 			st = &pathStat{path: entry.RequestPath, container: cName}
 			byPath[key] = st
@@ -1517,7 +1517,7 @@ func buildTopPages(logs []traefik.AccessLogEntry, topViews []redis.TopItem, arti
 		if _, ok := byPath[key]; !ok {
 			byPath[key] = &pathStat{
 				path:      tv.Path,
-				container: "Redis ZSET",
+				container: "In-Memory Cache",
 				hits:      int64(tv.Score),
 			}
 		}
@@ -1593,22 +1593,22 @@ func buildFleetAuditLogs(
 			routersCount = snap.Overview.HTTP.Routers.Total
 		}
 		out = append(out, LiveKafkaAuditLog{
-			ID:       "log-traefik-live",
+			ID:       "log-edge-live",
 			Time:     "Real-time",
-			Tag:      "traefik-v3",
+			Tag:      "edge-proxy",
 			Category: "edge",
 			Color:    "emerald",
-			Text:     fmt.Sprintf("Traefik %s API aktif: %d router HTTP & %d service terdaftar di edge ingress", safeStr(snap.Version, "v3"), routersCount, len(snap.Services)),
+			Text:     fmt.Sprintf("Edge Gateway %s aktif: %d router HTTP & %d service terdaftar di edge ingress", safeStr(snap.Version, "v3"), routersCount, len(snap.Services)),
 			Meta:     "Live API & Metrics",
 		})
 	} else {
 		out = append(out, LiveKafkaAuditLog{
-			ID:       "log-traefik-offline",
+			ID:       "log-edge-offline",
 			Time:     "Status",
-			Tag:      "traefik-v3",
+			Tag:      "edge-proxy",
 			Category: "error",
 			Color:    "amber",
-			Text:     "Traefik API / Prometheus endpoint belum terjangkau dari BFF (periksa container traefik & port 8080/8082)",
+			Text:     "Edge Telemetry / Metrics endpoint belum terjangkau dari BFF (periksa container edge gateway & port 8080/8082)",
 			Meta:     "Unreachable",
 		})
 	}
@@ -1627,12 +1627,12 @@ func buildFleetAuditLogs(
 
 	if redisInfra.Connected {
 		out = append(out, LiveKafkaAuditLog{
-			ID:       "log-redis-live",
+			ID:       "log-cache-live",
 			Time:     "Real-time",
-			Tag:      "redis-7",
+			Tag:      "cache-engine",
 			Category: "all",
 			Color:    "emerald",
-			Text:     fmt.Sprintf("Redis memori %.1f MB • hit ratio %.1f%% • %d keys aktif", redisInfra.UsedMemoryMB, redisInfra.HitRatioPct, redisInfra.TotalKeys),
+			Text:     fmt.Sprintf("In-Memory Cache %.1f MB • hit ratio %.1f%% • %d keys aktif", redisInfra.UsedMemoryMB, redisInfra.HitRatioPct, redisInfra.TotalKeys),
 			Meta:     "Connected",
 		})
 	}
@@ -1679,7 +1679,7 @@ func buildFleetAuditLogs(
 			Category: cat,
 			Color:    col,
 			Text:     fmt.Sprintf("%s https://%s%s (%s) • %.1f ms", entry.RequestMethod, entry.RequestHost, entry.RequestPath, entry.ClientHost, entry.DurationMs),
-			Meta:     safeStr(entry.RouterName, "traefik-edge"),
+			Meta:     safeStr(entry.RouterName, "edge-gateway"),
 		})
 	}
 

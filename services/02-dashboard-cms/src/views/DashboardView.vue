@@ -205,7 +205,7 @@ const isStreamPaused = ref(false);
 const isAutoScroll = ref(true);
 const terminalCleared = ref(false);
 const terminalScreenRef = ref<HTMLElement | null>(null);
-const logFilterLevel = ref<'all' | 'traffic' | 'traefik' | 'engine' | 'docker' | 'system'>('all');
+const logFilterLevel = ref<'all' | 'traffic' | 'edge' | 'engine' | 'docker' | 'system'>('all');
 const logSearchQuery = ref('');
 const isTerminalRestarting = ref(false);
 const dynamicRebootLogs = ref<ContainerLogEntry[]>([]);
@@ -243,9 +243,9 @@ const parseRawLogsToEntries = (rawLogs: string): ContainerLogEntry[] => {
       service = 'docker';
       serviceLabel = 'docker-spawn';
       level = 'success';
-    } else if (cleanMsg.includes('[traefik-edge]') || cleanMsg.includes('[TRAEFIK]')) {
-      service = 'traefik';
-      serviceLabel = 'traefik-v3';
+    } else if (cleanMsg.includes('[edge-proxy]') || cleanMsg.includes('[EDGE PROXY]') || cleanMsg.includes('[traefik-edge]') || cleanMsg.includes('[TRAEFIK]')) {
+      service = 'edge';
+      serviceLabel = 'edge-proxy';
       level = 'success';
     } else if (cleanMsg.includes('[healthcheck]') || cleanMsg.includes('[HEALTHCHECK]') || cleanMsg.includes('probe')) {
       service = 'health';
@@ -327,7 +327,7 @@ const logCounts = computed(() => {
   return {
     all: logs.length,
     traffic: logs.filter(l => l.service === 'traffic').length,
-    traefik: logs.filter(l => l.service === 'traefik' || l.service === 'tls').length,
+    edge: logs.filter(l => l.service === 'edge' || l.service === 'tls').length,
     engine: logs.filter(l => l.service === 'engine').length,
     docker: logs.filter(l => l.service === 'docker').length,
     system: logs.filter(l => l.service === 'system' || l.service === 'health' || l.service === 'security').length
@@ -337,8 +337,8 @@ const logCounts = computed(() => {
 const filteredLogs = computed(() => {
   let list = containerLogs.value;
   if (logFilterLevel.value !== 'all') {
-    if (logFilterLevel.value === 'traefik') {
-      list = list.filter(l => l.service === 'traefik' || l.service === 'tls');
+    if (logFilterLevel.value === 'edge') {
+      list = list.filter(l => l.service === 'edge' || l.service === 'tls');
     } else if (logFilterLevel.value === 'system') {
       list = list.filter(l => l.service === 'system' || l.service === 'health' || l.service === 'security');
     } else {
@@ -444,7 +444,7 @@ const handleTerminalRestart = async () => {
   }, 1400);
 
   setTimeout(async () => {
-    pushRebootLog('traefik', 'traefik-v3', 'success', `🌐 [TRAEFIK] Edge router ingress re-verified active (TLS 1.3 ALPN HTTP/2).`, 1700);
+    pushRebootLog('edge', 'edge-proxy', 'success', `🌐 [EDGE PROXY] Edge router ingress re-verified active (TLS 1.3 ALPN HTTP/2).`, 1700);
     pushRebootLog('docker', 'docker-daemon', 'success', `🚀 [RUNNING] Container process spawned successfully. cgroups v2 resource tree intact. Ingress route active.`, 1900);
     isTerminalRestarting.value = false;
     await fetchLatestContainerLogs();
@@ -778,8 +778,8 @@ const handleLogout = async () => {
                 currentDashboardView === 'content' ? 'Artikel & Halaman CMS' :
                 currentDashboardView === 'media' ? 'Media Assets & Storage S3' :
                 currentDashboardView === 'templates' ? 'Katalog Template & Pricelist' :
-                currentDashboardView === 'domains' ? 'Custom Domain & DNS Traefik' :
-                currentDashboardView === 'analytics' ? 'Analitik Real-Time (Kafka & Redis)' :
+                currentDashboardView === 'domains' ? 'Custom Domain & DNS Edge' :
+                currentDashboardView === 'analytics' ? 'Analitik Real-Time & Event Stream' :
                 currentDashboardView === 'webhooks' ? 'Webhooks & Integrasi API' :
                 currentDashboardView === 'billing' ? 'Kapasitas & Paket Langganan' :
                 currentDashboardView === 'invoices' ? 'Faktur & Riwayat Invoice Resmi' :
@@ -830,9 +830,9 @@ const handleLogout = async () => {
 
         <div v-else class="top-actions">
           <!-- Engine Health Tag (Connected vs Offline Resilient Mode) -->
-          <div v-if="!isBackendOffline" class="edge-status-tag" title="Terhubung langsung ke Traefik Edge & PostgreSQL">
+          <div v-if="!isBackendOffline" class="edge-status-tag" title="Terhubung langsung ke Aether Edge & PostgreSQL">
             <span class="pulse-green-sm"></span>
-            <span>Traefik Edge: <strong>1.8ms TTFB</strong></span>
+            <span>Aether Edge: <strong>1.8ms TTFB</strong></span>
           </div>
           <div v-else class="edge-status-tag is-offline-tag" title="Docker / Backend Go sedang non-aktif. Bekerja dalam mode draf lokal.">
             <span class="pulse-amber-sm"></span>
@@ -902,7 +902,7 @@ const handleLogout = async () => {
                   </span>
                 </div>
                 <p class="modal-subheading">
-                  Inisialisasi kontainer mandiri terisolasi (cgroups v2) dengan sertifikat SSL otomatis dan routing Traefik v3 HTTP/3.
+                  Inisialisasi kontainer mandiri terisolasi (cgroups v2) dengan sertifikat SSL otomatis dan routing Aether Edge HTTP/3.
                 </p>
               </div>
             </div>
@@ -1157,7 +1157,7 @@ const handleLogout = async () => {
                     </div>
                     <div class="telemetry-spec-item">
                       <span class="spec-label">Edge Ingress</span>
-                      <strong class="spec-value">Traefik v3 (1.8ms)</strong>
+                      <strong class="spec-value">Edge Gateway (1.8ms)</strong>
                     </div>
                     <div class="telemetry-spec-item">
                       <span class="spec-label">Sertifikat SSL</span>
@@ -1187,7 +1187,7 @@ const handleLogout = async () => {
             <div class="modal-footer-row create-site-footer">
               <div class="create-footer-note">
                 <span class="pulse-green-sm"></span>
-                <span>Traefik Edge & Docker Host Siap Menerima Beban Kerja</span>
+                <span>Aether Edge & Docker Host Siap Menerima Beban Kerja</span>
               </div>
               <div class="create-footer-buttons">
                 <button type="button" class="btn-modal-ghost" @click="isCreateModalOpen = false">
@@ -1209,7 +1209,7 @@ const handleLogout = async () => {
     </Teleport>
 
     <!-- ============================================================= -->
-    <!-- MODAL: DOCKER & TRAEFIK RUNTIME LOGS (PRO DEVELOPER TERMINAL)  -->
+    <!-- MODAL: DOCKER & EDGE RUNTIME LOGS (PRO DEVELOPER TERMINAL)      -->
     <!-- ============================================================= -->
     <Teleport to="body">
       <div v-if="isLogsModalOpen && activeLogContainer" class="modal-backdrop" @click.self="isLogsModalOpen = false">
@@ -1282,7 +1282,7 @@ const handleLogout = async () => {
                 </div>
                 <div class="terminal-meta-item">
                   <span class="t-meta-lbl">INGRESS ROUTER:</span>
-                  <span class="t-meta-val">Traefik v3.1 (TLS 1.3 ALPN)</span>
+                  <span class="t-meta-val">Edge Gateway v3 (TLS 1.3 ALPN)</span>
                 </div>
                 <div class="terminal-meta-item">
                   <span class="t-meta-lbl">UPTIME:</span>
@@ -1318,10 +1318,10 @@ const handleLogout = async () => {
                 <button
                   type="button"
                   class="terminal-level-pill"
-                  :class="{ active: logFilterLevel === 'traefik' }"
-                  @click="logFilterLevel = 'traefik'"
+                  :class="{ active: logFilterLevel === 'edge' }"
+                  @click="logFilterLevel = 'edge'"
                 >
-                  Traefik & SSL ({{ logCounts.traefik }})
+                  Edge & SSL ({{ logCounts.edge }})
                 </button>
                 <button
                   type="button"
@@ -1461,7 +1461,7 @@ const handleLogout = async () => {
 
               <!-- Live Blinking Terminal Cursor -->
               <div v-if="!isStreamPaused && filteredLogs.length > 0" style="padding: 4px 0 4px 40px; color: #64748b; font-size: 0.72rem;">
-                <span style="color: #059669;">●</span> Menunggu event berikutnya di socket Traefik/cgroups...
+                <span style="color: #059669;">●</span> Menunggu event berikutnya di socket Edge/cgroups...
                 <span class="log-cursor-beacon"></span>
               </div>
             </div>
@@ -1521,7 +1521,7 @@ const handleLogout = async () => {
               </div>
               <div>
                 <h3 id="delete-dialog-title" class="modal-heading">Hapus Kontainer Runtime</h3>
-                <p class="modal-subheading">Tindakan ini permanen dan akan melepas rute ingress Traefik.</p>
+                <p class="modal-subheading">Tindakan ini permanen dan akan melepas rute ingress Edge Gateway.</p>
               </div>
             </div>
             <button

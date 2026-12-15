@@ -310,14 +310,14 @@ export const createDefaultBlocks = (siteName: string, role: string, bio: string)
         },
         {
           id: 'feat_2',
-          title: 'Edge Ingress Traefik v3',
+          title: 'Edge Ingress Gateway',
           desc: 'Rute proxy pintar berkecepatan tinggi dengan sertifikat SSL Let\'s Encrypt TLS v1.3 otomatis.',
           icon: 'globe'
         },
         {
           id: 'feat_3',
-          title: 'Telemetri Real-Time Kafka',
-          desc: 'Pencatatan statistik kunjungan mikrodetik dengan antrean Kafka stream dan Redis database.',
+          title: 'Telemetri Event Stream Real-Time',
+          desc: 'Pencatatan statistik kunjungan mikrodetik dengan antrean Event Stream dan In-Memory Cache.',
           icon: 'trending-up'
         }
       ],
@@ -344,7 +344,7 @@ export const createDefaultBlocks = (siteName: string, role: string, bio: string)
           period: '/ bln',
           tag: 'Hemat',
           desc: 'Satu runtime kontainer mandiri dengan subdomain kustom dan SSL gratis.',
-          features: ['1 Kontainer Docker', '0.5 vCPU • 256MB RAM', 'Traefik TLS Ingress', 'SLA 99.9% Uptime']
+          features: ['1 Kontainer Docker', '0.5 vCPU • 256MB RAM', 'Edge TLS Ingress', 'SLA 99.9% Uptime']
         },
         {
           id: 'price_2',
@@ -362,7 +362,7 @@ export const createDefaultBlocks = (siteName: string, role: string, bio: string)
           period: '/ bln',
           tag: 'Enterprise',
           desc: 'Sepuluh kontainer dengan alokasi memori dedicated untuk agensi dan korporasi.',
-          features: ['10 Kontainer Cluster', 'NVMe Storage 10GB', 'Kafka Telemetry Realtime', 'Custom DNS Ingress']
+          features: ['10 Kontainer Cluster', 'NVMe Storage 10GB', 'Real-Time Event Telemetry', 'Custom DNS Ingress']
         }
       ],
       styles: {
@@ -393,7 +393,7 @@ export const createDefaultBlocks = (siteName: string, role: string, bio: string)
       type: 'footer',
       name: 'Site Footer',
       title: siteName,
-      subtitle: 'Didukung penuh oleh Stack Studio • Arsitektur Docker & Traefik v3',
+      subtitle: 'Didukung penuh oleh Stack Studio • Arsitektur Docker & Edge Gateway',
       isVisible: true,
       isLocked: false,
       styles: {
@@ -467,9 +467,9 @@ export const createLibraryBlock = (type: VisualBlock['type']): VisualBlock => {
         isVisible: true,
         isLocked: false,
         items: [
-          { id: 'f1', title: 'Performa Tinggi', desc: 'Respon milidetik dengan Traefik v3 proxy.', icon: 'server' },
+          { id: 'f1', title: 'Performa Tinggi', desc: 'Respon milidetik dengan Aether Edge proxy.', icon: 'server' },
           { id: 'f2', title: 'Aman & Terisolasi', desc: 'Linux cgroups v2 kernel sandboxing.', icon: 'globe' },
-          { id: 'f3', title: 'Analitik Realtime', desc: 'Integrasi Kafka dan Redis pipeline.', icon: 'trending-up' }
+          { id: 'f3', title: 'Analitik Realtime', desc: 'Integrasi Event Stream dan Cache pipeline.', icon: 'trending-up' }
         ],
         styles: { paddingY: 60, align: 'center', bgMode: 'transparent' }
       };
@@ -506,9 +506,9 @@ export const createLibraryBlock = (type: VisualBlock['type']): VisualBlock => {
         activeItemIndex: 0,
         items: [
           { id: 'ac1', title: 'Bagaimana cara kerja isolasi kontainer per tenant?', desc: 'Setiap website berjalan di dalam kontainer Docker mandiri dengan Linux cgroups v2 sehingga sumber daya CPU dan RAM terjamin tidak bocor ke tenant lain.' },
-          { id: 'ac2', title: 'Apakah sertifikat SSL diterbitkan otomatis?', desc: 'Ya, Traefik v3 secara otomatis mendeteksi domain baru dan menerbitkan sertifikat Let\'s Encrypt dalam hitungan detik tanpa downtime.' },
+          { id: 'ac2', title: 'Apakah sertifikat SSL diterbitkan otomatis?', desc: 'Ya, Edge Gateway secara otomatis mendeteksi domain baru dan menerbitkan sertifikat Let\'s Encrypt dalam hitungan detik tanpa downtime.' },
           { id: 'ac3', title: 'Dapatkah saya menghubungkan custom domain sendiri?', desc: 'Sangat bisa. Cukup arahkan CNAME ke ingress server kami, dan sistem akan memverifikasi DNS dalam waktu singkat.' },
-          { id: 'ac4', title: 'Apakah data saya diamankan dengan backup berkala?', desc: 'PostgreSQL 16 dan Redis kami memiliki volume persistent terenkripsi dan snapshot otomatis setiap 24 jam.' }
+          { id: 'ac4', title: 'Apakah data saya diamankan dengan backup berkala?', desc: 'PostgreSQL 16 dan In-Memory Cache kami memiliki volume persistent terenkripsi dan snapshot otomatis setiap 24 jam.' }
         ],
         styles: { paddingY: 56, align: 'center', bgMode: 'transparent' }
       };
@@ -620,7 +620,7 @@ export const createLibraryBlock = (type: VisualBlock['type']): VisualBlock => {
         isVisible: true,
         isLocked: false,
         items: [
-          { id: 'c1', title: 'Dashboard Finansial Pro', desc: 'Analitik real-time dengan streaming transaksi Kafka dan PostgreSQL RLS.', tag: 'Fintech', role: 'Fullstack' },
+          { id: 'c1', title: 'Dashboard Finansial Pro', desc: 'Analitik real-time dengan streaming transaksi Event Engine dan PostgreSQL RLS.', tag: 'Fintech', role: 'Fullstack' },
           { id: 'c2', title: 'SaaS Multi-Tenant Engine', desc: 'Manajemen kontainer otonom dengan isolasi memori dan otomatisasi SSL.', tag: 'Cloud Platform', role: 'DevOps' },
           { id: 'c3', title: 'AI Copilot Studio', desc: 'Generasi visual dan konten editorial berbasis LLM dengan latensi rendah.', tag: 'Artificial Intelligence', role: 'AI Eng' }
         ],
@@ -638,7 +638,7 @@ export const createLibraryBlock = (type: VisualBlock['type']): VisualBlock => {
         isVisible: true,
         isLocked: false,
         items: [
-          { id: 'lg1', title: 'Dukungan Subdomain & Custom Domain Otomatis', desc: 'Mapping instan ke server proxy Traefik v3', tag: 'Aktif' },
+          { id: 'lg1', title: 'Dukungan Subdomain & Custom Domain Otomatis', desc: 'Mapping instan ke server proxy Edge Gateway', tag: 'Aktif' },
           { id: 'lg2', title: 'Isolasi Memori & CPU via Linux cgroups v2', desc: 'Mencegah bottleneck performa antar kontainer', tag: 'Aktif' },
           { id: 'lg3', title: 'Penyimpanan Terdistribusi & Snapshot Harian', desc: 'Volume persistent NVMe dengan enkripsi AES-256', tag: 'Aktif' },
           { id: 'lg4', title: 'BFF Go High-Throughput & Vue 3 SSR', desc: 'Waktu muat halaman di bawah 50ms di seluruh dunia', tag: 'Aktif' }
@@ -659,7 +659,7 @@ export const createLibraryBlock = (type: VisualBlock['type']): VisualBlock => {
         items: [
           { id: 'p1', title: 'Standard', price: 'Rp 99.000', period: '/ bln', desc: 'Cocok untuk awal mulai.', features: ['1 Domain', 'SSL Otomatis', '0.5 vCPU'] },
           { id: 'p2', title: 'Premium', price: 'Rp 249.000', period: '/ bln', tag: 'Terpopuler', desc: 'Kapasitas maksimal.', features: ['3 Domain', 'Prioritas Support', '1.5 vCPU'] },
-          { id: 'p3', title: 'Enterprise', price: 'Rp 499.000', period: '/ bln', desc: 'Skala penuh tanpa batas.', features: ['10 Domain', 'Dedicated Redis', 'Kafka Stream'] }
+          { id: 'p3', title: 'Enterprise', price: 'Rp 499.000', period: '/ bln', desc: 'Skala penuh tanpa batas.', features: ['10 Domain', 'Dedicated High-Speed Cache', 'Event Stream Engine'] }
         ],
         styles: { paddingY: 60, align: 'center', bgMode: 'transparent' }
       };
@@ -676,7 +676,7 @@ export const createLibraryBlock = (type: VisualBlock['type']): VisualBlock => {
         isLocked: false,
         items: [
           { id: 'st1', title: '99.98%', desc: 'SLA Ketersediaan Uptime' },
-          { id: 'st2', title: '1.2ms', desc: 'Latensi Edge Ingress Traefik' },
+          { id: 'st2', title: '1.2ms', desc: 'Latensi Edge Ingress Gateway' },
           { id: 'st3', title: '12.8M+', desc: 'Permintaan API Diproses Tiap Hari' },
           { id: 'st4', title: '256MB', desc: 'Alokasi RAM Ringan per Kontainer' }
         ],
@@ -739,9 +739,9 @@ export const createLibraryBlock = (type: VisualBlock['type']): VisualBlock => {
           { id: 'mq_1', title: 'Docker', icon: 'server' },
           { id: 'mq_2', title: 'Kubernetes', icon: 'cpu' },
           { id: 'mq_3', title: 'PostgreSQL', icon: 'database' },
-          { id: 'mq_4', title: 'Redis Cache', icon: 'zap' },
+          { id: 'mq_4', title: 'High-Speed Cache', icon: 'zap' },
           { id: 'mq_5', title: 'Golang Engine', icon: 'terminal' },
-          { id: 'mq_6', title: 'Traefik Ingress', icon: 'globe' },
+          { id: 'mq_6', title: 'Edge Ingress', icon: 'globe' },
           { id: 'mq_7', title: 'Tailwind CSS', icon: 'layers' },
           { id: 'mq_8', title: 'Vue 3 Studio', icon: 'code' }
         ],

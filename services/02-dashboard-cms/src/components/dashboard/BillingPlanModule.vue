@@ -89,7 +89,7 @@ const openAddonCheckout = () => {
   checkoutData.value = {
     type: 'addon',
     title: `Ekspansi +${addonSlotQty.value} Slot Kontainer Docker`,
-    description: `Penambahan kapasitas runtime ${addonSlotQty.value} kontainer otonom dengan isolasi CPU/RAM cgroups v2 dan rute Traefik SSL mandiri.`,
+    description: `Penambahan kapasitas runtime ${addonSlotQty.value} kontainer otonom dengan isolasi CPU/RAM cgroups v2 dan rute Edge SSL mandiri.`,
     qty: addonSlotQty.value,
     subtotal,
     tax,
@@ -154,7 +154,7 @@ const processCheckoutPayment = () => {
       invoicePlanName = `Custom Cluster Deployment (${cs.containers} Pods, ${cs.cpu}, ${cs.ram})`;
     }
 
-    // GENERATE OFFICIAL INVOICE REAL-TIME IN INVOICE LEDGER & SYNC TO POSTGRES/REDIS
+    // GENERATE OFFICIAL INVOICE REAL-TIME IN INVOICE LEDGER & SYNC TO POSTGRES/CACHE
     const newInvoice = processBillingPaymentAndCreateInvoice({
       planName: invoicePlanName,
       planTier: data.type === 'upgrade' && data.targetPlan ? data.targetPlan.id : data.type,
@@ -398,7 +398,7 @@ const openCustomClusterCheckout = () => {
 
           <!-- Dedicated Full-Width Tagline Row (100% width, zero collision) -->
           <p class="crown-full-tagline">
-            Arsitektur multi-tenant mandiri dengan isolasi kernel cgroups v2, Traefik v3 HTTP/3 edge routing, dan automasi SSL TLS 1.3 Let's Encrypt.
+            Arsitektur multi-tenant mandiri dengan isolasi kernel cgroups v2, Aether Edge HTTP/3 routing, dan automasi SSL TLS 1.3 Let's Encrypt.
           </p>
 
           <!-- Feature Capsules Strip -->
@@ -409,7 +409,7 @@ const openCustomClusterCheckout = () => {
             </span>
             <span class="plan-feature-capsule">
               <Check :size="12" />
-              <span>Traefik v3 HTTP/3 & SSL Wildcard</span>
+              <span>Aether Edge HTTP/3 & SSL Wildcard</span>
             </span>
             <span class="plan-feature-capsule">
               <Check :size="12" />
@@ -457,7 +457,7 @@ const openCustomClusterCheckout = () => {
                 <span>PETA TOPOLOGI NODE & ALOKASI SLOT ({{ usedContainersCount }}/{{ userPlan.maxContainers }} SLOTS)</span>
               </h3>
               <p class="pod-topology-sub">
-                Setiap slot dialokasikan namespace Docker terisolasi, cgroups CPU/RAM limiter, dan dynamic Traefik domain router.
+                Setiap slot dialokasikan namespace Docker terisolasi, cgroups CPU/RAM limiter, dan dynamic Edge Gateway router.
               </p>
             </div>
             <span class="cgroups-tag">Linux cgroups v2 Enforced</span>
@@ -541,7 +541,7 @@ const openCustomClusterCheckout = () => {
           </div>
           <h3 class="addon-card-title">Tambah Slot Kontainer On-Demand</h3>
           <p class="addon-card-desc">
-            Kembangkan portofolio tanpa perlu upgrade seluruh paket. Tiap slot kontainer tambahan mendapatkan dedicated CPU, RAM, dan rute SSL Traefik mandiri.
+            Kembangkan portofolio tanpa perlu upgrade seluruh paket. Tiap slot kontainer tambahan mendapatkan dedicated CPU, RAM, dan rute SSL Edge mandiri.
           </p>
 
           <div class="slot-calculator-box">

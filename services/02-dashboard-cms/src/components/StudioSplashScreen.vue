@@ -34,14 +34,14 @@ onMounted(async () => {
   statusText.value = 'Memverifikasi sesi & kredensial...';
   progress.value = 20;
 
-  // 2. Stage 2: Background Data Hydration & Redis Cache Pre-warming
+  // 2. Stage 2: Background Data Hydration & In-Memory Cache Pre-warming
   const syncPromise = syncWithBackend({ forceWarmRedis: true }).catch(err => console.warn('[Splash Sync]', err));
   const fontPromise = document.fonts ? document.fonts.ready : Promise.resolve();
 
-  // Smoothly advance progress while fetching network data & warming Redis
+  // Smoothly advance progress while fetching network data & warming cache
   stepTimer = window.setTimeout(() => {
     if (!isUnmounted && progress.value < 65) {
-      statusText.value = 'Memanaskan cache Redis & sinkronisasi menu...';
+      statusText.value = 'Memanaskan in-memory cache & sinkronisasi menu...';
       progress.value = 65;
     }
   }, 180);

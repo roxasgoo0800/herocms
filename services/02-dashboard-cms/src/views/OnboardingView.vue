@@ -44,7 +44,7 @@ const plans = [
     storage: '1 GB NVMe',
     features: [
       '1 Kontainer Docker Otonom',
-      'Traefik v3 TLS Let\'s Encrypt SSL',
+      'Aether Edge TLS Let\'s Encrypt SSL',
       'PostgreSQL RLS Database Terisolasi',
       'MinIO S3 Media Storage (1 GB)',
       'Subdomain aetherstack.id'
@@ -65,8 +65,8 @@ const plans = [
     features: [
       '3 Kontainer Docker Otonom',
       'Visual Live Canvas Page Builder',
-      'Real-Time Analytics (Redis ZSET)',
-      'Traefik v3 HTTP/3 & Custom Ingress',
+      'Real-Time Analytics (In-Memory Cache)',
+      'Aether Edge HTTP/3 & Custom Ingress',
       'Dukungan Multi-Tenant RLS Penuh'
     ]
   },
@@ -152,7 +152,7 @@ const handleDeployFirstSite = async () => {
 
   setTimeout(() => {
     deployProgress.value = 45;
-    deployLogs.value.push('[TRAEFIK v3] Mendaftarkan router dynamic proxy untuk ' + subdomain.value + '.aetherstack.id...');
+    deployLogs.value.push('[EDGE PROXY] Mendaftarkan router dynamic proxy untuk ' + subdomain.value + '.aetherstack.id...');
     deployLogs.value.push('[INGRESS] Menerbitkan sertifikat TLS v1.3 Let\'s Encrypt...');
   }, 700);
 
@@ -242,7 +242,7 @@ const goToDashboard = () => {
           <span class="eyebrow-pill">Langkah 1 dari 3</span>
           <h1 class="main-heading">Pilih Kuota Kluster Kontainer Anda</h1>
           <p class="sub-heading">
-            Setiap situs web berjalan di kontainer Docker otonom terisolasi dengan cgroups v2 dan Traefik v3 routing.
+            Setiap situs web berjalan di kontainer Docker otonom terisolasi dengan cgroups v2 dan routing Edge Gateway.
           </p>
         </div>
 
@@ -502,7 +502,7 @@ const goToDashboard = () => {
           </span>
           <h1 class="main-heading">Luncurkan Situs & Kontainer Pertama Anda</h1>
           <p class="sub-heading">
-            Tentukan identitas dan subdomain situs Anda. Docker cgroups v2 dan Traefik v3 Ingress akan diprovisikan secara otomatis.
+            Tentukan identitas dan subdomain situs Anda. Docker cgroups v2 dan Edge Gateway Ingress akan diprovisikan secara otomatis.
           </p>
         </div>
 
@@ -545,7 +545,7 @@ const goToDashboard = () => {
               />
               <span class="domain-suffix">.aetherstack.id</span>
             </div>
-            <span class="field-hint">Alamat ingress SSL Traefik v3 yang dapat langsung diakses publik.</span>
+            <span class="field-hint">Alamat ingress SSL Edge Gateway yang dapat langsung diakses publik.</span>
           </div>
 
           <!-- Provisioning Progress Box (Shows when deploying) -->
@@ -598,7 +598,7 @@ const goToDashboard = () => {
 
           <h2 class="success-title">Situs & Kontainer Berhasil Diluncurkan!</h2>
           <p class="success-sub">
-            Kontainer Docker <strong>{{ subdomain }}.aetherstack.id</strong> telah aktif dengan alokasi cgroups v2, database PostgreSQL RLS, dan router Traefik v3.
+            Kontainer Docker <strong>{{ subdomain }}.aetherstack.id</strong> telah aktif dengan alokasi cgroups v2, database PostgreSQL RLS, dan router Edge Gateway.
           </p>
 
           <div class="container-summary-chip">

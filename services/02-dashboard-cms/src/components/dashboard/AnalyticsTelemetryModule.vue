@@ -51,7 +51,7 @@ const selectedTimeframe = ref<'24h' | '7d' | '30d'>('24h');
 const selectedLogCategory = ref<'all' | 'security' | 'error' | 'latency' | 'edge'>('all');
 const isStreamPaused = ref(false);
 
-// Centralized 08-logs (Grafana Loki + Alloy) state
+// Centralized 08-logs (Aether Log Engine) state
 interface CentralizedLogEntry {
   id: string;
   timestamp: string;
@@ -79,7 +79,7 @@ const logEngineMeta = ref({
   logql: ''
 });
 
-// Active Report Computation (Live Traefik v3 API, Prometheus, Access Log, PostgreSQL & Redis)
+// Active Report Computation (Live Edge Gateway API, Metrics, Access Log, PostgreSQL & Cache)
 const liveReport = ref<FleetTelemetryReport | null>(null);
 const isLoadingTelemetry = ref(false);
 let telemetryPollTimer: ReturnType<typeof setInterval> | null = null;
@@ -92,7 +92,7 @@ const fetchFleetTelemetry = async () => {
       liveReport.value = data as FleetTelemetryReport;
     }
   } catch {
-    // Graceful fallback when Go BFF or Traefik is offline
+    // Graceful fallback when Go BFF or Edge Gateway is offline
   } finally {
     isLoadingTelemetry.value = false;
   }
@@ -300,7 +300,7 @@ const updateFleetChart = () => {
   fleetChartInstance.setOption(option, true);
 };
 
-// Filtered Live Stream Logs (Prioritizes live 08-logs Loki+Alloy; falls back to fleet auditLogs only if unfiltered & empty)
+// Filtered Live Stream Logs (Prioritizes live Aether Log Engine; falls back to fleet auditLogs only if unfiltered & empty)
 const fetchCentralizedLogs = async () => {
   isFetchingLogs.value = true;
   try {
@@ -353,7 +353,7 @@ const filteredLogs = computed(() => {
       .map(entry => {
         const tag = entry.source === 'container'
           ? (entry.container || entry.service || 'DOCKER').toUpperCase()
-          : `TRAEFIK${entry.statusCode ? ` ${entry.statusCode}` : ''}`;
+          : `EDGE${entry.statusCode ? ` ${entry.statusCode}` : ''}`;
         const color = entry.level === 'error'
           ? 'red'
           : entry.level === 'warn'
@@ -574,7 +574,7 @@ const exportAuditReport = () => {
         <div>
           <h1 class="page-title">Telemetri Fleet & Analitik Real-Time</h1>
           <p class="page-desc">
-            Pusat evaluasi keandalan SLA, Core Web Vitals, perutean Traefik Edge v3, dan performa armada kontainer multi-tenant.
+            Pusat evaluasi keandalan SLA, Core Web Vitals, perutean Aether Edge Gateway, dan performa armada kontainer multi-tenant.
           </p>
         </div>
 
@@ -686,8 +686,8 @@ const exportAuditReport = () => {
             <span class="mini-status-dot" :class="report.dataSource?.traefikConnected ? 'running' : 'maintenance'"></span>
             <span>
               {{ report.dataSource?.traefikConnected
-                ? `Traefik ${report.dataSource.traefikVersion || 'v3'} Live Telemetry (${report.dataSource.activeRouters} Router)`
-                : 'Mode Fallback (Traefik API Tidak Terjangkau)' }}
+                ? `Edge Gateway Live Telemetry (${report.dataSource.activeRouters} Router)`
+                : 'Mode Fallback (Edge Telemetry Standby)' }}
             </span>
           </span>
 
@@ -705,7 +705,7 @@ const exportAuditReport = () => {
               PostgreSQL {{ report.dataSource?.postgresConnected ? 'OK' : 'Off' }}
             </span>
             <span class="nav-badge" :class="{ 'badge-success': report.dataSource?.redisConnected }">
-              Redis {{ report.dataSource?.redisConnected ? 'OK' : 'Off' }}
+              Cache {{ report.dataSource?.redisConnected ? 'OK' : 'Off' }}
             </span>
             <span class="nav-badge" :class="{ 'badge-success': report.dataSource?.orchestratorConnected }">
               Orchestrator {{ report.dataSource?.orchestratorConnected ? 'OK' : 'Off' }}
@@ -718,7 +718,7 @@ const exportAuditReport = () => {
           class="btn-ghost-sm"
           :disabled="isLoadingTelemetry"
           @click="fetchFleetTelemetry"
-          title="Muat ulang telemetri Traefik secara langsung"
+          title="Muat ulang telemetri Edge Gateway secara langsung"
         >
           <RotateCw :size="13" :class="{ 'spin-anim': isLoadingTelemetry }" />
           <span>{{ isLoadingTelemetry ? 'Sinkronisasi...' : 'Refresh Live' }}</span>
@@ -867,7 +867,7 @@ const exportAuditReport = () => {
           </div>
           <div class="vital-val-row">
             <span class="vital-number">{{ report.webVitals.ttfbMs }}ms</span>
-            <span class="nav-badge badge-primary" style="font-size: 0.65rem;">Traefik v3</span>
+            <span class="nav-badge badge-primary" style="font-size: 0.65rem;">Edge Gateway</span>
           </div>
           <span class="vital-sub-note">Burn Rate SLA: {{ report.webVitals.burnRatePerDay }}x / hari</span>
         </div>
@@ -881,7 +881,7 @@ const exportAuditReport = () => {
               Audit Kode Status Respon HTTP & Anggaran Kesalahan (SLA Error Budget)
             </h3>
             <p style="font-size: 0.76rem; color: #64748b; margin: 0;">
-              Klasifikasi respon HTTP/2 dan HTTP/3 Traefik edge proxy terhadap standar kepatuhan operasional enterprise.
+              Klasifikasi respon HTTP/2 dan HTTP/3 Edge Gateway terhadap standar kepatuhan operasional enterprise.
             </p>
           </div>
 
@@ -967,7 +967,7 @@ const exportAuditReport = () => {
           <div>
             <h3 class="timeline-title">Distribusi Trafik 24 Jam & Analisis Beban Puncak</h3>
             <p class="timeline-sub">
-              Event request HTTP yang diserap oleh Traefik Edge Proxy • {{ peakHourInfo.label }}
+              Event request HTTP yang diserap oleh Aether Edge Proxy • {{ peakHourInfo.label }}
             </p>
           </div>
           <div class="timeline-badges">
@@ -1025,7 +1025,7 @@ const exportAuditReport = () => {
             Belum Ada Trafik HTTP Masuk pada Rentang Waktu Ini
           </div>
           <div style="font-size: 0.76rem; color: #64748b; max-width: 520px; line-height: 1.5;">
-            Grafik stacked bar (2xx Sukses, 3xx Cache, Error) dan kurva latensi p95 akan tampil otomatis segera setelah pengunjung atau request API melewati Traefik Edge Proxy.
+            Grafik stacked bar (2xx Sukses, 3xx Cache, Error) dan kurva latensi p95 akan tampil otomatis segera setelah pengunjung atau request API melewati Aether Edge Proxy.
           </div>
         </div>
       </div>
@@ -1040,7 +1040,7 @@ const exportAuditReport = () => {
                 Titik Masuk Edge Ingress (Edge Data Centers & POP)
               </h3>
               <p style="font-size: 0.74rem; color: #64748b; margin: 0;">
-                Pusat perutean anycast Traefik v3 yang melayani request pengguna di berbagai region
+                Pusat perutean anycast Edge Gateway yang melayani request pengguna di berbagai region
               </p>
             </div>
             <span class="nav-badge badge-primary">{{ report.edgePops.length }} Region Aktif</span>
@@ -1206,13 +1206,13 @@ const exportAuditReport = () => {
         </div>
       </div>
 
-      <!-- 7. PostgreSQL Multi-Tenant RLS & Redis Memory Telemetry -->
+      <!-- 7. PostgreSQL Multi-Tenant RLS & In-Memory Cache Telemetry -->
       <div class="pro-panel" style="margin-bottom: 22px; padding: 18px 24px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
           <div style="display: flex; align-items: center; gap: 8px;">
             <Database :size="16" color="#2563eb" />
             <span style="font-size: 0.88rem; font-weight: 700; color: #0f172a;">
-              Infrastruktur Basis Data PostgreSQL RLS & Redis Cache Footprint
+              Infrastruktur Basis Data PostgreSQL RLS & In-Memory Cache Footprint
             </span>
           </div>
           <span class="nav-badge badge-success" style="font-size: 0.7rem;">Multi-Tenant Isolation Valid</span>
@@ -1236,7 +1236,7 @@ const exportAuditReport = () => {
           </div>
 
           <div style="padding: 10px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
-            <div style="font-size: 0.68rem; color: #64748b; font-weight: 600;">MEMORI IN-MEMORY REDIS</div>
+            <div style="font-size: 0.68rem; color: #64748b; font-weight: 600;">MEMORI IN-MEMORY CACHE</div>
             <div style="font-size: 1.15rem; font-weight: 800; color: #0f172a; margin-top: 2px;">
               {{ report.infraHealth.redisMemoryUsedMB }} MB <span style="font-size: 0.75rem; color: #94a3b8;">/ {{ report.infraHealth.redisMemoryMaxMB }} MB</span>
             </div>
@@ -1244,7 +1244,7 @@ const exportAuditReport = () => {
           </div>
 
           <div style="padding: 10px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
-            <div style="font-size: 0.68rem; color: #64748b; font-weight: 600;">THROUGHPUT EVENT KAFKA</div>
+            <div style="font-size: 0.68rem; color: #64748b; font-weight: 600;">THROUGHPUT EVENT STREAM</div>
             <div style="font-size: 1.15rem; font-weight: 800; color: #7c3aed; margin-top: 2px;">
               {{ report.infraHealth.kafkaThroughputPerSec }} <span style="font-size: 0.75rem; color: #94a3b8;">events/s</span>
             </div>
@@ -1379,16 +1379,16 @@ const exportAuditReport = () => {
         </div>
       </div>
 
-      <!-- 9. Bottom 2-Column: Redis Leaderboard & Security Threat Audit -->
+      <!-- 9. Bottom 2-Column: In-Memory Leaderboard & Security Threat Audit -->
       <div class="analytics-split-panes">
-        <!-- Left: Redis ZSET Leaderboard -->
-        <div class="pro-panel redis-board-panel">
+        <!-- Left: In-Memory Sorted Cache Leaderboard -->
+        <div class="pro-panel cache-board-panel">
           <div class="board-head">
             <div class="board-title-group">
               <h3>Top Halaman & Artikel Terpopuler</h3>
-              <span class="board-desc">Diurutkan real-time via kueri <code>ZREVRANGEBYSCORE</code> Redis In-Memory</span>
+              <span class="board-desc">Diurutkan real-time via <code>In-Memory Sorted Cache</code></span>
             </div>
-            <span class="redis-tech-badge">Redis In-Memory</span>
+            <span class="cache-tech-badge">Live Cache Engine</span>
           </div>
 
           <div class="rank-cards-list">
@@ -1494,23 +1494,23 @@ const exportAuditReport = () => {
             <div>
               <div style="font-size: 0.78rem; font-weight: 700; color: #065f46;">0 Ancaman Siber Terdeteksi</div>
               <div style="font-size: 0.7rem; color: #047857; margin-top: 1px;">
-                Semua lalu lintas masuk terverifikasi aman melalui Traefik v3 WAF & pembatasan laju IP rate-limiting.
+                Semua lalu lintas masuk terverifikasi aman melalui Aether Edge WAF & pembatasan laju IP rate-limiting.
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 10. Centralized Observability Audit Console (08-logs: Grafana Loki + Alloy + Traefik) -->
-      <div class="pro-panel kafka-terminal-panel" style="margin-top: 22px;">
+      <!-- 10. Centralized Observability Audit Console (Aether Log Engine + Edge Gateway) -->
+      <div class="pro-panel telemetry-terminal-panel" style="margin-top: 22px;">
         <div class="terminal-ctrl-header" style="flex-wrap: wrap; gap: 12px;">
           <div class="terminal-title-flex">
             <Terminal :size="16" color="#38bdf8" />
             <div>
-              <h3>Konsol Audit Log Telemetri Real-Time (Grafana Loki + Alloy)</h3>
+              <h3>Konsol Audit Log Telemetri Real-Time (Aether Log Engine)</h3>
               <span>
-                Engine: <strong>{{ logEngineMeta.lokiConnected ? 'Loki 3.3 + Alloy Connected' : (logEngineMeta.gatewayConnected ? '08-Logs Gateway (Traefik Fallback)' : 'Edge Fallback Buffer') }}</strong>
-                • Scope: <code>{{ logSourceFilter === 'all' ? 'Docker Containers + Traefik Edge' : logSourceFilter }}</code>
+                Engine: <strong>{{ logEngineMeta.lokiConnected ? 'Aether Log Engine Connected' : (logEngineMeta.gatewayConnected ? 'Aether Log Buffer (Edge Gateway)' : 'Edge Fallback Buffer') }}</strong>
+                • Scope: <code>{{ logSourceFilter === 'all' ? 'Docker Containers + Edge Proxy' : (logSourceFilter === 'traefik' ? 'Edge Proxy' : logSourceFilter) }}</code>
                 • Events: <strong>{{ filteredLogs.length }} baris</strong>
               </span>
             </div>
@@ -1541,7 +1541,7 @@ const exportAuditReport = () => {
                 :class="{ active: logSourceFilter === 'traefik' }"
                 @click="logSourceFilter = 'traefik'"
               >
-                Traefik Edge
+                Edge Proxy
               </button>
               <button
                 type="button"
@@ -1565,7 +1565,7 @@ const exportAuditReport = () => {
               type="button"
               class="btn-pause-stream"
               @click="fetchCentralizedLogs"
-              title="Muat Ulang Log dari Loki/Alloy"
+              title="Muat Ulang Log Telemetri"
             >
               <RefreshCw :size="12" />
               <span>{{ isFetchingLogs ? 'Sync...' : 'Query' }}</span>
@@ -1648,7 +1648,7 @@ const exportAuditReport = () => {
           <span>
             LogQL: <code style="color: #38bdf8;">{{ logEngineMeta.logql || '{cluster="herocms-prod"}' }}</code>
           </span>
-          <span class="text-green">● Pipeline: Docker Socket + Traefik Access Log → Alloy → Loki → 08-Logs Gateway</span>
+          <span class="text-green">● Pipeline: Docker Socket + Edge Access Log → Aether Collector → Centralized Log Engine</span>
         </div>
       </div>
     </section>

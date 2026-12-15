@@ -130,7 +130,7 @@ const getContainerTrafficGrowth = (c: ContainerSite) => {
   };
 };
 
-// 7-day live traffic activity sparkline curve (Real Redis Hits Data)
+// 7-day live traffic activity sparkline curve (Live In-Memory Cache Hits Data)
 const getContainerTrafficSparkline = (c: ContainerSite) => {
   const visits = c.visitsThisWeek || 0;
   const isZero = visits === 0;
@@ -269,7 +269,7 @@ const navigateToAnalytics = (c: ContainerSite) => {
       <div class="page-intro-row">
       <div>
         <h1 class="page-title">Situs & Kontainer Docker</h1>
-        <p class="page-desc">Kelola runtime mandiri multi-tenant, batasan Linux cgroups v2, dan rute edge proxy Traefik v3.</p>
+        <p class="page-desc">Kelola runtime mandiri multi-tenant, batasan Linux cgroups v2, dan rute proxy Aether Edge Gateway.</p>
       </div>
       <div class="quota-quick-pills">
         <span class="pill-metric">Running: <strong>{{ runningContainersCount }}</strong></span>
@@ -305,7 +305,7 @@ const navigateToAnalytics = (c: ContainerSite) => {
 
       <div class="telemetry-card">
         <div class="telemetry-top">
-          <span class="telemetry-label">EDGE ROUTING TRAEFIK</span>
+          <span class="telemetry-label">EDGE ROUTING GATEWAY</span>
           <div class="telemetry-glyph"><Globe :size="18" /></div>
         </div>
         <div class="telemetry-val">
@@ -323,7 +323,7 @@ const navigateToAnalytics = (c: ContainerSite) => {
         </div>
         <div class="telemetry-sub">
           <span class="dot-lead" :class="routedSubdomainsCount > 0 ? 'live' : 'idle'"></span>
-          <span>Traefik v3.1 Ingress (Zero-Downtime)</span>
+          <span>Edge Gateway Ingress (Zero-Downtime)</span>
         </div>
       </div>
 
@@ -347,7 +347,7 @@ const navigateToAnalytics = (c: ContainerSite) => {
         </div>
         <div class="telemetry-sub">
           <span class="dot-lead" :class="totalVisitsCount > 0 ? 'live' : 'idle'"></span>
-          <span>Redis ZSET & Kafka stream</span>
+          <span>In-Memory Cache & Event Stream</span>
         </div>
       </div>
 
@@ -534,7 +534,7 @@ const navigateToAnalytics = (c: ContainerSite) => {
             <span class="radar-dot"></span>
             <span v-if="c.deployPhase === 'building'">1/4 Build App...</span>
             <span v-else-if="c.deployPhase === 'deploying'">2/4 Start Docker...</span>
-            <span v-else-if="c.deployPhase === 'routing'">3/4 Edge Traefik...</span>
+            <span v-else-if="c.deployPhase === 'routing'">3/4 Edge Gateway...</span>
             <span v-else-if="c.deployPhase === 'running' && (c.deployStep || 1) >= 5">4/4 Running!</span>
             <span v-else-if="c.deployPhase === 'running'">4/4 Running...</span>
             <span v-else-if="c.status === 'running'">Running</span>
@@ -596,7 +596,7 @@ const navigateToAnalytics = (c: ContainerSite) => {
                 <RotateCw v-else-if="(c.deployStep || 1) === 3" :size="10" class="spinner-spin-icon" style="color: #ffffff;" />
                 <span v-else>3</span>
               </div>
-              <span class="step-name">Edge Traefik</span>
+              <span class="step-name">Edge Gateway</span>
             </div>
             <div class="stepper-line" :class="{ filled: (c.deployStep || 1) >= 4 }"></div>
             <div class="stepper-step" :class="{ done: (c.deployStep || 1) >= 5, active: (c.deployStep || 1) === 4 }">
@@ -748,7 +748,7 @@ const navigateToAnalytics = (c: ContainerSite) => {
           <div class="edge-telemetry-left">
             <span class="edge-badge emerald">
               <Zap :size="10" />
-              <span>Traefik v3.1</span>
+              <span>Aether Edge</span>
             </span>
             <span class="edge-badge blue">
               <span>⚡ 1.2ms TTFB</span>
@@ -813,7 +813,7 @@ const navigateToAnalytics = (c: ContainerSite) => {
             <button
               class="btn-icon-ctrl btn-term"
               @click="openLogsModal(c)"
-              title="Lihat Log Docker & Traefik"
+              title="Lihat Log Docker & Edge Gateway"
             >
               <Terminal :size="13" />
             </button>
@@ -821,7 +821,7 @@ const navigateToAnalytics = (c: ContainerSite) => {
               class="btn-icon-ctrl btn-purge"
               :disabled="c.status === 'stopped'"
               @click="purgeEdgeCache(c)"
-              title="Purge Edge & Traefik Cache"
+              title="Purge Edge Gateway Cache"
             >
               <Sparkles :size="13" :class="{ 'spin-anim': isPurgingEdgeCache === c.id }" />
             </button>
@@ -851,7 +851,7 @@ const navigateToAnalytics = (c: ContainerSite) => {
             <div class="slot-text-group">
               <div class="slot-badge">SLOT KONTAINER #{{ containers.length + slotNum }}</div>
               <h4 class="slot-title">Siap Dideploy</h4>
-              <p class="slot-specs">{{ userPlan.cpuPerContainer }} • {{ userPlan.ramPerContainer }} • Traefik Ready</p>
+              <p class="slot-specs">{{ userPlan.cpuPerContainer }} • {{ userPlan.ramPerContainer }} • Edge Ready</p>
             </div>
             <button class="btn-slot-create" type="button">
               <Plus :size="13" />
@@ -950,7 +950,7 @@ const navigateToAnalytics = (c: ContainerSite) => {
                     <span class="radar-dot"></span>
                     <span v-if="c.deployPhase === 'building'">1/4 Build App...</span>
                     <span v-else-if="c.deployPhase === 'deploying'">2/4 Start Docker...</span>
-                    <span v-else-if="c.deployPhase === 'routing'">3/4 Edge Traefik...</span>
+                    <span v-else-if="c.deployPhase === 'routing'">3/4 Edge Gateway...</span>
                     <span v-else-if="c.deployPhase === 'running' && (c.deployStep || 1) >= 5">4/4 Running!</span>
                     <span v-else-if="c.deployPhase === 'running'">4/4 Running...</span>
                     <span v-else-if="c.status === 'running'">Running</span>
@@ -994,7 +994,7 @@ const navigateToAnalytics = (c: ContainerSite) => {
                   <span class="edge-badge blue" style="align-self: flex-start;">
                     ⚡ 1.2ms TTFB
                   </span>
-                  <span style="font-size: 0.68rem; color: #64748b; font-weight: 600;">Traefik v3.1 TLS 1.3</span>
+                  <span style="font-size: 0.68rem; color: #64748b; font-weight: 600;">Edge Gateway TLS 1.3</span>
                 </div>
               </td>
 
@@ -1092,7 +1092,7 @@ const navigateToAnalytics = (c: ContainerSite) => {
                     <div class="table-slot-text">
                       <strong>Slot Kontainer Siap Dideploy</strong>
                       <span>
-                        Alokasi {{ userPlan.cpuPerContainer }} • {{ userPlan.ramPerContainer }} • Traefik Ingress Ready
+                        Alokasi {{ userPlan.cpuPerContainer }} • {{ userPlan.ramPerContainer }} • Edge Ingress Ready
                       </span>
                     </div>
                   </div>

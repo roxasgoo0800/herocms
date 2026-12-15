@@ -1868,7 +1868,7 @@ const restoreDraftForActiveContainer = async (containerId: string) => {
       } catch {}
     }
 
-    // 2. Coba sinkronisasi dari Redis Backend jika ada versi server yang lebih mutakhir
+    // 2. Coba sinkronisasi dari Cache Backend jika ada versi server yang lebih mutakhir
     try {
       const res = await studioApi.getEditorDraft(containerId);
       const serverDraft = res?.draft || res?.data;
@@ -1878,7 +1878,7 @@ const restoreDraftForActiveContainer = async (containerId: string) => {
         }
       }
     } catch (apiErr) {
-      console.warn('[VisualEditor] Redis draft fetch fallback:', apiErr);
+      console.warn('[VisualEditor] Server draft fetch fallback:', apiErr);
     }
 
     // 3. Hydrate state
@@ -1981,7 +1981,7 @@ const triggerAutoSaveDraft = () => {
     console.warn('[VisualEditor] LocalStorage immediate save notice:', e);
   }
 
-  // 2. Debounce remote persistence to Redis / Go Backend API
+  // 2. Debounce remote persistence to Server Cache / Go Backend API
   if (autoSaveTimer) clearTimeout(autoSaveTimer);
   isDraftSaving.value = true;
 
@@ -1990,7 +1990,7 @@ const triggerAutoSaveDraft = () => {
       await studioApi.saveEditorDraft(activeContainerId.value, draftPayload);
       lastSavedDraftAt.value = timeStr;
     } catch (e) {
-      console.warn('[VisualEditor] Auto-save to Redis failed:', e);
+      console.warn('[VisualEditor] Auto-save to server cache failed:', e);
     } finally {
       isDraftSaving.value = false;
     }
@@ -3905,10 +3905,10 @@ services:
       - TENANT_NAME=${name}
       - CACHE_TTL=3600
     labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.${safeName}.rule=Host(\`${sub}\`)"
-      - "traefik.http.routers.${safeName}.entrypoints=websecure"
-      - "traefik.http.routers.${safeName}.tls.certresolver=letsencrypt"
+      - "aether.edge.enable=true"
+      - "aether.edge.router.${safeName}.host=${sub}"
+      - "aether.edge.entrypoints=websecure"
+      - "aether.edge.tls.certresolver=letsencrypt"
       - "aether.tenant.active=true"`;
 });
 
@@ -6172,7 +6172,7 @@ const canvasBlockHandlers = {
                   </div>
                   <div class="window-ingress-tag">
                     <span class="live-dot-mini"></span>
-                    <span>Traefik v3 Edge: 1.8ms</span>
+                    <span>Aether Edge: 1.8ms</span>
                   </div>
                 </div>
 
@@ -6236,7 +6236,7 @@ const canvasBlockHandlers = {
                 </div>
                 <div class="window-ingress-tag">
                   <span class="live-dot-mini"></span>
-                  <span>{{ activePage?.title || 'Beranda' }} ({{ activePage?.path || '/' }}) • Traefik v3</span>
+                  <span>{{ activePage?.title || 'Beranda' }} ({{ activePage?.path || '/' }}) • Edge Gateway</span>
                 </div>
               </div>
 
@@ -8392,7 +8392,7 @@ const canvasBlockHandlers = {
               <div>
                 <div class="modal-title-row">
                   <h3 class="modal-heading" style="font-size: 0.95rem; font-weight: 700; margin: 0; color: #0f172a;">Tambah Halaman Rute Baru</h3>
-                  <span class="modal-tag-badge">Traefik Ingress Edge</span>
+                  <span class="modal-tag-badge">Aether Ingress Edge</span>
                 </div>
                 <p class="modal-subheading" style="font-size: 0.74rem; margin: 2px 0 0 0; color: #64748b;">Perluas website dengan rute multi-halaman & blueprint layout terintegrasi.</p>
               </div>
@@ -8676,7 +8676,7 @@ const canvasBlockHandlers = {
                 <div class="modal-title-row">
                   <h3 class="modal-heading" style="font-size: 0.95rem; font-weight: 700; margin: 0; color: #0f172a;">Edit Rute & Metadata Halaman</h3>
                   <span v-if="editingRouteTarget.path === '/'" class="modal-tag-badge badge-root">Beranda (Root)</span>
-                  <span v-else class="modal-tag-badge">Traefik Ingress Edge</span>
+                  <span v-else class="modal-tag-badge">Aether Ingress Edge</span>
                 </div>
                 <p class="modal-subheading" style="font-size: 0.74rem; margin: 2px 0 0 0; color: #64748b;">Sesuaikan judul navigasi, alamat URL, dan deskripsi SEO halaman ini.</p>
               </div>
@@ -8738,7 +8738,7 @@ const canvasBlockHandlers = {
                   </div>
                   <div class="root-route-notice-bespoke">
                     <Info :size="13" class="notice-info-icon" />
-                    <span>Rute Beranda (<code>/</code>) adalah gerbang utama website yang dilayani otomatis oleh Traefik Edge Router.</span>
+                    <span>Rute Beranda (<code>/</code>) adalah gerbang utama website yang dilayani otomatis oleh Aether Edge Router.</span>
                   </div>
                 </div>
 

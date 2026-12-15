@@ -98,7 +98,7 @@ const resolveInitialContainerId = (): string => {
   return '';
 };
 
-// Active Menu Navigation (Persisted via Cookies, LocalStorage, URL Hash, & Redis)
+// Active Menu Navigation (Persisted via Cookies, LocalStorage, URL Hash, & In-Memory Cache)
 const activeMenu = ref<ActiveMenu>(resolveInitialMenu());
 const isEditorSidebarHidden = ref(true);
 
@@ -186,7 +186,7 @@ const getArticleLiveUrl = (art: ContentArticle | null): string => {
   return `https://${slugified}.stackbyte.id/${art.slug}`;
 };
 
-// Watch activeMenu and persist across refresh (Cookies, LocalStorage, URL Hash, & Redis)
+// Watch activeMenu and persist across refresh (Cookies, LocalStorage, URL Hash, & In-Memory Cache)
 watch(activeMenu, (newMenu) => {
   if (!VALID_MENUS.includes(newMenu)) return;
   if (newMenu !== 'content') {
@@ -224,7 +224,7 @@ if (typeof window !== 'undefined') {
     }
   });
 
-  // Background sync with Redis user state
+  // Background sync with server cache user state
   studioApi.getUserState().then((res: any) => {
     if (res?.state?.activeMenu && VALID_MENUS.includes(res.state.activeMenu)) {
       const currentHash = window.location.hash.replace(/^#/, '');
@@ -376,7 +376,7 @@ const restartContainer = async (container: ContainerSite) => {
     await studioApi.restartContainer(container.id);
     container.deployPhase = 'routing';
     container.deployStep = 3;
-    container.deployStepMessage = '3/3 Memvalidasi rute ingress Traefik & probe healthz...';
+    container.deployStepMessage = '3/3 Memvalidasi rute ingress Edge Gateway & probe healthz...';
     setTimeout(async () => {
       container.status = 'running';
       container.deployPhase = undefined;
@@ -423,7 +423,7 @@ const confirmDeleteContainer = async () => {
     const deletedId = container.id;
     const deletedName = container.name;
 
-    // Call backend API to destroy Docker container, purge Traefik route, and delete from Postgres
+    // Call backend API to destroy Docker container, purge Edge route, and delete from Postgres
     await studioApi.deleteContainer(deletedId);
 
     const idx = containers.value.findIndex(c => c.id === deletedId);
@@ -456,7 +456,7 @@ const isPurgingEdgeCache = ref<string | null>(null);
 
 const purgeEdgeCache = async (container: ContainerSite) => {
   isPurgingEdgeCache.value = container.id;
-  showToast(`Membersihkan cache Traefik & Redis untuk '${container.name}'...`, 'info');
+  showToast(`Membersihkan cache Edge Gateway & in-memory untuk '${container.name}'...`, 'info');
   setTimeout(() => {
     isPurgingEdgeCache.value = null;
     showToast(`Edge cache untuk '${container.name}' (${container.subdomain}) berhasil di-purge! Latensi disegarkan ke 1.2ms.`, 'success');
@@ -679,13 +679,13 @@ const handleCreateContainer = async () => {
 
     await sleep(1800);
 
-    // Stage 3: Edge Traefik Ingress & TLS ALPN
+    // Stage 3: Edge Gateway Ingress & TLS ALPN
     setDeployProgress(realId, {
       deployPhase: 'routing',
       deployStep: 3,
-      deployStepMessage: '3/4 Mendaftarkan rute Traefik v3 & validasi TLS ALPN (stackbyte.id)...'
+      deployStepMessage: '3/4 Mendaftarkan rute Edge Gateway & validasi TLS ALPN (stackbyte.id)...'
     });
-    showToast(`[3/4 Traefik] Sinkronisasi rute https://${cleanSubdomain}.stackbyte.id...`, 'info');
+    showToast(`[3/4 Edge] Sinkronisasi rute https://${cleanSubdomain}.stackbyte.id...`, 'info');
 
     await sleep(1800);
 
@@ -749,7 +749,7 @@ const openLogsModal = (container: ContainerSite) => {
 
 const copyContainerLogs = () => {
   if (!activeLogContainer.value) return;
-  const logText = `[docker-cgroups] Container ${activeLogContainer.value.id} (${activeLogContainer.value.subdomain})\nStatus: ${activeLogContainer.value.status}\nTraefik v3 Edge Proxy: Online TLS 1.3\nCPU: ${activeLogContainer.value.cpuUsage}% / ${activeLogContainer.value.cpuLimit}\nRAM: ${activeLogContainer.value.ramUsage} MB / ${activeLogContainer.value.ramLimit} MB`;
+  const logText = `[docker-cgroups] Container ${activeLogContainer.value.id} (${activeLogContainer.value.subdomain})\nStatus: ${activeLogContainer.value.status}\nAether Edge Proxy: Online TLS 1.3\nCPU: ${activeLogContainer.value.cpuUsage}% / ${activeLogContainer.value.cpuLimit}\nRAM: ${activeLogContainer.value.ramUsage} MB / ${activeLogContainer.value.ramLimit} MB`;
   navigator.clipboard.writeText(logText);
   showToast('Log kontainer disalin ke clipboard!', 'info');
 };
@@ -874,7 +874,7 @@ const loadTemplatesRegistry = async (): Promise<void> => {
           { id: 'm1', label: 'Proyek Template Mandiri', value: `${totalCount} Proyek`, sub: 'Terisolasi di templates/<slug>/', badge: 'Vite + Native CSS' },
           { id: 'm2', label: 'Status Build Produksi', value: `${builtCount} / ${totalCount} Siap`, sub: 'Artefak dist/ Terkompilasi', badge: 'Preview = Deploy' },
           { id: 'm3', label: 'Total Halaman Multi-Page', value: `${totalPages} Halaman`, sub: 'Navigasi Asli Antar Rute', badge: 'Zero Tailwind' },
-          { id: 'm4', label: 'Isolasi Runtime Tenant', value: 'Nginx Alpine', sub: 'cgroups v2 + Snapshot Rollback', badge: 'Traefik Ready' }
+          { id: 'm4', label: 'Isolasi Runtime Tenant', value: 'Nginx Alpine', sub: 'cgroups v2 + Snapshot Rollback', badge: 'Edge Ready' }
         ];
       }
     }
@@ -1055,11 +1055,11 @@ const applyTemplateToActiveContainer = async (
     await Promise.all([savePromise, applyPromise]);
     await sleep(1400);
 
-    // Stage 3: Edge Traefik Routing & TLS Ingress
+    // Stage 3: Edge Gateway Routing & TLS Ingress
     activeContainer.value.deployPhase = 'routing';
     activeContainer.value.deployStep = 3;
-    activeContainer.value.deployStepMessage = `3/4 Mengonfigurasi rute ingress Traefik v3 HTTP/3 & TLS ALPN...`;
-    showToast(`[3/4 Traefik] Memvalidasi rute ingress ${activeContainer.value.subdomain}...`, 'info');
+    activeContainer.value.deployStepMessage = `3/4 Mengonfigurasi rute ingress Edge Gateway HTTP/3 & TLS ALPN...`;
+    showToast(`[3/4 Edge] Memvalidasi rute ingress ${activeContainer.value.subdomain}...`, 'info');
 
     await sleep(1200);
 
@@ -1275,13 +1275,13 @@ const deployContainerFromTemplate = async (payload: { name: string; subdomain: s
 
     await sleep(1600);
 
-    // Stage 3: Edge Traefik Ingress & TLS ALPN
+    // Stage 3: Edge Gateway Ingress & TLS ALPN
     setDeployProgress(realId, {
       deployPhase: 'routing',
       deployStep: 3,
-      deployStepMessage: '3/4 Mengonfigurasi rute ingress Traefik v3 HTTP/3 & TLS Let\'s Encrypt...'
+      deployStepMessage: '3/4 Mengonfigurasi rute ingress Edge Gateway HTTP/3 & TLS Let\'s Encrypt...'
     });
-    showToast(`[3/4 Traefik] Memetakan ingress https://${cleanSubdomain}.stackbyte.id...`, 'info');
+    showToast(`[3/4 Edge] Memetakan ingress https://${cleanSubdomain}.stackbyte.id...`, 'info');
 
     await sleep(1200);
 
@@ -1585,7 +1585,7 @@ const handleAddDomain = async () => {
   }
   newDomainInput.value = '';
   persistDashboardState();
-  showToast(`Domain ${cleanDom} didaftarkan ke PostgreSQL & Traefik...`, 'info');
+  showToast(`Domain ${cleanDom} didaftarkan ke PostgreSQL & Edge Gateway...`, 'info');
 
   try {
     const res = await studioApi.createDomain({ domain: cleanDom, containerId: targetId });
@@ -1617,7 +1617,7 @@ const deleteDomain = async (dom: CustomDomainItem) => {
       const linked = containers.value.find(c => c.id === dom.containerId && c.customDomain === dom.domain);
       if (linked) linked.customDomain = '';
       persistDashboardState();
-      showToast(`Domain ${dom.domain} telah dilepas dari routing Traefik.`, 'info');
+      showToast(`Domain ${dom.domain} telah dilepas dari routing Edge Gateway.`, 'info');
     }
     try {
       await studioApi.deleteDomain(dom.id);
@@ -2160,7 +2160,7 @@ const saveTicketRichMeta = (ticket: SupportTicketItem) => {
   }
 };
 
-// Normalize ticket data from any source (Redis, DB, localStorage, seeds)
+// Normalize ticket data from any source (In-Memory Cache, DB, localStorage, seeds)
 const normalizeTicket = (t: any): SupportTicketItem => {
   const { authorName, authorEmail } = getTenantAuthor();
   const ticketId = t.id || t.ticket_number || `TKT-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -2583,7 +2583,7 @@ function persistDashboardState(targetEmail?: string): void {
   }
 }
 
-// Backend API Synchronization & Redis Warmup
+// Backend API Synchronization & In-Memory Cache Warmup
 const isBackendSyncing = ref(false);
 const isBackendOffline = ref(false);
 const syncWithBackend = async (_options?: { forceWarmRedis?: boolean }) => {
@@ -2591,7 +2591,7 @@ const syncWithBackend = async (_options?: { forceWarmRedis?: boolean }) => {
     isBackendSyncing.value = true;
     void loadTemplatesRegistry();
 
-    // 1. Primary Strategy: Warm all menus in Redis & receive unified bundle
+    // 1. Primary Strategy: Warm all menus in Cache & receive unified bundle
     try {
       const warmRes = await studioApi.warmAllMenusCache();
       if (warmRes?.bundle) {
@@ -2721,11 +2721,11 @@ const syncWithBackend = async (_options?: { forceWarmRedis?: boolean }) => {
           // Ignored
         }
 
-        console.info('[CACHE] Redis cache and local state successfully warmed!');
+        console.info('[CACHE] Server cache and local state successfully warmed!');
         return;
       }
     } catch (warmErr) {
-      console.warn('[CACHE NOTICE] Single-shot Redis warmup endpoint deferred, falling back to parallel fetch:', warmErr);
+      console.warn('[CACHE NOTICE] Single-shot cache warmup endpoint deferred, falling back to parallel fetch:', warmErr);
     }
 
     // 2. Secondary Strategy: Parallel fetch across individual endpoints
@@ -3072,7 +3072,7 @@ const resetDashboardState = () => {
 
 const executeLogout = async (router?: any) => {
   try {
-    // 1. Panggil API backend untuk memusnahkan sesi di Redis dan membatalkan cookie
+    // 1. Panggil API backend untuk memusnahkan sesi di server cache dan membatalkan cookie
     await studioApi.logout().catch((e) => console.warn('[AUTH] Logout API notice:', e));
   } catch (err) {
     console.warn('[AUTH] Logout notice:', err);

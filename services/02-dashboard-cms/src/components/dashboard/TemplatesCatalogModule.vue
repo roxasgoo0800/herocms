@@ -503,7 +503,7 @@ const handleConfirmDeploy = async () => {
               <div class="avatar-badge-mini" :style="{ background: tpl.accentColor }">RP</div>
               <div class="headline-lines">
                 <span class="hl-bold">{{ tpl.defaultRole || 'Senior Engineer' }}</span>
-                <span class="hl-sub">Docker • Microservices • Traefik</span>
+                <span class="hl-sub">Docker • Microservices • Edge Gateway</span>
               </div>
             </div>
             <div class="mini-tag-strip">
@@ -516,11 +516,11 @@ const handleConfirmDeploy = async () => {
           <div v-else-if="tpl.category === 'blog'" class="mock-canvas-blog">
             <div class="blog-hero-mini">
               <span class="b-cat-badge">TEKNOLOGI & PLATFORM</span>
-              <h4>Arsitektur Terdistribusi Traefik v3</h4>
+              <h4>Arsitektur Terdistribusi Edge Gateway</h4>
               <p>Panduan teknis scaling multi-tenant container...</p>
             </div>
             <div class="mini-meta-strip">
-              <span>5 min baca</span> • <span>Redis Top 1</span>
+              <span>5 min baca</span> • <span>Cache Top 1</span>
             </div>
           </div>
 
@@ -1344,7 +1344,7 @@ const handleConfirmDeploy = async () => {
                 <h4 class="target-container-name">{{ activeContainer.name }}</h4>
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                   <span class="target-subdomain-pill">https://{{ activeContainer.subdomain.includes('.') ? activeContainer.subdomain : activeContainer.subdomain + '.stackbyte.id' }}</span>
-                  <span style="font-size: 0.72rem; color: #64748b;">(Port 80/443 Traefik)</span>
+                  <span style="font-size: 0.72rem; color: #64748b;">(Port 80/443 Edge)</span>
                 </div>
               </div>
               <div v-else class="modal-safety-banner" style="background: #fef2f2; border-color: #fecaca; color: #991b1b;">
@@ -1467,7 +1467,7 @@ const handleConfirmDeploy = async () => {
             <div class="form-group-field">
               <label class="form-label" style="display: flex; align-items: center; gap: 6px;">
                 <Globe :size="13" style="color: #475569;" />
-                <span>Subdomain Edge Cloud Traefik</span>
+                <span>Subdomain Edge Cloud Gateway</span>
                 <span style="color: #ef4444;">*</span>
               </label>
               <div style="display: flex; align-items: center; gap: 6px;">

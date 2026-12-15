@@ -445,10 +445,10 @@ func (h *Handler) GetEditorDraft(c *gin.Context) {
 		return
 	}
 
-	c.Header("X-Draft-Source", "Redis-Engine")
+	c.Header("X-Draft-Source", "Aether-Cache")
 	c.JSON(http.StatusOK, gin.H{
 		"draft":  draft,
-		"source": "redis",
+		"source": "cache",
 		"id":     id,
 	})
 }
@@ -463,13 +463,13 @@ func (h *Handler) SaveEditorDraft(c *gin.Context) {
 
 	err := h.Services.SaveEditorDraft(c.Request.Context(), getTenantID(c), id, draft)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menyimpan draf ke Redis: " + err.Error()})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menyimpan draf ke cache: " + err.Error()})
 		return
 	}
 
-	c.Header("X-Draft-Saved", "Redis-Persistent")
+	c.Header("X-Draft-Saved", "Cache-Persistent")
 	c.JSON(http.StatusOK, gin.H{
-		"message": "Draf posisi edit berhasil disimpan ke Redis!",
+		"message": "Draf posisi edit berhasil disimpan ke cache!",
 		"id":      id,
 		"savedAt": time.Now().UTC().Format(time.RFC3339),
 	})
@@ -841,13 +841,13 @@ func (h *Handler) GetTopViews(c *gin.Context) {
 
 	items, err := h.Services.GetTopViews(c.Request.Context(), tIDStr)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mengambil data dari Redis"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mengambil data metrik"})
 		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{
 		"top_items": items,
-		"source":    "redis_zset_live",
+		"source":    "cache_zset_live",
 		"time":      time.Now().UTC().Format(time.RFC3339),
 	})
 }
@@ -881,15 +881,15 @@ func (h *Handler) WarmCache(c *gin.Context) {
 	tenantID := getTenantID(c)
 	bundle, err := h.Services.WarmAllMenusCache(c.Request.Context(), tenantID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memanaskan cache Redis: " + err.Error()})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memanaskan cache studio: " + err.Error()})
 		return
 	}
 
-	c.Header("X-Cache-Engine", "Redis-7")
+	c.Header("X-Cache-Engine", "Aether-Cache-Engine")
 	c.Header("X-Cache-Status", "WARMED")
 	c.JSON(http.StatusOK, gin.H{
 		"status":  "warmed",
-		"message": "Seluruh cache data menu studio berhasil dipanaskan ke Redis!",
+		"message": "Seluruh cache data menu studio berhasil dipanaskan!",
 		"bundle":  bundle,
 	})
 }

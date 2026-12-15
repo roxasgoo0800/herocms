@@ -1743,7 +1743,7 @@ a[class*="btn-"] svg,
   background: #0f172a;
 }
 
-/* 2. Bespoke Traefik Ingress Mesh Track */
+/* 2. Bespoke Edge Ingress Mesh Track */
 .ingress-mesh-track {
   display: flex;
   align-items: center;
@@ -4267,7 +4267,7 @@ a[class*="btn-"] svg,
   color: #0f172a;
 }
 
-.redis-chip {
+.cache-chip {
   font-size: 0.68rem;
   color: #dc2626;
   background: #fef2f2;
@@ -6051,7 +6051,7 @@ a[class*="btn-"] svg,
   border-color: #bfdbfe;
 }
 
-.log-service-badge.traefik {
+.log-service-badge.edge {
   color: #047857;
   background: #ecfdf5;
   border-color: #a7f3d0;
@@ -7228,7 +7228,7 @@ a[class*="btn-"] svg,
 
 
 /* ==========================================================================
-   HEROCMS STUDIO - MENU MODULE: CUSTOM DOMAINS & DNS TRAEFIK (Traefik Edge & DNS Records)
+   HEROCMS STUDIO - MENU MODULE: CUSTOM DOMAINS & DNS GATEWAY (Edge Gateway & DNS Records)
    ========================================================================== */
 /* Hero Connect Card */
 .connect-domain-hero {
@@ -8576,7 +8576,7 @@ a[class*="btn-"] svg,
 
 
 /* ==========================================================================
-   HEROCMS STUDIO - MENU MODULE: REAL-TIME ANALYTICS & TELEMETRY (Kafka Streams & Redis Views)
+   HEROCMS STUDIO - MENU MODULE: REAL-TIME ANALYTICS & TELEMETRY (Event Streams & Cache Views)
    ========================================================================== */
 /* 24-Hour Traffic Chart */
 .traffic-timeline-panel {
@@ -8720,8 +8720,8 @@ a[class*="btn-"] svg,
   .analytics-split-panes { grid-template-columns: 1fr; }
 }
 
-/* Redis Leaderboard */
-.redis-board-panel {
+/* Cache Leaderboard */
+.cache-board-panel {
   padding: 22px;
   background: #ffffff;
   border-radius: 16px;
@@ -8751,7 +8751,7 @@ a[class*="btn-"] svg,
   color: #2563eb;
 }
 
-.redis-tech-badge {
+.cache-tech-badge {
   font-size: 0.68rem;
   font-weight: 700;
   color: #dc2626;
@@ -8853,8 +8853,8 @@ a[class*="btn-"] svg,
   border-radius: 999px;
 }
 
-/* Kafka Terminal */
-.kafka-terminal-panel {
+/* Telemetry Stream Terminal */
+.telemetry-terminal-panel {
   background: #090d16;
   border: 1px solid #1e293b;
   border-radius: 16px;
@@ -24706,7 +24706,7 @@ a[class*="btn-"] svg,
 }
 
 /* =============================================================================
-   POD & CLOUDFLARE EDGE ANALYTICS SYSTEM
+   POD & EDGE ANALYTICS SYSTEM
    Bespoke Enterprise PaaS Telemetry, Geo Distribution & Live Edge Ingest
    ============================================================================= */
 
@@ -24946,7 +24946,7 @@ a[class*="btn-"] svg,
   font-weight: 700;
 }
 
-/* 2. Top Cloudflare Metric Strips */
+/* 2. Top Edge Metric Strips */
 .cf-metrics-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -25005,7 +25005,7 @@ a[class*="btn-"] svg,
   margin-top: 2px;
 }
 
-/* 3. Cloudflare-Style Interactive Area Chart */
+/* 3. Edge-Style Interactive Area Chart */
 .cf-chart-panel {
   background: #ffffff;
   border: 1px solid #e2e8f0;

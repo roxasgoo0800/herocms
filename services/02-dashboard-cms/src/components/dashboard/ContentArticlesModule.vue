@@ -183,8 +183,8 @@ const getCategoryIconComponent = (cat: string) => {
 
 const getCategoryTelemetryTag = (cat: string) => {
   if (cat === 'Engineering') return 'Kernel cgroups v2';
-  if (cat === 'Distributed Systems') return 'Kafka • Redis ZSET';
-  if (cat === 'DevOps') return 'Traefik v3 • 1.8ms TTFB';
+  if (cat === 'Distributed Systems') return 'Event Stream • Live Cache';
+  if (cat === 'DevOps') return 'Edge Gateway • 1.8ms TTFB';
   if (cat === 'Security') return 'WAF • TLS 1.3 ALPN';
   if (cat === 'Tutorial') return 'Headless Architecture';
   return 'Cloud-Native Edge';
@@ -472,7 +472,7 @@ const openCreatePageModal = () => {
   formIsInFooter.value = true;
   formMetaTitle.value = '';
   formMetaDesc.value = '';
-  formContent.value = `# Halaman Baru\n\nKonten halaman statis website Anda. Di-render dengan kecepatan instan via Nginx Alpine & Traefik v3.`;
+  formContent.value = `# Halaman Baru\n\nKonten halaman statis website Anda. Di-render dengan kecepatan instan via Nginx Alpine & Aether Edge.`;
   isEditorModalOpen.value = true;
 };
 
@@ -699,12 +699,12 @@ onUnmounted(() => {
               <div class="hero-metric-item hero-metric-blue">
                 <Eye :size="14" style="color: #38bdf8;" />
                 <span class="metric-num">{{ activeArticleForReader.views.toLocaleString('id-ID') }}</span>
-                <span class="metric-label">Redis Views</span>
+                <span class="metric-label">Live Views</span>
               </div>
               <div class="hero-metric-item hero-metric-emerald">
                 <Zap :size="14" style="color: #34d399;" />
                 <span class="metric-num">1.8ms</span>
-                <span class="metric-label">TTFB Traefik</span>
+                <span class="metric-label">TTFB Edge</span>
               </div>
             </div>
           </div>
@@ -874,7 +874,7 @@ onUnmounted(() => {
               </div>
               <div class="spec-row">
                 <span class="spec-k">Status Routing</span>
-                <span class="spec-live-pill"><span class="pulse-mini-dot"></span> Active in Traefik</span>
+                <span class="spec-live-pill"><span class="pulse-mini-dot"></span> Active in Edge</span>
               </div>
               <div class="spec-row">
                 <span class="spec-k">Auto-SSL</span>
@@ -898,7 +898,7 @@ onUnmounted(() => {
               <div class="tc-metric tc-accent-blue">
                 <div class="tc-watermark blue"><Eye :size="28" /></div>
                 <span class="tc-val">{{ activeArticleForReader.views.toLocaleString('id-ID') }}</span>
-                <span class="tc-lbl">Redis Views</span>
+                <span class="tc-lbl">Live Views</span>
               </div>
               <div class="tc-metric tc-accent-emerald">
                 <div class="tc-watermark emerald"><Zap :size="28" /></div>
@@ -1062,7 +1062,7 @@ onUnmounted(() => {
             <span class="spark-bar" style="height: 80%"></span>
             <span class="spark-bar active" :style="{ height: articles.reduce((acc, a) => acc + a.views, 0) > 0 ? '100%' : '30%' }"></span>
           </div>
-          <div class="telemetry-sub"><span class="dot-lead live"></span><span>Dihitung non-blocking via Redis ZSET</span></div>
+          <div class="telemetry-sub"><span class="dot-lead live"></span><span>Dihitung non-blocking via Cache Engine</span></div>
         </div>
       </div>
 
@@ -1338,7 +1338,7 @@ onUnmounted(() => {
                 </h3>
 
                 <p class="editorial-card-excerpt">
-                  {{ art.excerpt || 'Eksplorasi mendalam arsitektur cloud-native, isolasi cgroups v2, dan routing Traefik v3.' }}
+                  {{ art.excerpt || 'Eksplorasi mendalam arsitektur cloud-native, isolasi cgroups v2, dan routing Edge Gateway.' }}
                 </p>
 
                 <!-- Tags Row -->
@@ -1371,7 +1371,7 @@ onUnmounted(() => {
                 </div>
 
                 <div class="editorial-card-actions">
-                  <div class="art-views-badge" title="Redis Atomic Views">
+                  <div class="art-views-badge" title="In-Memory Atomic Views">
                     <Eye :size="12" class="text-blue" />
                     <span>{{ art.views.toLocaleString('id-ID') }}</span>
                   </div>
@@ -1436,7 +1436,7 @@ onUnmounted(() => {
                   <th>TARGET SITUS</th>
                   <th>KATEGORI</th>
                   <th>STATUS</th>
-                  <th>VIEWS (REDIS)</th>
+                  <th>VIEWS (CACHE)</th>
                   <th>TANGGAL RILIS</th>
                   <th style="text-align: right">AKSI</th>
                 </tr>
@@ -1736,7 +1736,7 @@ onUnmounted(() => {
                 </h3>
 
                 <p class="page-card-desc">
-                  {{ page.metaDesc || 'Halaman statis siap saji dengan isolasi Nginx Alpine dan optimasi cache Traefik edge.' }}
+                  {{ page.metaDesc || 'Halaman statis siap saji dengan isolasi Nginx Alpine dan optimasi cache Edge Gateway.' }}
                 </p>
 
                 <!-- Navigation Integration Indicators -->

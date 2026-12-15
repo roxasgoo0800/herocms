@@ -242,7 +242,7 @@ export function generateFleetTelemetry(
     uptimeSla: activeContainers.length > 0 ? Number(((activeContainers.length / Math.max(1, containers.length)) * 100).toFixed(2)) : 100,
     uptimeSlaTarget: '99.90%',
     peakRps: scopedVisits > 0 ? Math.max(1.2, scopedPeakRps) : 0,
-    peakTimestamp: scopedVisits > 0 ? 'Tercatat di Traefik' : 'Belum ada trafik',
+    peakTimestamp: scopedVisits > 0 ? 'Tercatat di Edge Gateway' : 'Belum ada trafik',
     totalRequests: scopedVisits,
     totalBandwidth: scopedVisits > 0 ? `${totalBandwidthGB} GB` : '0 GB',
     bandwidthSaved: scopedVisits > 0 ? `${bandwidthSavedGB} GB (74% CDN Savings)` : '0 GB',
@@ -349,12 +349,12 @@ export function generateFleetTelemetry(
   // Real System Telemetry & Operational Audit Logs
   const auditLogs: LiveKafkaAuditLog[] = [
     {
-      id: 'log-traefik',
+      id: 'log-edge',
       time: 'Real-time',
-      tag: 'traefik-edge',
+      tag: 'edge-proxy',
       category: 'edge',
       color: 'emerald',
-      text: `Traefik v3 Edge Ingress: Online melayani ${activeContainers.length} pod aktif dengan TLS 1.3`,
+      text: `Aether Edge Ingress: Online melayani ${activeContainers.length} pod aktif dengan TLS 1.3`,
       meta: 'Ingress Port 80/443'
     },
     {
@@ -376,12 +376,12 @@ export function generateFleetTelemetry(
       meta: 'Multi-Tenant Encrypted'
     },
     {
-      id: 'log-redis',
+      id: 'log-cache',
       time: 'Real-time',
-      tag: 'redis-engine',
+      tag: 'cache-engine',
       category: 'all',
       color: 'emerald',
-      text: 'Redis 7: In-memory session store & hit counter engine beroperasi normal',
+      text: 'In-Memory Cache Engine: Session store & hit counter engine beroperasi normal',
       meta: 'Memory Engine OK'
     }
   ];
@@ -445,7 +445,7 @@ export function generateFleetTelemetry(
     ]
   };
 
-  // Infrastructure Health (PostgreSQL RLS & Redis)
+  // Infrastructure Health (PostgreSQL RLS & In-Memory Cache)
   const infraHealth: DatabaseAndCacheTelemetry = {
     pgConnectionsActive: activeContainers.length > 0 ? 4 : 1,
     pgConnectionsMax: 50,
