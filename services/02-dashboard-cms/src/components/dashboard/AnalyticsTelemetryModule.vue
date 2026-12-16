@@ -686,29 +686,29 @@ const exportAuditReport = () => {
             <span class="mini-status-dot" :class="report.dataSource?.traefikConnected ? 'running' : 'maintenance'"></span>
             <span>
               {{ report.dataSource?.traefikConnected
-                ? `Edge Gateway Live Telemetry (${report.dataSource.activeRouters} Router)`
-                : 'Mode Fallback (Edge Telemetry Standby)' }}
+                ? `Jaringan Aktif · ${report.dataSource.activeRouters} Server`
+                : 'Mode Cadangan · Jaringan Standby' }}
             </span>
           </span>
 
           <div style="display: flex; gap: 6px; flex-wrap: wrap; font-size: 0.7rem;">
             <span class="nav-badge" :class="{ 'badge-success': report.dataSource?.traefikApiConnected }">
-              API {{ report.dataSource?.traefikApiConnected ? 'OK' : 'Off' }}
+              Koneksi {{ report.dataSource?.traefikApiConnected ? 'OK' : 'Off' }}
             </span>
             <span class="nav-badge" :class="{ 'badge-success': report.dataSource?.prometheusConnected }">
-              Prometheus {{ report.dataSource?.prometheusConnected ? 'OK' : 'Off' }}
+              Pemantauan {{ report.dataSource?.prometheusConnected ? 'OK' : 'Off' }}
             </span>
             <span class="nav-badge" :class="{ 'badge-success': report.dataSource?.accessLogConnected }">
-              Access Log {{ report.dataSource?.accessLogConnected ? 'OK' : 'Off' }}
+              Aktivitas {{ report.dataSource?.accessLogConnected ? 'OK' : 'Off' }}
             </span>
             <span class="nav-badge" :class="{ 'badge-success': report.dataSource?.postgresConnected }">
-              PostgreSQL {{ report.dataSource?.postgresConnected ? 'OK' : 'Off' }}
+              Data {{ report.dataSource?.postgresConnected ? 'OK' : 'Off' }}
             </span>
             <span class="nav-badge" :class="{ 'badge-success': report.dataSource?.redisConnected }">
-              Cache {{ report.dataSource?.redisConnected ? 'OK' : 'Off' }}
+              Kecepatan {{ report.dataSource?.redisConnected ? 'OK' : 'Off' }}
             </span>
             <span class="nav-badge" :class="{ 'badge-success': report.dataSource?.orchestratorConnected }">
-              Orchestrator {{ report.dataSource?.orchestratorConnected ? 'OK' : 'Off' }}
+              Website {{ report.dataSource?.orchestratorConnected ? 'OK' : 'Off' }}
             </span>
           </div>
         </div>
@@ -718,10 +718,10 @@ const exportAuditReport = () => {
           class="btn-ghost-sm"
           :disabled="isLoadingTelemetry"
           @click="fetchFleetTelemetry"
-          title="Muat ulang telemetri Edge Gateway secara langsung"
+          title="Muat ulang status jaringan secara langsung"
         >
           <RotateCw :size="13" :class="{ 'spin-anim': isLoadingTelemetry }" />
-          <span>{{ isLoadingTelemetry ? 'Sinkronisasi...' : 'Refresh Live' }}</span>
+          <span>{{ isLoadingTelemetry ? 'Menyinkronkan...' : 'Muat Ulang' }}</span>
         </button>
       </div>
 
