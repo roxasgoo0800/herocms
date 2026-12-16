@@ -220,14 +220,17 @@ func SetupRouter(cfg *config.Config, repo *repository.Repository, rdb *redis.Cli
 			v1.GET("/content/articles/:slug", middleware.RequirePATScope(h.Services, "content:read"), h.HeadlessGetArticleBySlug)
 			v1.POST("/content/articles", middleware.RequirePATScope(h.Services, "content:write"), h.CreateArticle)
 			v1.PUT("/content/articles/:id", middleware.RequirePATScope(h.Services, "content:write"), h.UpdateArticle)
+			v1.POST("/content/articles/:id/publish", middleware.RequirePATScope(h.Services, "content:publish"), h.PublishArticle)
 			v1.DELETE("/content/articles/:id", middleware.RequirePATScope(h.Services, "content:delete"), h.DeleteArticle)
 			v1.GET("/content/pages", middleware.RequirePATScope(h.Services, "pages:read"), h.ListPages)
 			v1.POST("/content/pages", middleware.RequirePATScope(h.Services, "pages:write"), h.CreatePage)
 			v1.PUT("/content/pages/:id", middleware.RequirePATScope(h.Services, "pages:write"), h.UpdatePage)
+			v1.DELETE("/content/pages/:id", middleware.RequirePATScope(h.Services, "pages:delete"), h.DeletePage)
 
 			// Leads CRM
 			v1.GET("/leads", middleware.RequirePATScope(h.Services, "leads:read"), h.HeadlessListLeads)
 			v1.POST("/leads/submit", middleware.RequirePATScope(h.Services, "leads:write"), h.HeadlessSubmitLead)
+			v1.DELETE("/leads/:id", middleware.RequirePATScope(h.Services, "leads:delete"), h.HeadlessDeleteLead)
 
 			// Media & CDN Assets
 			v1.GET("/media/assets", middleware.RequirePATScope(h.Services, "media:read"), h.HeadlessListAssets)
@@ -247,6 +250,7 @@ func SetupRouter(cfg *config.Config, repo *repository.Repository, rdb *redis.Cli
 			// Custom Domains & SSL
 			v1.GET("/domains", middleware.RequirePATScope(h.Services, "domains:read"), h.ListDomains)
 			v1.POST("/domains", middleware.RequirePATScope(h.Services, "domains:write"), h.CreateDomain)
+			v1.DELETE("/domains/:id", middleware.RequirePATScope(h.Services, "domains:delete"), h.DeleteDomain)
 
 			// Webhooks & Deliveries
 			v1.GET("/webhooks", middleware.RequirePATScope(h.Services, "webhooks:read"), h.ListWebhooks)

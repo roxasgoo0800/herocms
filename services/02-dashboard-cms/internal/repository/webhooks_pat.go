@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"log"
 	"strings"
 	"time"
 
@@ -594,6 +595,33 @@ func (r *Repository) GetLeads(ctx context.Context, tenantID string, limit int) (
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 	return r.Leads, nil
+}
+
+// DeleteLead removes a single captured lead for a tenant (scope: leads:delete).
+func (r *Repository) DeleteLead(ctx context.Context, tenantID, leadID string) error {
+	if r == nil {
+		return nil
+	}
+	if r.DB != nil {
+		_, err := r.DB.ExecContext(ctx, `
+			DELETE FROM leads
+			WHERE tenant_id = $1 AND id::text = $2
+		`, tenantID, leadID)
+		if err != nil {
+			log.Printf("[DB ERROR] DeleteLead: %v", err)
+			return err
+		}
+	}
+
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for i, l := range r.Leads {
+		if l["id"] == leadID {
+			r.Leads = append(r.Leads[:i], r.Leads[i+1:]...)
+			return nil
+		}
+	}
+	return nil
 }
 
 func maskSecretPreview(secret string) string {

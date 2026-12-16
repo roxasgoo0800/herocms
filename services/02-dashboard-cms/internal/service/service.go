@@ -1286,14 +1286,14 @@ func (s *Services) ApplyIndependentTemplate(ctx context.Context, tenantID, siteI
 	}
 
 	return gin.H{
-		"status":         "applied",
-		"templateId":     entry.ID,
-		"templateSlug":   entry.Slug,
-		"templateName":   entry.Name,
-		"deployedFiles":  len(files),
-		"backupCreated":  true,
-		"siteConfig":     mergedSiteConfig,
-		"themeConfig":    mergedThemeConfig,
+		"status":        "applied",
+		"templateId":    entry.ID,
+		"templateSlug":  entry.Slug,
+		"templateName":  entry.Name,
+		"deployedFiles": len(files),
+		"backupCreated": true,
+		"siteConfig":    mergedSiteConfig,
+		"themeConfig":   mergedThemeConfig,
 	}, nil
 }
 
@@ -1374,6 +1374,22 @@ func (s *Services) DeleteArticle(ctx context.Context, tenantID, id string) error
 		return err
 	}
 	s.InvalidateTenantCache(ctx, tenantID)
+	return nil
+}
+
+// PublishArticle flips an article to "published" and fires the article.published
+// webhook, mirroring the side-effects of creating an already-published article.
+func (s *Services) PublishArticle(ctx context.Context, tenantID, id string) error {
+	if s.Repo == nil {
+		return nil
+	}
+	if err := s.Repo.SetArticleStatus(ctx, tenantID, id, "published"); err != nil {
+		return err
+	}
+	s.InvalidateTenantCache(ctx, tenantID)
+	s.TriggerWebhookEvent(tenantID, "article.published", map[string]interface{}{
+		"article_id": id,
+	})
 	return nil
 }
 
@@ -2159,8 +2175,8 @@ func (s *Services) WarmAllMenusCache(ctx context.Context, tenantID string) (gin.
 		"webhook_deliveries": gin.H{"deliveries": webhookDeliveries},
 		"api_keys":           gin.H{"api_keys": apiKeys},
 		"top_views":          topViews,
-		"cached_at":  time.Now().UTC().Format(time.RFC3339),
-		"source":     "redis_warmed",
+		"cached_at":          time.Now().UTC().Format(time.RFC3339),
+		"source":             "redis_warmed",
 	}
 
 	// Cache the consolidated bundle for single-shot hydration
@@ -2247,6 +2263,3 @@ func (s *Services) GetUserState(ctx context.Context, tenantID string) (gin.H, er
 	}
 	return state, nil
 }
-
-
-

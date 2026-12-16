@@ -536,14 +536,14 @@ const applyPatPreset = (preset: PatPresetType) => {
       newPatForm.value.selectedScopes = ['content:read', 'pages:read', 'media:read'];
       break;
     case 'writer':
-      newPatForm.value.selectedScopes = ['content:read', 'content:write', 'pages:read', 'pages:write', 'media:read', 'media:upload'];
+      newPatForm.value.selectedScopes = ['content:read', 'content:write', 'content:publish', 'pages:read', 'pages:write', 'media:read', 'media:upload'];
       break;
     case 'leads':
       newPatForm.value.selectedScopes = ['leads:read', 'leads:write', 'telemetry:write'];
       break;
     case 'cmsfull':
       newPatForm.value.selectedScopes = [
-        'content:read', 'content:write', 'pages:read', 'pages:write',
+        'content:read', 'content:write', 'content:publish', 'pages:read', 'pages:write',
         'media:read', 'media:upload', 'leads:read', 'leads:write', 'telemetry:write'
       ];
       break;
@@ -1497,7 +1497,7 @@ const copyActiveSnippet = () => {
                   @click="applyPatPreset('writer')"
                 >
                   <Key :size="12" />
-                  <span>Content & Pages (6 scope)</span>
+                  <span>Content & Pages (7 scope)</span>
                 </button>
                 <button
                   type="button"
@@ -1515,7 +1515,7 @@ const copyActiveSnippet = () => {
                   @click="applyPatPreset('cmsfull')"
                 >
                   <Sparkles :size="12" />
-                  <span>Full Headless & CRM (9 scope)</span>
+                  <span>Full Headless & CRM (10 scope)</span>
                 </button>
                 <button
                   type="button"

@@ -1018,6 +1018,36 @@ func (r *Repository) DeleteArticle(ctx context.Context, tenantID, articleID stri
 	return nil
 }
 
+// SetArticleStatus updates only the status column of a content item, leaving all
+// other fields intact (used by the publish workflow). Matches by id or slug.
+func (r *Repository) SetArticleStatus(ctx context.Context, tenantID, articleID, status string) error {
+	if r == nil {
+		return nil
+	}
+	if r.DB != nil {
+		_, err := r.DB.ExecContext(ctx, `
+			UPDATE content_items
+			SET status = $1, updated_at = NOW()
+			WHERE tenant_id = $2 AND (id::text = $3 OR slug = $3)
+		`, status, tenantID, articleID)
+		if err != nil {
+			log.Printf("[DB ERROR] SetArticleStatus: %v", err)
+			return err
+		}
+	}
+
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for i, a := range r.Articles {
+		if a["id"] == articleID || a["slug"] == articleID {
+			a["status"] = status
+			r.Articles[i] = a
+			return nil
+		}
+	}
+	return nil
+}
+
 func (r *Repository) GetPages(ctx context.Context, tenantID string) ([]gin.H, error) {
 	if r == nil {
 		return []gin.H{}, nil

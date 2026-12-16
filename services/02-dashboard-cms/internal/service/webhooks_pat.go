@@ -39,6 +39,10 @@ var (
 		"webhooks:manage",
 		"containers:read",
 		"containers:deploy",
+		"pages:delete",
+		"content:publish",
+		"leads:delete",
+		"domains:delete",
 	}
 )
 

@@ -351,6 +351,14 @@ export const availablePatScopes: PatScopeDefinition[] = [
     description: 'Menghapus atau merotasi artikel CMS melalui pipeline sinkronisasi eksternal.'
   },
   {
+    id: 'content:publish',
+    name: 'Publikasikan Artikel (Publish)',
+    category: 'content',
+    categoryLabel: 'Konten & Headless CMS',
+    action: 'write',
+    description: 'Menaikkan status artikel dari draft menjadi published dan memicu webhook article.published.'
+  },
+  {
     id: 'pages:read',
     name: 'Baca Struktur Halaman & Rute CMS',
     category: 'content',
@@ -365,6 +373,14 @@ export const availablePatScopes: PatScopeDefinition[] = [
     categoryLabel: 'Konten & Headless CMS',
     action: 'write',
     description: 'Membuat dan menyunting konten halaman rute CMS secara terprogram dari CLI/n8n.'
+  },
+  {
+    id: 'pages:delete',
+    name: 'Hapus Halaman Rute',
+    category: 'content',
+    categoryLabel: 'Konten & Headless CMS',
+    action: 'write',
+    description: 'Menghapus halaman rute statis CMS dari aplikasi eksternal atau pipeline CI/CD.'
   },
   // Formulir & Leads CRM
   {
@@ -382,6 +398,14 @@ export const availablePatScopes: PatScopeDefinition[] = [
     categoryLabel: 'Formulir Kontak & Leads CRM',
     action: 'write',
     description: 'Mengirimkan payload form kontak dari landing page statis eksternal langsung ke database tenant.'
+  },
+  {
+    id: 'leads:delete',
+    name: 'Hapus Data Leads (GDPR)',
+    category: 'leads',
+    categoryLabel: 'Formulir Kontak & Leads CRM',
+    action: 'write',
+    description: 'Membersihkan atau mencabut data prospek lama untuk kepatuhan retensi data / GDPR.'
   },
   // Media Assets
   {
@@ -466,6 +490,14 @@ export const availablePatScopes: PatScopeDefinition[] = [
     categoryLabel: 'Custom Domain & SSL Edge',
     action: 'write',
     description: 'Menambahkan custom domain secara terprogram saat onboarding klien agency.'
+  },
+  {
+    id: 'domains:delete',
+    name: 'Cabut Custom Domain',
+    category: 'domains',
+    categoryLabel: 'Custom Domain & SSL Edge',
+    action: 'write',
+    description: 'Melepaskan custom domain dan mencabut sertifikat TLS-nya secara terprogram.'
   },
   // Webhooks
   {

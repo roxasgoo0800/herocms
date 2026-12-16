@@ -182,6 +182,44 @@ func (h *Handler) HeadlessListLeads(c *gin.Context) {
 	})
 }
 
+// PublishArticle flips an article to published via the scoped API (scope: content:publish).
+func (h *Handler) PublishArticle(c *gin.Context) {
+	tenantID := getTenantID(c)
+	id := strings.TrimSpace(c.Param("id"))
+	if id == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "ID artikel wajib diisi"})
+		return
+	}
+	if err := h.Services.PublishArticle(c.Request.Context(), tenantID, id); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mempublikasikan artikel: " + err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"status":  "success",
+		"message": "Artikel berhasil dipublikasikan.",
+		"id":      id,
+	})
+}
+
+// HeadlessDeleteLead removes a captured lead (scope: leads:delete).
+func (h *Handler) HeadlessDeleteLead(c *gin.Context) {
+	tenantID := getTenantID(c)
+	id := strings.TrimSpace(c.Param("id"))
+	if id == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "ID prospek wajib diisi"})
+		return
+	}
+	if err := h.Services.Repo.DeleteLead(c.Request.Context(), tenantID, id); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus prospek: " + err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"status":  "success",
+		"message": "Prospek berhasil dihapus.",
+		"id":      id,
+	})
+}
+
 // HeadlessListAssets serves tenant S3 media metadata (scope: media:read).
 func (h *Handler) HeadlessListAssets(c *gin.Context) {
 	assets := h.Services.GetAssets(c.Request.Context(), getTenantID(c))
