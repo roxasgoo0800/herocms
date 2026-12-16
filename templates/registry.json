@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-17T00:11:18.018Z",
+  "generatedAt": "2026-12-14T07:17:14.238Z",
   "count": 8,
   "templates": [
     {
@@ -115,7 +115,7 @@
       "distReady": true,
       "builtFileCount": 19,
       "bundleSizeBytes": 436603,
-      "updatedAt": "2026-11-17T00:11:18.000Z"
+      "updatedAt": "2026-12-14T07:16:52.467Z"
     },
     {
       "id": "tpl_blog_editorial",
@@ -229,7 +229,7 @@
       "distReady": true,
       "builtFileCount": 20,
       "bundleSizeBytes": 603418,
-      "updatedAt": "2026-11-17T00:11:18.006Z"
+      "updatedAt": "2026-12-14T07:16:55.320Z"
     },
     {
       "id": "tpl_edu_lms",
@@ -343,7 +343,7 @@
       "distReady": true,
       "builtFileCount": 19,
       "bundleSizeBytes": 468080,
-      "updatedAt": "2026-11-17T00:11:18.007Z"
+      "updatedAt": "2026-12-14T07:16:58.143Z"
     },
     {
       "id": "tpl_corporate_multipage",
@@ -557,7 +557,7 @@
       "distReady": true,
       "builtFileCount": 53,
       "bundleSizeBytes": 3255863,
-      "updatedAt": "2026-11-17T00:11:18.010Z"
+      "updatedAt": "2026-12-14T07:17:01.713Z"
     },
     {
       "id": "tpl_portfolio_pro",
@@ -686,7 +686,7 @@
       "distReady": true,
       "builtFileCount": 20,
       "bundleSizeBytes": 669098,
-      "updatedAt": "2026-11-17T00:11:18.011Z"
+      "updatedAt": "2026-12-14T07:17:04.570Z"
     },
     {
       "id": "tpl_saas_startup",
@@ -800,7 +800,7 @@
       "distReady": true,
       "builtFileCount": 17,
       "bundleSizeBytes": 208472,
-      "updatedAt": "2026-11-17T00:11:18.011Z"
+      "updatedAt": "2026-12-14T07:17:07.350Z"
     },
     {
       "id": "tpl_ecommerce_store",
@@ -1025,7 +1025,7 @@
       "distReady": true,
       "builtFileCount": 67,
       "bundleSizeBytes": 3020622,
-      "updatedAt": "2026-11-17T00:11:18.017Z"
+      "updatedAt": "2026-12-14T07:17:11.446Z"
     },
     {
       "id": "tpl_business_catalog",
@@ -1149,7 +1149,7 @@
       "distReady": true,
       "builtFileCount": 20,
       "bundleSizeBytes": 841494,
-      "updatedAt": "2026-11-17T00:11:18.018Z"
+      "updatedAt": "2026-12-14T07:17:14.238Z"
     }
   ]
 }
