@@ -60,4 +60,7 @@ hasil-chat-terakhir.md
 run-dev.sh
 scripts/run-dev.sh
 
+# Generated template preview registry (build artifact from scripts/build-templates.mjs)
+templates/registry.json
+
 
