@@ -381,20 +381,23 @@ func (r *Repository) GetSites(ctx context.Context, tenantID string) ([]gin.H, er
 		return []gin.H{}, nil
 	}
 	if r.DB != nil {
-		rows, err := r.DB.QueryContext(ctx, `
-			SELECT id, name, category, template_name, subdomain, status, 
-			       cpu_usage, ram_usage, ram_limit, cpu_limit, uptime, visits_this_week, 
-			       accent_color, role_headline, bio_intro, theme_config, last_deployed_at,
-			       COALESCE(custom_domain, '')
-			FROM sites
-			WHERE tenant_id = $1
-			  AND id::text NOT IN ('99420000-0000-0000-0000-000000000001', '99420000-0000-0000-0000-000000000002')
-			  AND name <> 'Portal Informasi'
-			ORDER BY created_at ASC
-		`, tenantID)
-		if err == nil {
+		var list []gin.H
+		err := r.withTenantTx(ctx, tenantID, func(tx *sql.Tx) error {
+			rows, err := tx.QueryContext(ctx, `
+				SELECT id, name, category, template_name, subdomain, status, 
+				       cpu_usage, ram_usage, ram_limit, cpu_limit, uptime, visits_this_week, 
+				       accent_color, role_headline, bio_intro, theme_config, last_deployed_at,
+				       COALESCE(custom_domain, '')
+				FROM sites
+				WHERE tenant_id = $1
+				  AND id::text NOT IN ('99420000-0000-0000-0000-000000000001', '99420000-0000-0000-0000-000000000002')
+				  AND name <> 'Portal Informasi'
+				ORDER BY created_at ASC
+			`, tenantID)
+			if err != nil {
+				return err
+			}
 			defer rows.Close()
-			var list []gin.H
 			for rows.Next() {
 				var id, name, category, templateName, subdomain, status, cpuLimit, uptime, accentColor, customDomain string
 				var roleHeadline, bioIntro sql.NullString
@@ -455,14 +458,15 @@ func (r *Repository) GetSites(ctx context.Context, tenantID string) ([]gin.H, er
 					list = append(list, siteObj)
 				}
 			}
-			if err := rows.Err(); err != nil {
-				return nil, err
-			}
-			if list != nil {
-				return list, nil
-			}
-			return []gin.H{}, nil
+			return rows.Err()
+		})
+		if err != nil {
+			return nil, err
 		}
+		if list != nil {
+			return list, nil
+		}
+		return []gin.H{}, nil
 	}
 
 	r.mu.RLock()
@@ -492,34 +496,36 @@ func (r *Repository) InsertSite(ctx context.Context, tenantID string, site gin.H
 		}
 
 		var newUUID string
-		err := r.DB.QueryRowContext(ctx, `
-			INSERT INTO sites (
-				tenant_id, name, category, template_name, subdomain, custom_domain, status,
-				cpu_usage, ram_usage, ram_limit, cpu_limit, uptime, visits_this_week,
-				accent_color, role_headline, bio_intro, last_deployed_at
-			) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, NOW())
-			ON CONFLICT (subdomain) DO UPDATE SET
-				name = EXCLUDED.name,
-				category = EXCLUDED.category,
-				template_name = EXCLUDED.template_name,
-				status = EXCLUDED.status,
-				cpu_usage = EXCLUDED.cpu_usage,
-				ram_usage = EXCLUDED.ram_usage,
-				updated_at = NOW()
-			RETURNING id
-		`,
-			tenantID,
-			fmt.Sprintf("%v", site["name"]),
-			fmt.Sprintf("%v", site["category"]),
-			fmt.Sprintf("%v", site["templateName"]),
-			cleanSubdomain,
-			customDomain,
-			status,
-			14, 88, 256, "0.5 vCPU", "Baru saja aktif", 0,
-			fmt.Sprintf("%v", site["accentColor"]),
-			fmt.Sprintf("%v", site["roleOrHeadline"]),
-			fmt.Sprintf("%v", site["bioIntro"]),
-		).Scan(&newUUID)
+		err := r.withTenantTx(ctx, tenantID, func(tx *sql.Tx) error {
+			return tx.QueryRowContext(ctx, `
+				INSERT INTO sites (
+					tenant_id, name, category, template_name, subdomain, custom_domain, status,
+					cpu_usage, ram_usage, ram_limit, cpu_limit, uptime, visits_this_week,
+					accent_color, role_headline, bio_intro, last_deployed_at
+				) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, NOW())
+				ON CONFLICT (subdomain) DO UPDATE SET
+					name = EXCLUDED.name,
+					category = EXCLUDED.category,
+					template_name = EXCLUDED.template_name,
+					status = EXCLUDED.status,
+					cpu_usage = EXCLUDED.cpu_usage,
+					ram_usage = EXCLUDED.ram_usage,
+					updated_at = NOW()
+				RETURNING id
+			`,
+				tenantID,
+				fmt.Sprintf("%v", site["name"]),
+				fmt.Sprintf("%v", site["category"]),
+				fmt.Sprintf("%v", site["templateName"]),
+				cleanSubdomain,
+				customDomain,
+				status,
+				14, 88, 256, "0.5 vCPU", "Baru saja aktif", 0,
+				fmt.Sprintf("%v", site["accentColor"]),
+				fmt.Sprintf("%v", site["roleOrHeadline"]),
+				fmt.Sprintf("%v", site["bioIntro"]),
+			).Scan(&newUUID)
+		})
 		if err != nil {
 			log.Printf("[DB ERROR] InsertSite: %v", err)
 			return err
